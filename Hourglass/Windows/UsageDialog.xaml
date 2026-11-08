@@ -17,7 +17,7 @@
         <FontFamily x:Key="MonospaceFontFamily">Consolas, Courier New, Courier</FontFamily>
         <FontFamily x:Key="LightFontFamily">Segoe UI Light, Segoe UI</FontFamily>
         <Style x:Key="HyperlinkStyle" TargetType="{x:Type TextBlock}">
-            <Setter Property="Margin" Value="15 0 0 0"/>
+            <Setter Property="Margin" Value="12 0 0 0"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
         </Style>
@@ -36,12 +36,12 @@
                    FontFamily="{StaticResource LightFontFamily}"
                    FontSize="20"
                    Foreground="#F5F5F5"
-                   Padding="15 20 80 20"/>
+                   Padding="12 20 80 20"/>
         <TextBox x:Name="UsageTextBox"
                  Grid.Row="1"
                  BorderThickness="0"
                  Margin="0"
-                 Padding="13 0 13 0"
+                 Padding="10 0 10 0"
                  FontFamily="{StaticResource MonospaceFontFamily}"
                  IsReadOnly="True"
                  IsReadOnlyCaretVisible="True"
@@ -58,7 +58,7 @@
                 Background="#F0F0F0"
                 BorderBrush="#DDDDDD"
                 BorderThickness="0 1 0 0"
-                Padding="8 5 8 5">
+                Padding="12 5 12 5">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -107,7 +107,7 @@
                             Content="{x:Static properties:Resources.UsageDialogCloseButtonContent}"
                             IsDefault="True"
                             IsCancel="True"
-                            Margin="0 10 10 10"
+                            Margin="0 10 12 10"
                             Width="100"
                             Height="25"/>
                 </StackPanel>

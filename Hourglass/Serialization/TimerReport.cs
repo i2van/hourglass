@@ -13,7 +13,8 @@ using Hourglass.Timing;
 namespace Hourglass.Serialization;
 
 /// <summary>
-/// Creates the timers report in the <see href="https://www.rfc-editor.org/rfc/rfc4180">RFC 4180</see> CSV format.
+/// Creates the timers report in the <see href="https://www.rfc-editor.org/rfc/rfc4180">RFC 4180</see> CSV format, or
+/// the timer report in the JSON format.
 /// </summary>
 public static class TimerReport
 {
@@ -21,6 +22,16 @@ public static class TimerReport
     /// The timers report file extension.
     /// </summary>
     public const string FileExtension = ".csv";
+
+    /// <summary>
+    /// The name of the JSON property containing the timer event name.
+    /// </summary>
+    public const string EventPropertyName = "Event";
+
+    /// <summary>
+    /// The name of the JSON property containing the timer event time.
+    /// </summary>
+    public const string EventTimePropertyName = "EventTime";
 
     private const string FieldSeparator = ",";
     private const string LineBreak = "\r\n";
@@ -105,8 +116,11 @@ public static class TimerReport
         new(nameof(TimerOptionsInfo.LockInterface), static e => e.TimerInfo.Options?.LockInterface)
     ];
 
+    private static readonly Dictionary<string, Column> ColumnsByName =
+        Columns.ToDictionary(static column => column.Name, StringComparer.OrdinalIgnoreCase);
+
     /// <summary>
-    /// Returns the default timers report file name without the extension, e.g. <c>Hourglass-20261025T164051</c>.
+    /// Returns the default timers report file name without the extension, e.g., <c>Hourglass-20261025T164051</c>.
     /// </summary>
     /// <param name="time">The local time.</param>
     /// <returns>The default timers report file name without the extension.</returns>
@@ -152,10 +166,127 @@ public static class TimerReport
             ? field ?? string.Empty
             : $"{Quote}{field.Replace(Quote, EscapedQuote)}{Quote}";
 
+    /// <summary>
+    /// Returns the timer as a compact JSON object: the <c>Event</c> and <c>EventTime</c> properties followed by the
+    /// property for each timers report field.
+    /// </summary>
+    /// <param name="eventName">The timer event name, e.g., <c>Expired</c>.</param>
+    /// <param name="eventTime">The local time of the timer event.</param>
+    /// <param name="entry">The timer.</param>
+    /// <returns>The timer as a JSON object.</returns>
+    public static string ToJson(string eventName, DateTime eventTime, Entry entry)
+    {
+        StringBuilder json = new("{");
+
+        AppendJsonProperty(json, EventPropertyName, eventName);
+        json.Append(',');
+        AppendJsonProperty(json, EventTimePropertyName, eventTime);
+
+        foreach (Column column in Columns)
+        {
+            json.Append(',');
+            AppendJsonProperty(json, column.Name, column.GetValue(entry));
+        }
+
+        return json.Append('}').ToString();
+    }
+
+    /// <summary>
+    /// Gets the timers report field value.
+    /// </summary>
+    /// <param name="name">The case-insensitive field name, e.g., <c>Title</c>.</param>
+    /// <param name="entry">The timer.</param>
+    /// <param name="value">The field value, or <see langword="null"/> if the value is missing or the field is unknown.
+    /// </param>
+    /// <returns><see langword="true"/> if the field is known, or <see langword="false"/> otherwise.</returns>
+    public static bool TryGetFieldValue(string name, Entry entry, out object? value)
+    {
+        if (ColumnsByName.TryGetValue(name, out Column? column))
+        {
+            value = column.GetValue(entry);
+            return true;
+        }
+
+        value = null;
+        return false;
+    }
+
     private static void AppendRecord(StringBuilder csv, IEnumerable<string?> fields) =>
         csv.Append(string.Join(FieldSeparator, fields.Select(EscapeField))).Append(LineBreak);
 
-    private static string? Format(object? value) => value switch
+    private static void AppendJsonProperty(StringBuilder json, string name, object? value)
+    {
+        AppendJsonString(json, name);
+        json.Append(':');
+
+        switch (value)
+        {
+            case bool flag:
+                json.Append(flag ? "true" : "false");
+                break;
+
+            case sbyte or byte or short or ushort or int or uint or long or ulong or double or decimal:
+                json.Append(Format(value) ?? "null");
+                break;
+
+            default:
+                string? text = Format(value);
+
+                if (text is null)
+                {
+                    json.Append("null");
+                }
+                else
+                {
+                    AppendJsonString(json, text);
+                }
+
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Appends the JSON string. Besides the characters JSON requires to escape, the characters special to the
+    /// command processor are escaped too, so the JSON can be safely passed via the command line to batch files. Double
+    /// quotes are escaped as <c>\u0022</c>, so only the string delimiters are double quotes and the command processor
+    /// quoting stays balanced. Non-ASCII characters are escaped as well, so the JSON survives the conversion to the ANSI
+    /// code page by the apps that read the command line as ANSI.
+    /// </summary>
+    /// <param name="json">The JSON.</param>
+    /// <param name="value">The string.</param>
+    private static void AppendJsonString(StringBuilder json, string value)
+    {
+        json.Append('"');
+
+        foreach (char c in value)
+        {
+            switch (c)
+            {
+                case '\\': json.Append(@"\\");  break;
+                case '\b': json.Append(@"\b");  break;
+                case '\f': json.Append(@"\f");  break;
+                case '\n': json.Append(@"\n");  break;
+                case '\r': json.Append(@"\r");  break;
+                case '\t': json.Append(@"\t");  break;
+                case < ' ' or > '~' or '"' or '&' or '|' or '<' or '>' or '^' or '%' or '!':
+                    json.Append(@"\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
+                    break;
+                default:
+                    json.Append(c);
+                    break;
+            }
+        }
+
+        json.Append('"');
+    }
+
+    /// <summary>
+    /// Returns the timers report field value formatted with the invariant culture: Yes/No values as <c>Yes</c> or
+    /// <c>No</c>, dates and times as local <c>yyyy-MM-ddTHH:mm:ss</c>, and durations as <c>[d.]hh:mm:ss</c>.
+    /// </summary>
+    /// <param name="value">The field value.</param>
+    /// <returns>The formatted value, or <see langword="null"/> if the value is missing.</returns>
+    internal static string? Format(object? value) => value switch
     {
         null => null,
         bool flag => flag ? Yes : No,
@@ -168,6 +299,6 @@ public static class TimerReport
         _ => value.ToString()
     };
 
-    private static TimeSpan TruncateToSeconds(TimeSpan timeSpan) =>
+    internal static TimeSpan TruncateToSeconds(TimeSpan timeSpan) =>
         TimeSpan.FromTicks(timeSpan.Ticks - timeSpan.Ticks % TimeSpan.TicksPerSecond);
 }

@@ -79,7 +79,7 @@ public sealed class ThemeManager : Manager
     /// </summary>
 #pragma warning disable S2365
 #pragma warning disable IDE0305
-    public IReadOnlyCollection<Theme> UserProvidedThemes => _themes.Where(static t => t.Type == ThemeType.UserProvided).OrderBy(t => t.Name).ToArray();
+    public IReadOnlyCollection<Theme> UserProvidedThemes => _themes.Where(static t => t.Type == ThemeType.UserProvided).OrderBy(static t => t.Name).ToArray();
 #pragma warning restore IDE0305
 #pragma warning restore S2365
 

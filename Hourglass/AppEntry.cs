@@ -106,6 +106,10 @@ public sealed class AppEntry : WindowsFormsApplicationBase
                 AppManager.Instance.Persist();
                 AppManager.Instance.Dispose();
             }
+
+            // On session ending, the windows are closed after the cleanup above, so wait on each call to start the apps
+            // run on the timer events raised by the windows closing.
+            TimerEventAppManager.WaitForPendingStarts();
         }
     }
 

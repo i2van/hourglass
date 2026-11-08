@@ -158,8 +158,9 @@ public sealed class Timer : TimerBase
     /// <param name="startPaused">Whether to start the timer paused.</param>
     /// <param name="startTime">The date-time <see cref="TimerStart"/> identifying the moment the timer counts from, or
     /// <see langword="null"/> to start the timer now.</param>
+    /// <param name="restarted">Whether this start is an explicit restart.</param>
     /// <returns>A value indicating whether the timer was started successfully.</returns>
-    private bool StartWithIteration(TimerStart newTimerStart, uint iteration, bool startPaused, TimerStart? startTime)
+    private bool StartWithIteration(TimerStart newTimerStart, uint iteration, bool startPaused, TimerStart? startTime, bool restarted = false)
     {
         ThrowIfDisposed();
 
@@ -180,7 +181,7 @@ public sealed class Timer : TimerBase
             OnPropertyChanged(nameof(TimerStart));
 
             _explicitStart = startTime is null ? null : start;
-            Start(start, end);
+            Start(start, end, restarted);
 
             if (startPaused && SupportsPause)
             {
@@ -194,37 +195,23 @@ public sealed class Timer : TimerBase
     }
 
     /// <inheritdoc />
-    public override void Resume()
+    protected override void OnResuming()
     {
-        ThrowIfDisposed();
-
-        DateTime referenceTime = _explicitStart ?? DateTime.Now;
-        if (State != TimerState.Paused ||
-            TimerStart?.Type != TimerStartType.DateTime ||
-            !TimerStart.TryGetEndTime(referenceTime, out var fixedEnd) ||
-            fixedEnd + _adjustment <= DateTime.Now)
+        if (TimerStart?.Type != TimerStartType.DateTime ||
+            !TimerStart.TryGetEndTime(_explicitStart ?? DateTime.Now, out var fixedEnd))
         {
-            base.Resume();
             return;
         }
 
         fixedEnd += _adjustment;
-        base.Resume();
+        if (fixedEnd <= DateTime.Now)
+        {
+            return;
+        }
 
-        // Correct EndTime back to the fixed target derived from OriginalInput and adjust StartTime / TotalTime accordingly.
-        DateTime now = DateTime.Now;
+        // Correct EndTime back to the fixed target derived from OriginalInput and adjust TotalTime accordingly.
         EndTime = fixedEnd;
-        TotalTime = fixedEnd - (StartTime ?? now);
-        StartTime = fixedEnd - TotalTime;
-
-        ResetLastEndTime();
-
-        OnPropertyChanged(
-            nameof(EndTime),
-            nameof(TotalTime),
-            nameof(StartTime));
-
-        Update();
+        TotalTime = fixedEnd - (StartTime ?? DateTime.Now);
     }
 
     /// <summary>
@@ -238,9 +225,7 @@ public sealed class Timer : TimerBase
         TimerStart? actualTimerStart = TimerStart;
         if (actualTimerStart is not null)
         {
-            uint nextIteration = Iteration + 1;
-            Stop();
-            StartWithIteration(actualTimerStart, nextIteration, false, null);
+            StartWithIteration(actualTimerStart, Iteration + 1, false, null, restarted: true);
         }
     }
 
@@ -288,12 +273,17 @@ public sealed class Timer : TimerBase
 
         _adjustment += delta;
         _adjustedInput = $"{TimerStartInput} {input.Trim()}";
+
+        RaiseAdjusted();
+
         if (paused)
         {
             Resume();
         }
-
-        UpdateHourglassTimer();
+        else
+        {
+            Update();
+        }
 
         return true;
     }
@@ -369,48 +359,66 @@ public sealed class Timer : TimerBase
     }
 
     /// <inheritdoc />
-    protected override void OnStarted()
+    protected override void OnStarted(TimerEventArgs e)
     {
         ResetLastEndTime();
 
         UpdateHourglassTimer();
-        base.OnStarted();
+        base.OnStarted(e);
     }
 
     /// <inheritdoc />
-    protected override void OnPaused()
+    protected override void OnRestarted(TimerEventArgs e)
     {
         ResetLastEndTime();
 
         UpdateHourglassTimer();
-        base.OnPaused();
+        base.OnRestarted(e);
     }
 
     /// <inheritdoc />
-    protected override void OnResumed()
+    protected override void OnPaused(TimerEventArgs e)
     {
         ResetLastEndTime();
 
         UpdateHourglassTimer();
-        base.OnResumed();
+        base.OnPaused(e);
     }
 
     /// <inheritdoc />
-    protected override void OnStopped()
+    protected override void OnResumed(TimerEventArgs e)
     {
         ResetLastEndTime();
 
         UpdateHourglassTimer();
-        base.OnStopped();
+        base.OnResumed(e);
     }
 
     /// <inheritdoc />
-    protected override void OnExpired()
+    protected override void OnAdjusted(TimerEventArgs e)
     {
         ResetLastEndTime();
 
         UpdateHourglassTimer();
-        base.OnExpired();
+        base.OnAdjusted(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnStopped(TimerEventArgs e)
+    {
+        ResetLastEndTime();
+
+        UpdateHourglassTimer();
+        base.OnStopped(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnExpired(TimerEventArgs e)
+    {
+        ResetLastEndTime();
+
+        UpdateHourglassTimer();
+        base.OnExpired(e);
 
         if (Options.LoopTimer && State != TimerState.Stopped)
         {

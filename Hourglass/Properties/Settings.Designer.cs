@@ -341,5 +341,53 @@ namespace Hourglass.Properties {
                 this["AllowOffScreen"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string TimerEventAppPath {
+            get {
+                return ((string)(this["TimerEventAppPath"]));
+            }
+            set {
+                this["TimerEventAppPath"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string TimerEventAppArguments {
+            get {
+                return ((string)(this["TimerEventAppArguments"]));
+            }
+            set {
+                this["TimerEventAppArguments"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool TimerEventAppPaused {
+            get {
+                return ((bool)(this["TimerEventAppPaused"]));
+            }
+            set {
+                this["TimerEventAppPaused"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool TimerEventAppSilent {
+            get {
+                return ((bool)(this["TimerEventAppSilent"]));
+            }
+            set {
+                this["TimerEventAppSilent"] = value;
+            }
+        }
     }
 }

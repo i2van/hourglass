@@ -1,0 +1,158 @@
+﻿<Window x:Class="Hourglass.Windows.TimerEventAppWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:properties="clr-namespace:Hourglass.Properties"
+        Closed="WindowClosed"
+        Loaded="WindowLoaded"
+        ResizeMode="CanResize"
+        SizeToContent="WidthAndHeight"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        RenderOptions.ClearTypeHint="Enabled"
+        Title="{x:Static properties:Resources.TimerEventAppWindowTitle}"
+        WindowStartupLocation="CenterScreen"
+        FocusManager.FocusedElement="{Binding ElementName=PathTextBox, Mode=OneWay}">
+    <Window.Resources>
+        <FontFamily x:Key="LightFontFamily">Segoe UI Light, Segoe UI</FontFamily>
+        <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="LinkButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Foreground" Value="#0066CC"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <TextBlock>
+                            <ContentPresenter RecognizesAccessKey="True"/>
+                        </TextBlock>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Visibility" Value="Hidden"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#FF0000"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <DockPanel Name="RootPanel" Width="550">
+        <DockPanel Name="MessagePanel" DockPanel.Dock="Top" Background="Gray">
+            <TextBlock Name="MessageTextBlock"
+                       Focusable="False"
+                       TextOptions.TextFormattingMode="Ideal"
+                       FontFamily="{StaticResource LightFontFamily}"
+                       FontSize="20"
+                       Foreground="#F5F5F5"
+                       Padding="12 20 80 20"
+                       Text="{x:Static properties:Resources.TimerEventAppWindowDefaultMessageText}"
+                       TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+        <Border DockPanel.Dock="Bottom" Background="#F9F9F9" BorderBrush="#DDDDDD" BorderThickness="0 1 0 0" Padding="8 6">
+            <DockPanel>
+                <CheckBox Name="PausedCheckBox"
+                          DockPanel.Dock="Left"
+                          Checked="PausedCheckBoxCheckedChanged"
+                          Unchecked="PausedCheckBoxCheckedChanged"
+                          Content="{x:Static properties:Resources.TimerEventAppWindowPausedCheckBoxContent}"
+                          Margin="4"
+                          VerticalAlignment="Center"
+                          VerticalContentAlignment="Bottom"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Click="OkButtonClick"
+                            Content="{x:Static properties:Resources.TimerEventAppWindowOkButtonContent}"
+                            IsDefault="True"
+                            Margin="4"
+                            Width="100"
+                            Height="25"/>
+                    <Button Click="CancelButtonClick"
+                            Content="{x:Static properties:Resources.TimerEventAppWindowCancelButtonContent}"
+                            IsCancel="True"
+                            Margin="4"
+                            Width="100"
+                            Height="25"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <StackPanel Name="EditPanel" Margin="12 15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Label Content="{x:Static properties:Resources.TimerEventAppWindowPathLabel}"
+                       Target="{Binding ElementName=PathTextBox, Mode=OneWay}"
+                       Padding="0 0 0 5"/>
+                <Button Name="ClearPathButton"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Style="{StaticResource LinkButtonStyle}"
+                        Click="ClearPathButtonClick"
+                        Content="{x:Static properties:Resources.TimerEventAppWindowClearButtonContent}"/>
+                <TextBox Name="PathTextBox"
+                         Grid.Row="1"
+                         Height="25"
+                         VerticalContentAlignment="Center"
+                         TextChanged="PathTextBoxTextChanged"/>
+                <Button Grid.Row="1"
+                        Grid.Column="1"
+                        Click="BrowseButtonClick"
+                        Content="{x:Static properties:Resources.TimerEventAppWindowBrowseButtonContent}"
+                        Margin="8 0 0 0"
+                        Width="100"
+                        Height="25"/>
+            </Grid>
+            <Grid Margin="0 10 0 0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Label Content="{x:Static properties:Resources.TimerEventAppWindowArgumentsLabel}"
+                       Target="{Binding ElementName=ArgumentsTextBox, Mode=OneWay}"
+                       Padding="0 0 0 5"/>
+                <Button Name="ClearArgumentsButton"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Style="{StaticResource LinkButtonStyle}"
+                        Click="ClearArgumentsButtonClick"
+                        Content="{x:Static properties:Resources.TimerEventAppWindowClearButtonContent}"/>
+                <TextBox Name="ArgumentsTextBox"
+                         Grid.Row="1"
+                         Height="25"
+                         VerticalContentAlignment="Center"
+                         TextChanged="ArgumentsTextBoxTextChanged"/>
+                <ToggleButton Name="PlaceholdersButton"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Click="PlaceholdersButtonClick"
+                        Content="{x:Static properties:Resources.TimerEventAppWindowPlaceholdersButtonContent}"
+                        Margin="8 0 0 0"
+                        Width="100"
+                        Height="25"/>
+            </Grid>
+            <CheckBox Name="SilentCheckBox"
+                      Content="{x:Static properties:Resources.TimerEventAppWindowSilentCheckBoxContent}"
+                      Margin="0 10 0 0"
+                      VerticalContentAlignment="Bottom"/>
+            <TextBlock Foreground="Gray"
+                       Margin="0 10 0 0"
+                       Text="{x:Static properties:Resources.TimerEventAppWindowHintText}"
+                       TextWrapping="Wrap"/>
+        </StackPanel>
+    </DockPanel>
+</Window>

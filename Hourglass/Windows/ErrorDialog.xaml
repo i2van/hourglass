@@ -46,13 +46,13 @@
                        FontFamily="{StaticResource LightFontFamily}"
                        FontSize="20"
                        Foreground="#F5F5F5"
-                       Padding="15 20 80 20"/>
+                       Padding="12 20 80 20"/>
             <Border x:Name="MessageBorder" BorderBrush="#DDDDDD" BorderThickness="0 0 0 1" Visibility="Collapsed">
                 <TextBox x:Name="MessageTextBox"
                          Background="{x:Null}"
                          BorderThickness="0"
                          Margin="0"
-                         Padding="13"
+                         Padding="10 13"
                          IsReadOnly="True"
                          IsReadOnlyCaretVisible="True"
                          HorizontalScrollBarVisibility="Auto"
@@ -63,7 +63,7 @@
                          Background="{x:Null}"
                          BorderThickness="0"
                          Margin="0"
-                         Padding="13"
+                         Padding="10 13"
                          FontFamily="{StaticResource MonospaceFontFamily}"
                          FontSize="12"
                          IsReadOnly="True"
@@ -78,7 +78,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Margin="10 0 5 0" VerticalAlignment="Center">
+                    <TextBlock Margin="12 0 5 0" VerticalAlignment="Center">
                         <Hyperlink Click="ReportBugButtonClick">
                             <Run Text="{x:Static properties:Resources.ErrorDialogReportBugButtonContent}"/>
                         </Hyperlink>
@@ -98,7 +98,7 @@
                         VerticalAlignment="Center"/>
                 <Button x:Name="CloseButton"
                         Grid.Column="2"
-                        Margin="10"
+                        Margin="10 10 12 10"
                         Padding="35 4"
                         IsDefault="True"
                         IsCancel="True"/>

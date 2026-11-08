@@ -1490,6 +1490,134 @@ $</value>
     <value>Open settings file _location</value>
     <comment>The text for the open settings file location menu item, where the character following the optional underscore (_) is the access key</comment>
   </data>
+  <data name="ContextMenuTimerEventAppMenuItem" xml:space="preserve">
+    <value>R_un app on timer events...</value>
+    <comment>The text for the run app on timer events menu item, where the character following the optional underscore (_) is the access key</comment>
+  </data>
+  <data name="TimerEventAppWindowTitle" xml:space="preserve">
+    <value>Run App on Timer Events</value>
+    <comment>The window title for the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowPathLabel" xml:space="preserve">
+    <value>_App path</value>
+    <comment>The label for the app path text box in the run app on timer events window, where the character following the optional underscore (_) is the access key</comment>
+  </data>
+  <data name="TimerEventAppWindowArgumentsLabel" xml:space="preserve">
+    <value>Command-_line arguments</value>
+    <comment>The label for the command-line arguments text box in the run app on timer events window, where the character following the optional underscore (_) is the access key</comment>
+  </data>
+  <data name="TimerEventAppWindowClearButtonContent" xml:space="preserve">
+    <value>Clear</value>
+    <comment>The text for the buttons clearing the app path and the command-line arguments in the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowPlaceholdersButtonContent" xml:space="preserve">
+    <value>_Placeholders</value>
+    <comment>The text for the button showing the menu of the placeholders to insert into the command-line arguments in the run app on timer events window, where the character following the optional underscore (_) is the access key</comment>
+  </data>
+  <data name="TimerEventAppWindowPlaceholderEventDescription" xml:space="preserve">
+    <value>Started, Restarted, Paused, Resumed, Adjusted, Stopped or Expired</value>
+    <comment>The description of the {Event} placeholder in the placeholders menu of the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowPlaceholderEventTimeDescription" xml:space="preserve">
+    <value>Event time, e.g., 2026-10-25T16:45:51</value>
+    <comment>The description of the {EventTime} placeholder in the placeholders menu of the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowPlaceholderTitleDescription" xml:space="preserve">
+    <value>Timer title</value>
+    <comment>The description of the {Title} placeholder in the placeholders menu of the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowPlaceholderStatusDescription" xml:space="preserve">
+    <value>Timer status as shown in the app</value>
+    <comment>The description of the {Status} placeholder in the placeholders menu of the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowPlaceholderStateDescription" xml:space="preserve">
+    <value>Stopped, Running, Paused or Expired</value>
+    <comment>The description of the {State} placeholder in the placeholders menu of the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowPlaceholderStartTimeDescription" xml:space="preserve">
+    <value>Start time, e.g., 2026-10-25T16:40:51</value>
+    <comment>The description of the {StartTime} placeholder in the placeholders menu of the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowPlaceholderEndTimeDescription" xml:space="preserve">
+    <value>End time, e.g., 2026-10-25T16:45:51</value>
+    <comment>The description of the {EndTime} placeholder in the placeholders menu of the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowPlaceholderTimeLeftDescription" xml:space="preserve">
+    <value>Time left, e.g., 00:04:59</value>
+    <comment>The description of the {TimeLeft} placeholder in the placeholders menu of the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowPlaceholderTimeElapsedDescription" xml:space="preserve">
+    <value>Time elapsed, e.g., 00:00:01</value>
+    <comment>The description of the {TimeElapsed} placeholder in the placeholders menu of the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowPlaceholderTotalTimeDescription" xml:space="preserve">
+    <value>Total time, e.g., 00:05:00</value>
+    <comment>The description of the {TotalTime} placeholder in the placeholders menu of the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowPlaceholderIterationDescription" xml:space="preserve">
+    <value>Loop iteration, e.g., 1</value>
+    <comment>The description of the {Iteration} placeholder in the placeholders menu of the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowPlaceholderJsonDescription" xml:space="preserve">
+    <value>All timer data in the JSON format</value>
+    <comment>The description of the {Json} placeholder in the placeholders menu of the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowAllPlaceholdersMenuItem" xml:space="preserve">
+    <value>_All placeholders and formats...</value>
+    <comment>The text for the menu item opening the help on all placeholders and formats in the placeholders menu of the run app on timer events window, where the character following the optional underscore (_) is the access key</comment>
+  </data>
+  <data name="TimerEventAppWindowUnmatchedBraceText" xml:space="preserve">
+    <value>The arguments contain an unmatched brace</value>
+    <comment>The error message displayed in the run app on timer events window when the command-line arguments contain a { or } that is neither doubled nor part of a placeholder</comment>
+  </data>
+  <data name="TimerEventAppWindowUnknownPlaceholderFormatString" xml:space="preserve">
+    <value>Unknown placeholder {0}</value>
+    <comment>The error message displayed in the run app on timer events window when the command-line arguments contain an unknown placeholder, where {0} is the placeholder, e.g., {Foo}</comment>
+  </data>
+  <data name="TimerEventAppWindowInvalidPlaceholderFormatFormatString" xml:space="preserve">
+    <value>Invalid format in placeholder {0}</value>
+    <comment>The error message displayed in the run app on timer events window when the command-line arguments contain a placeholder with an invalid format, where {0} is the placeholder, e.g., {StartTime:Q}</comment>
+  </data>
+  <data name="TimerEventAppWindowBrowseButtonContent" xml:space="preserve">
+    <value>_Browse...</value>
+    <comment>The text for the browse button in the run app on timer events window, where the character following the optional underscore (_) is the access key</comment>
+  </data>
+  <data name="TimerEventAppWindowPausedCheckBoxContent" xml:space="preserve">
+    <value>Pa_use app</value>
+    <comment>The text for the pause app check box in the run app on timer events window, which keeps the app settings but does not run the app, where the character following the optional underscore (_) is the access key</comment>
+  </data>
+  <data name="TimerEventAppWindowSilentCheckBoxContent" xml:space="preserve">
+    <value>Run _silently (no console window, other apps are started minimized)</value>
+    <comment>The text for the run silently check box in the run app on timer events window, where the character following the optional underscore (_) is the access key</comment>
+  </data>
+  <data name="TimerEventAppWindowHintText" xml:space="preserve">
+    <value>The app runs when any timer is started, restarted, paused, resumed, adjusted, stopped or expired. A relative path is relative to the Hourglass folder, and a path within the Hourglass folder is saved as relative. If the arguments are empty, the timer data is passed as the first argument in the JSON format. Otherwise, the {Name} or {Name:format} placeholders are replaced with the timer data quoted as needed, e.g., {Event} --title {Title} --at {StartTime:HH:mm}. Use {{ and }} for braces.</value>
+    <comment>The hint text in the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowAppNotFoundText" xml:space="preserve">
+    <value>The app is not found</value>
+    <comment>The error message displayed in the run app on timer events window when the OK button is pressed and the app path does not point to an existing file</comment>
+  </data>
+  <data name="TimerEventAppWindowDefaultMessageText" xml:space="preserve">
+    <value>Select the app to run on timer events</value>
+    <comment>The default message displayed in the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowOkButtonContent" xml:space="preserve">
+    <value>OK</value>
+    <comment>The text for the OK button in the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowCancelButtonContent" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>The text for the cancel button in the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowBrowseDialogTitle" xml:space="preserve">
+    <value>Select App</value>
+    <comment>The title of the dialog shown to select the app to run on timer events</comment>
+  </data>
+  <data name="TimerEventAppWindowBrowseDialogFilter" xml:space="preserve">
+    <value>Programs (*.exe;*.com)|*.exe;*.com|Scripts (*.bat;*.cmd)|*.bat;*.cmd|All files (*.*)|*.*</value>
+    <comment>The file type filter of the dialog shown to select the app to run on timer events, where each file type description is followed by the vertical bar (|) and the file name pattern</comment>
+  </data>
   <data name="License" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\License.txt;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
   </data>

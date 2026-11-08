@@ -27,7 +27,7 @@ A simple countdown timer for Windows.
         Variations of some of these formats are also supported.
 
         An offset adds or subtracts a time from the timer input, using the
-        form "<input>+<offset>" or "<input>-<offset>", e.g.:
+        form "<input>+<offset>" or "<input>-<offset>", for example:
         "5 minutes+3 minutes"   count down for 8 minutes
         "until 10:00 - 5m"      count down until 9:55
         "5+3m +1m"              count down for 9 minutes
@@ -204,14 +204,14 @@ Options:
 
         Each timer can include its own offset, e.g., "5m+1m". An offset
         given as the last argument, in the form "+<offset>" or "-<offset>", is
-        applied to every timer, e.g.:
+        applied to every timer, for example:
         --multi-timers on 5m 10m +3m    starts a 8 minute timer and a 13 minute
                                         timer
-        Several offsets can be given as one quoted argument, e.g.:
+        Several offsets can be given as one quoted argument, for example:
         --multi-timers on 5m 10m "+3m -1m"    starts a 7 minute timer and a 12
                                               minute timer
         A timer that already has an offset gets the trailing offset added to it,
-        e.g.:
+        for example:
         --multi-timers on 5m+1m +3m     starts a 9 minute timer
 
         This option is never remembered. It must be specified as a command-line
@@ -250,11 +250,11 @@ Options:
         progress bar shows the time elapsed since that moment and the time
         remaining until the end of the timer.
 
-        Accepts the same date-time formats as the timer input, e.g.:
+        Accepts the same date-time formats as the timer input, for example:
             --start-time "2024-01-01 09:00"
         A date-time starts the timer at its most recent occurrence.
 
-        Accepts a time span, e.g.:
+        Accepts a time span, for example:
             --start-time 2h
         A time span starts the timer that much time before the current time.
 

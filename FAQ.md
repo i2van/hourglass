@@ -17,6 +17,7 @@ The original **Hourglass** FAQ can be found [here](https://chris.dziemborowicz.c
 - [How do I stop the timer from popping up on top of other windows when it expires?](#how-do-i-stop-the-timer-from-popping-up-on-top-of-other-windows-when-it-expires)
 - [How do I automatically close the timer window when the timer expires?](#how-do-i-automatically-close-the-timer-window-when-the-timer-expires)
 - [How do I automatically shut down Windows when the timer expires?](#how-do-i-automatically-shut-down-windows-when-the-timer-expires)
+- [How do I run an app on timer events?](#how-do-i-run-an-app-on-timer-events)
 - [How do I reset the expired timer by clicking on it?](#how-do-i-reset-the-expired-timer-by-clicking-on-it)
 - [How do I start a timer for a duration or until a date and time that I recently entered?](#how-do-i-start-a-timer-for-a-duration-or-until-a-date-and-time-that-i-recently-entered)
 - [How do I clear recently entered durations and dates and times?](#how-do-i-clear-recently-entered-durations-and-dates-and-times)
@@ -341,6 +342,124 @@ To also hide the timer window from the taskbar, `Right Click` on any empty space
 
 > [!NOTE]
 > The Windows will not shut down until the notification sound has finished playing.
+
+## How do I run an app on timer events?
+
+`Right Click` on any empty space in the timer window and select **Run app on timer events...** in the **Advanced options** submenu. Enter the app path or select the app with **Browse...**, optionally enter the **Command-line arguments**, and click **OK**. Use **Clear** above the app path or the command-line arguments to clear them; clearing the app path stops running the app. The setting applies to all timers.
+
+The app is run, without waiting for it to exit, when any timer is `Started`, `Restarted`, `Paused`, `Resumed`, `Adjusted`, `Stopped` or `Expired`. The app folder is used as the app working directory.
+
+An explicit restart emits one `Restarted` event, not `Stopped` followed by `Started`. Starting paused emits `Started` then `Paused`. A looping timer emits `Expired` then `Started`, followed by `Paused` if configured to pause before the next loop. [Adding or subtracting time](#how-do-i-add-or-subtract-time-from-a-timer) emits `Adjusted`, followed by `Resumed` if the timer was paused.
+
+Stopping a timer with **Stop** or `Ctrl`+`S` emits `Stopped` with the timer data at the stop, e.g., `State` is `Running` or `Paused` and `TimeLeft` is the time left at `EventTime`, as the [stopped timer is saved](#how-do-i-save-a-timer). Resetting an expired timer, e.g., with **Stop** or `Esc`, emits no event.
+
+Closing a timer window without saving its running or paused timer, e.g., by unchecking **Save this timer on close** or **Save all timers** when prompted, or with **Save timer on closing** unchecked when not prompted, emits `Stopped` with the timer data at the close. A saved timer keeps running without a window and emits its events, e.g., `Expired`, which only run the app. **Clear saved timers** emits `Stopped` for each cleared running or paused timer.
+
+Timers restored on startup also emit `Expired` if they expired while Hourglass was closed.
+
+> [!NOTE]
+> The apps are started in the order of the timer events, but run without waiting for each other, e.g., the app run when a 1-second timer expires may finish after the app run when a 2-second timer expires. On exit, Hourglass waits up to 5 seconds for the pending apps to start.
+
+- A relative path is relative to the **Hourglass** folder, and a path within the **Hourglass** folder is saved as relative. The full path is resolved each time the app is run.
+- Environment variables, e.g., `%USERPROFILE%`, are expanded.
+- If the path is empty or the app does not exist, nothing is run.
+- **Run silently** runs a console app without a console window, and other apps minimized and not activated.
+- **Pause app** keeps the app settings, but does not run the app. The app settings cannot be edited while the app is paused.
+
+The **Run app on timer events...** menu item is checked if the app can be run, i.e., the app path is set and **Pause app** is not selected. Click the check mark area to the left of the menu item to toggle **Pause app** without opening the window; the menu stays open. If the app path is empty, it opens the window instead.
+
+### Timer event app JSON
+
+If the **Command-line arguments** are empty, e.g., cleared with **Clear**, the timer data is passed to the app as the first command-line argument in the compact JSON format: the `Event` and `EventTime` properties followed by the **Save timers report...** fields. Yes/No values are booleans, numbers are numbers, missing values are `null`, dates and times are local `yyyy-MM-ddTHH:mm:ss`, and durations are `[d.]hh:mm:ss`. The characters `"&|<>^%!` are escaped, e.g., `&` as `\u0026`, so the JSON can be safely passed via batch files. Non-ASCII characters are escaped too, e.g., `É` as `\u00c9`, so the JSON is ASCII only and is not corrupted for apps that read the command line in the ANSI code page:
+
+```json
+{"Event":"Expired","EventTime":"2026-10-25T16:45:51","Title":"Tea","Status":"...","State":"Expired","StartTime":"2026-10-25T16:40:51","EndTime":"2026-10-25T16:45:51",...,"Iteration":1,"AlwaysOnTop":false,...}
+```
+
+For example, to log the timer events with PowerShell, put both files to the **Hourglass** folder and select `on-timer-event.cmd`:
+
+- `on-timer-event.cmd`
+  ```bat
+  @powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0on-timer-event.ps1" %*
+  ```
+- `on-timer-event.ps1`
+  ```powershell
+  $timer = $args[0] | ConvertFrom-Json
+  Add-Content "$PSScriptRoot\timer-events.log" "$($timer.Event) $($timer.Title) $($timer.TimeLeft)"
+  ```
+
+> [!IMPORTANT]
+> In batch files, forward the JSON with `%*`, not `%1`, as `%1` splits the argument at commas, semicolons, equal signs and spaces.
+
+### Timer event app placeholders
+
+If the **Command-line arguments** are not empty, they are passed to the app with each `{Name}` or `{Name:format}` placeholder replaced with the timer data. Click **Placeholders** to insert a widely used placeholder:
+
+| Placeholder     | Value                                                                           |
+| --------------- | ------------------------------------------------------------------------------- |
+| `{Event}`       | `Started`, `Restarted`, `Paused`, `Resumed`, `Adjusted`, `Stopped` or `Expired` |
+| `{EventTime}`   | Event time, e.g., `2026-10-25T16:45:51`                                         |
+| `{Title}`       | Timer title                                                                     |
+| `{State}`       | `Stopped`, `Running`, `Paused` or `Expired`                                     |
+| `{Status}`      | Timer status as shown in the app                                                |
+| `{StartTime}`   | Start time, e.g., `2026-10-25T16:40:51`                                         |
+| `{EndTime}`     | End time, e.g., `2026-10-25T16:45:51`                                           |
+| `{TimeLeft}`    | Time left, e.g., `00:04:59`                                                     |
+| `{TimeElapsed}` | Time elapsed, e.g., `00:00:01`                                                  |
+| `{TotalTime}`   | Total time, e.g., `00:05:00`                                                    |
+| `{Iteration}`   | Loop iteration, e.g., `1`                                                       |
+| `{Json}`        | All timer data in the [JSON](#timer-event-app-json) format                      |
+
+Any other **Save timers report...** field can be used too, e.g., `{TimeExpired}`, `{TimerStart}`, `{TimerStartOriginalInput}`, `{TimerStartTitle}`, `{AlwaysOnTop}`, `{LoopTimer}`, `{ThemeIdentifier}`, `{SoundIdentifier}`, `{WindowTitleMode}`, `{Opacity}`, `{RestoreBoundsX}`, `{WindowState}` or `{IsFullScreen}`.
+
+- Placeholder names are case-insensitive.
+- Values are formatted as in the JSON: dates and times are local `yyyy-MM-ddTHH:mm:ss`, durations are `[d.]hh:mm:ss`, Yes/No values are `true` or `false`, and missing values are empty.
+- The optional `format` after the colon is the .NET [date and time](https://learn.microsoft.com/dotnet/standard/base-types/custom-date-and-time-format-strings), [duration](https://learn.microsoft.com/dotnet/standard/base-types/custom-timespan-format-strings) or [number](https://learn.microsoft.com/dotnet/standard/base-types/custom-numeric-format-strings) format applied with the invariant culture, e.g., `{StartTime:HH:mm}`, `{StartTime:yyyyMMdd}`, `{TimeLeft:mm\:ss}` (colons in durations are escaped with `\`) or `{Opacity:0.00}`. Unlike the names, the format is case-sensitive, e.g., `HH` is 24-hour and `hh` is 12-hour, `MM` is month and `mm` is minutes. The format is ignored for text and Yes/No values.
+- Arguments are separated by spaces. An argument containing placeholders, e.g., `{Title}`, `{Title}-{Status}` or `C:\logs\{Title}.txt`, is passed as a single argument: it is enclosed in double quotes if it is empty or contains spaces, double quotes or the characters `&|<>^%!(),;=`, so placeholders do not need quotes.
+- Double quotes inside the argument are escaped as `\"`. For `.bat` and `.cmd` files, the enclosing double quotes are placed so the command processor sees the characters `&|<>^()` within double quotes, e.g., `Tea "hot & cold"` is passed as `"Tea \"hot "&" cold\""`, which apps read as `Tea "hot & cold"`. If a value contains an odd number of double quotes, the following arguments without placeholders are quoted the same way too.
+- Use `{{` and `}}` for literal braces.
+- An unknown placeholder, an invalid format or an unmatched brace is reported when **OK** is clicked or the window is opened. If the arguments in the settings file are invalid, e.g., edited manually, the app is not run.
+
+For example, the arguments `{Event} --title {Title} --left {TimeLeft} --at {StartTime:HH:mm}` are passed as:
+
+```
+Expired --title "Morning tea" --left 00:00:00 --at 16:40
+```
+
+> [!TIP]
+> To see the command line and the arguments the app receives, [test them with `ShowCommandLine.exe`](#testing-the-timer-event-app-command-line).
+
+> [!IMPORTANT]
+> In batch files, quoting does not prevent the expansion of `%`, so prefer the [JSON](#timer-event-app-json) for titles containing `%`.
+
+> [!NOTE]
+> The settings are stored in the `TimerEventAppPath`, `TimerEventAppArguments`, `TimerEventAppPaused` and `TimerEventAppSilent` values of the `Hourglass.config` or `user.config` [settings](#how-to-find-the-hourglass-settings) file.
+
+### Testing the timer event app command line
+
+`ShowCommandLine.exe` shows the command line and the arguments exactly as the app receives them, so it is handy to check the [JSON](#timer-event-app-json) or the [placeholders](#timer-event-app-placeholders) before using a real app:
+
+1. Download the [ShowCommandLine](https://github.com/i2van/hourglass/releases/latest) and unzip its content to the **Hourglass** folder.
+2. Open **Run app on timer events...**, enter `ShowCommandLine.exe` as the app path, enter the **Command-line arguments** to test, or leave them empty for the JSON, and click **OK**. Make sure **Run silently** and **Pause app** are cleared, otherwise the window is shown minimized or is not shown.
+3. Start, pause, resume, restart or stop a timer, or let it expire. Each timer event opens a window showing the raw command line and each argument in brackets, so leading and trailing spaces are visible.
+4. Click **Close** or press `Esc` to close the window. Check **Copy to clipboard on close** to copy the command line and the arguments when the active window is closed. As each timer event opens a new window, click **Close all instances** or **Close other instances** to close them at once.
+5. When done, select the real app, or select **Pause app**, e.g., by clicking the **Run app on timer events...** menu item check mark.
+
+For example, the arguments `{Event} --title {Title} --at {StartTime:HH:mm}` are shown as:
+
+```
+Command line
+
+"C:\Hourglass\ShowCommandLine.exe" Started --title "Morning tea" --at 16:40
+
+Arguments (5)
+
+1: [Started]
+2: [--title]
+3: [Morning tea]
+4: [--at]
+5: [16:40]
+```
 
 ## How do I reset the expired timer by clicking on it?
 

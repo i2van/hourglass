@@ -4,6 +4,7 @@ using System.Globalization;
 
 using Hourglass.Extensions;
 using Hourglass.Parsing;
+using Hourglass.Serialization;
 using Hourglass.Timing;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -16,6 +17,69 @@ namespace Hourglass.Test;
 [TestClass]
 public sealed class TimerTest
 {
+    [TestMethod]
+    [DataRow(TimerState.Running)]
+    [DataRow(TimerState.Paused)]
+    [DataRow(TimerState.Expired)]
+    public void RestartRaisesOnlyRestartedWithNewTimerState(TimerState initialState)
+    {
+        using Timer timer = new(new TimerOptions());
+        TimerStart? startTime = initialState == TimerState.Expired ? TimerStart.FromString("2h") : null;
+        Assert.IsTrue(timer.Start(TimerStart.FromString("1h")!, initialState == TimerState.Paused, startTime));
+        Assert.AreEqual(initialState, timer.State);
+
+        List<string> events = [];
+        TimerInfo? restartedInfo = null;
+        timer.Started += delegate { events.Add(nameof(TimerBase.Started)); };
+        timer.Stopped += delegate { events.Add(nameof(TimerBase.Stopped)); };
+        timer.Paused += delegate { events.Add(nameof(TimerBase.Paused)); };
+        timer.Resumed += delegate { events.Add(nameof(TimerBase.Resumed)); };
+        timer.Expired += delegate { events.Add(nameof(TimerBase.Expired)); };
+        timer.Restarted += delegate
+        {
+            events.Add(nameof(TimerBase.Restarted));
+            restartedInfo = timer.ToTimerInfo();
+        };
+
+        timer.Restart();
+
+        CollectionAssert.AreEqual(new[] { nameof(TimerBase.Restarted) }, events);
+        Assert.IsNotNull(restartedInfo);
+        Assert.AreEqual(TimerState.Running, restartedInfo.State);
+        Assert.AreEqual(2u, restartedInfo.Iteration);
+        Assert.AreEqual(TimeSpan.FromHours(1), restartedInfo.TotalTime);
+        Assert.AreEqual(restartedInfo.TotalTime, restartedInfo.EndTime - restartedInfo.StartTime);
+        Assert.AreEqual("1h", restartedInfo.TimerStart?.TimerStartToken?.OriginalInput);
+
+        timer.Stop();
+
+        CollectionAssert.AreEqual(new[] { nameof(TimerBase.Restarted), nameof(TimerBase.Stopped) }, events);
+    }
+
+    [TestMethod]
+    public void RestartWithImmediateExpiryRaisesRestartedThenExpired()
+    {
+        using Timer timer = new(new TimerOptions());
+        Assert.IsTrue(timer.Start(TimerStart.Zero));
+
+        List<string> events = [];
+        TimerState? restartedState = null;
+        timer.Started += delegate { events.Add(nameof(TimerBase.Started)); };
+        timer.Stopped += delegate { events.Add(nameof(TimerBase.Stopped)); };
+        timer.Expired += delegate { events.Add(nameof(TimerBase.Expired)); };
+        timer.Restarted += delegate
+        {
+            events.Add(nameof(TimerBase.Restarted));
+            restartedState = timer.State;
+        };
+
+        timer.Restart();
+
+        CollectionAssert.AreEqual(new[] { nameof(TimerBase.Restarted), nameof(TimerBase.Expired) }, events);
+        Assert.AreEqual(TimerState.Running, restartedState);
+        Assert.AreEqual(TimerState.Expired, timer.State);
+    }
+
     /// <summary>
     /// Tests that starting a timer at an explicit start time whose end is already past marks the timer as expired.
     /// </summary>
@@ -56,6 +120,238 @@ public sealed class TimerTest
         Assert.AreEqual(TimerState.Running, timer.State);
         Assert.IsTrue(timer.TimeLeft > TimeSpan.FromHours(2.9));
         Assert.IsTrue(timer.TimeLeft <= TimeSpan.FromHours(3));
+    }
+
+    /// <summary>
+    /// Tests that the Started event of a timer started at an explicit start time in the past sees the elapsed and
+    /// remaining time counted from that start time.
+    /// </summary>
+    [TestMethod]
+    public void StartWithExplicitStartRaisesStartedWithCurrentTimes()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+        TimeSpan? startedTimeElapsed = null;
+        TimeSpan? startedTimeLeft = null;
+        timer.Started += delegate
+        {
+            startedTimeElapsed = timer.TimeElapsed;
+            startedTimeLeft = timer.TimeLeft;
+        };
+
+        // Act
+        bool actual = timer.Start(TimerStart.FromString("5h")!, false, TimerStart.FromString("2h")!);
+
+        // Assert
+        Assert.IsTrue(actual);
+        Assert.IsTrue(startedTimeElapsed >= TimeSpan.FromHours(2));
+        Assert.IsTrue(startedTimeElapsed < TimeSpan.FromHours(2.1));
+        Assert.IsTrue(startedTimeLeft > TimeSpan.FromHours(2.9));
+        Assert.IsTrue(startedTimeLeft <= TimeSpan.FromHours(3));
+    }
+
+    /// <summary>
+    /// Tests that the timer events carry the time the timer state was computed for, so the event time is consistent
+    /// with the time left.
+    /// </summary>
+    [TestMethod]
+    public void TimerEventsCarryEventTimeOfTimerState()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+        List<(string Name, DateTime EventTime, DateTime? EndTime, TimeSpan? TimeLeft)> events = [];
+        timer.Started += (_, e) => events.Add((nameof(TimerBase.Started), e.EventTime, timer.EndTime, timer.TimeLeft));
+        timer.Paused += (_, e) => events.Add((nameof(TimerBase.Paused), e.EventTime, null, null));
+        timer.Resumed += (_, e) => events.Add((nameof(TimerBase.Resumed), e.EventTime, timer.EndTime, timer.TimeLeft));
+        timer.Stopped += (_, e) => events.Add((nameof(TimerBase.Stopped), e.EventTime, null, null));
+        DateTime before = DateTime.Now;
+
+        // Act
+        Assert.IsTrue(timer.Start(TimerStart.FromString("1h")!));
+        timer.Pause();
+        timer.Resume();
+        timer.Stop();
+
+        // Assert
+        DateTime after = DateTime.Now;
+        CollectionAssert.AreEqual(
+            new[] { nameof(TimerBase.Started), nameof(TimerBase.Paused), nameof(TimerBase.Resumed), nameof(TimerBase.Stopped) },
+            events.ConvertAll(static e => e.Name));
+
+        foreach ((string _, DateTime eventTime, DateTime? endTime, TimeSpan? timeLeft) in events)
+        {
+            Assert.IsTrue(eventTime >= before && eventTime <= after);
+
+            if (endTime is not null)
+            {
+                Assert.AreEqual(endTime - eventTime, timeLeft);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Tests that the Stopped event carries the timer state before the stop, so a reset expired timer is distinguished
+    /// from a stopped running or paused timer.
+    /// </summary>
+    [TestMethod]
+    [DataRow(TimerState.Running)]
+    [DataRow(TimerState.Paused)]
+    [DataRow(TimerState.Expired)]
+    public void StoppedEventCarriesPreviousState(TimerState initialState)
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+        TimerStart? startTime = initialState == TimerState.Expired ? TimerStart.FromString("2h") : null;
+        Assert.IsTrue(timer.Start(TimerStart.FromString("1h")!, initialState == TimerState.Paused, startTime));
+        Assert.AreEqual(initialState, timer.State);
+
+        TimerState? previousState = null;
+        timer.Stopped += (_, e) => previousState = e.PreviousState;
+
+        // Act
+        timer.Stop();
+
+        // Assert
+        Assert.AreEqual(initialState, previousState);
+    }
+
+    /// <summary>
+    /// Tests that the Restarted event carries the time the timer state was computed for.
+    /// </summary>
+    [TestMethod]
+    public void RestartedEventCarriesEventTimeOfTimerState()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+        Assert.IsTrue(timer.Start(TimerStart.FromString("1h")!));
+        (DateTime EventTime, DateTime? EndTime, TimeSpan? TimeLeft)? restarted = null;
+        timer.Restarted += (_, e) => restarted = (e.EventTime, timer.EndTime, timer.TimeLeft);
+        DateTime before = DateTime.Now;
+
+        // Act
+        timer.Restart();
+
+        // Assert
+        DateTime after = DateTime.Now;
+        Assert.IsNotNull(restarted);
+        Assert.IsTrue(restarted.Value.EventTime >= before && restarted.Value.EventTime <= after);
+        Assert.AreEqual(restarted.Value.EndTime - restarted.Value.EventTime, restarted.Value.TimeLeft);
+    }
+
+    /// <summary>
+    /// Tests that <see cref="TimerBase.Update"/> returns the time the refreshed timer state is computed for, so the
+    /// event raised for a timer replaced rather than stopped carries the current timer data.
+    /// </summary>
+    [TestMethod]
+    public void UpdateReturnsTimeOfRefreshedTimerState()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+        Assert.IsTrue(timer.Start(TimerStart.FromString("1h")!));
+        System.Threading.Thread.Sleep(50);
+
+        // Act
+        DateTime now = timer.Update();
+
+        // Assert
+        Assert.AreEqual(timer.EndTime - now, timer.TimeLeft);
+        Assert.AreEqual(now - timer.StartTime, timer.TimeElapsed);
+    }
+
+    /// <summary>
+    /// Tests that <see cref="TimerBase.Update"/> returns the time the looped timer state is computed for, even if an
+    /// Expired event handler delays the loop.
+    /// </summary>
+    [TestMethod]
+    public void UpdateReturnsTimeOfLoopedTimerState()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions { LoopTimer = true });
+        Assert.IsTrue(timer.Start(TimerStart.FromString("1s")!));
+        System.Threading.Thread.Sleep(1100);
+        timer.Expired += static delegate { System.Threading.Thread.Sleep(200); };
+
+        // Act
+        DateTime now = timer.Update();
+
+        // Assert
+        Assert.AreEqual(TimerState.Running, timer.State);
+        Assert.AreEqual(2u, timer.Iteration);
+        Assert.IsTrue(now >= timer.StartTime);
+        Assert.AreEqual(timer.EndTime - now, timer.TimeLeft);
+    }
+
+    /// <summary>
+    /// Tests that the Expired event carries the expiry time, even if an earlier event handler delays the later ones.
+    /// </summary>
+    [TestMethod]
+    public void ExpiredEventCarriesExpiryTimeDespiteDelayingHandler()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+        DateTime? delayedUntil = null;
+        DateTime? eventTime = null;
+        DateTime? endTime = null;
+        timer.Expired += delegate
+        {
+            System.Threading.Thread.Sleep(100);
+            delayedUntil = DateTime.Now;
+        };
+        timer.Expired += (_, e) =>
+        {
+            eventTime = e.EventTime;
+            endTime = timer.EndTime;
+        };
+        DateTime before = DateTime.Now;
+
+        // Act
+        Assert.IsTrue(timer.Start(TimerStart.Zero));
+
+        // Assert
+        Assert.AreEqual(TimerState.Expired, timer.State);
+        Assert.IsNotNull(eventTime);
+        Assert.IsNotNull(delayedUntil);
+        Assert.IsTrue(eventTime >= before);
+        Assert.IsTrue(eventTime >= endTime);
+        Assert.IsTrue(eventTime < delayedUntil);
+    }
+
+    /// <summary>
+    /// Tests that the Resumed event of a date-time timer sees the fixed end time rather than one shifted by the pause.
+    /// </summary>
+    [TestMethod]
+    public void ResumeDateTimeTimerRaisesResumedWithFixedEndTime()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+        string deadline = DateTime.Now.AddHours(2).ToString("HH:mm", CultureInfo.InvariantCulture);
+        Assert.IsTrue(timer.Start(TimerStart.FromString($"until {deadline}")!));
+        DateTime? fixedEnd = timer.EndTime;
+        timer.Pause();
+        System.Threading.Thread.Sleep(50);
+
+        DateTime? resumedEndTime = null;
+        TimeSpan? resumedTotalTime = null;
+        DateTime? resumedStartTime = null;
+        TimeSpan? resumedTimeLeft = null;
+        timer.Resumed += delegate
+        {
+            resumedEndTime = timer.EndTime;
+            resumedTotalTime = timer.TotalTime;
+            resumedStartTime = timer.StartTime;
+            resumedTimeLeft = timer.TimeLeft;
+        };
+        DateTime beforeResume = DateTime.Now;
+
+        // Act
+        timer.Resume();
+
+        // Assert
+        Assert.AreEqual(TimerState.Running, timer.State);
+        Assert.AreEqual(fixedEnd, resumedEndTime);
+        Assert.AreEqual(fixedEnd, timer.EndTime);
+        Assert.AreEqual(resumedEndTime - resumedStartTime, resumedTotalTime);
+        Assert.IsTrue(resumedTimeLeft <= fixedEnd - beforeResume);
     }
 
     /// <summary>
@@ -170,6 +466,113 @@ public sealed class TimerTest
         // Assert
         Assert.IsTrue(actual);
         Assert.AreEqual(TimerState.Running, timer.State);
+    }
+
+    /// <summary>
+    /// Tests that adjusting a timer raises Adjusted with the adjusted timer state, followed by Resumed if the timer was
+    /// paused.
+    /// </summary>
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void AdjustRaisesAdjustedWithAdjustedTimerState(bool startPaused)
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+        Assert.IsTrue(timer.Start(TimerStart.FromString("1h")!, startPaused));
+        Assert.IsTrue(TimerStartToken.TryParseLeadingOffsets("+3m", out IReadOnlyList<Offset> offsets));
+
+        List<string> events = [];
+        (DateTime EventTime, TimerState State, TimeSpan? TimeLeft, string Input)? adjusted = null;
+        timer.Resumed += delegate { events.Add(nameof(TimerBase.Resumed)); };
+        timer.Adjusted += (_, e) =>
+        {
+            events.Add(nameof(TimerBase.Adjusted));
+            adjusted = (e.EventTime, timer.State, timer.TimeLeft, timer.TimerStartInput!);
+        };
+
+        // Act
+        DateTime before = DateTime.Now;
+        Assert.IsTrue(timer.Adjust(offsets, "+3m"));
+
+        // Assert
+        CollectionAssert.AreEqual(
+            startPaused ? new[] { nameof(TimerBase.Adjusted), nameof(TimerBase.Resumed) } : new[] { nameof(TimerBase.Adjusted) },
+            events);
+        Assert.IsNotNull(adjusted);
+        Assert.IsTrue(adjusted.Value.EventTime >= before);
+        Assert.AreEqual(startPaused ? TimerState.Paused : TimerState.Running, adjusted.Value.State);
+        Assert.IsTrue(adjusted.Value.TimeLeft > TimeSpan.FromMinutes(62.9));
+        Assert.AreEqual("1h +3m", adjusted.Value.Input);
+    }
+
+    /// <summary>
+    /// Tests that an adjustment leaving a running timer to expire during the adjustment raises Adjusted for the
+    /// adjusted iteration before Expired, and before Started for the next loop.
+    /// </summary>
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void AdjustExpiringDuringAdjustmentRaisesAdjustedBeforeExpired(bool loopTimer)
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions { LoopTimer = loopTimer });
+        Assert.IsTrue(timer.Start(TimerStart.FromString("2s")!));
+        Assert.IsTrue(TimerStartToken.TryParseLeadingOffsets("-1s", out IReadOnlyList<Offset> offsets));
+
+        List<string> events = [];
+        uint? adjustedIteration = null;
+        timer.Started += delegate { events.Add(nameof(TimerBase.Started)); };
+        timer.Expired += delegate { events.Add(nameof(TimerBase.Expired)); };
+        timer.Adjusted += delegate
+        {
+            events.Add(nameof(TimerBase.Adjusted));
+            adjustedIteration = timer.Iteration;
+        };
+
+        // Let the adjusted timer expire while it is being adjusted.
+        bool delayed = false;
+        timer.PropertyChanged += (_, e) =>
+        {
+            if (!delayed && e.PropertyName == nameof(TimerBase.EndTime) && timer.EndTime is { } endTime)
+            {
+                delayed = true;
+                System.Threading.Thread.Sleep(MathExtensions.Max(endTime - DateTime.Now, TimeSpan.Zero) + TimeSpan.FromMilliseconds(50));
+            }
+        };
+
+        // Act
+        Assert.IsTrue(timer.Adjust(offsets, "-1s"));
+
+        // Assert
+        Assert.IsTrue(delayed);
+        CollectionAssert.AreEqual(
+            loopTimer
+                ? new[] { nameof(TimerBase.Adjusted), nameof(TimerBase.Expired), nameof(TimerBase.Started) }
+                : new[] { nameof(TimerBase.Adjusted), nameof(TimerBase.Expired) },
+            events);
+        Assert.AreEqual(1u, adjustedIteration);
+    }
+
+    /// <summary>
+    /// Tests that a rejected adjustment raises no event.
+    /// </summary>
+    [TestMethod]
+    public void AdjustBeyondTimeLeftRaisesNoEvent()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+        Assert.IsTrue(timer.Start(TimerStart.FromString("1m")!));
+        Assert.IsTrue(TimerStartToken.TryParseLeadingOffsets("-5m", out IReadOnlyList<Offset> offsets));
+        bool raised = false;
+        timer.Adjusted += delegate { raised = true; };
+
+        // Act
+        bool actual = timer.Adjust(offsets, "-5m");
+
+        // Assert
+        Assert.IsFalse(actual);
+        Assert.IsFalse(raised);
     }
 
     /// <summary>

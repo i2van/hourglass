@@ -495,8 +495,21 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
 
         // Start a new timer
         Timer newTimer = new(Options);
-        if (!newTimer.Start(timerStart, Options.StartPaused, startTime))
+        bool started;
+        TimerEventAppManager.Bind(newTimer);
+        try
         {
+            started = newTimer.Start(timerStart, Options.StartPaused, startTime);
+        }
+        finally
+        {
+            TimerEventAppManager.Unbind(newTimer);
+        }
+
+        if (!started)
+        {
+            newTimer.Dispose();
+
             // The user has started a timer that expired in the past
             if (Options.LockInterface)
             {
@@ -541,7 +554,8 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
     {
         bool wasExpired = existingTimer.State == TimerState.Expired;
 
-        // Ensure the timer has up-to-date values before binding to avoid stale progress bar on restore
+        // Refresh before binding the UI. The timer events are run by the app, as the timer is bound to it by the
+        // timer manager.
         existingTimer.Update();
 
         // Keep track of the input, so it is restored when the existing timer is stopped or reset
@@ -1133,7 +1147,7 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
         this.ExecuteWhenExpiredAfterDelay(
             CanCloseOrShutDownWhenExpired && Options.ShutDownWhenExpired,
             Settings.Default.ShutDownWhenExpiredTimeout,
-            static _ => WindowsExtensions.ShutDown(),
+            static delegate { WindowsExtensions.ShutDown(); },
             true);
 
     /// <summary>
@@ -1165,6 +1179,7 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
     private void BindTimer()
     {
         Timer.Started += TimerStateChanged;
+        Timer.Restarted += TimerStateChanged;
         Timer.Paused += TimerStateChanged;
         Timer.Resumed += TimerStateChanged;
         Timer.Stopped += TimerStateChanged;
@@ -1476,6 +1491,7 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
     private void UnbindTimer()
     {
         Timer.Started -= TimerStateChanged;
+        Timer.Restarted -= TimerStateChanged;
         Timer.Paused -= TimerStateChanged;
         Timer.Resumed -= TimerStateChanged;
         Timer.Stopped -= TimerStateChanged;
@@ -1495,7 +1511,7 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
     }
 
     /// <summary>
-    /// Invoked when the timer is started, paused, stopped or resumed.
+    /// Invoked when the timer is started, restarted, paused, stopped or resumed.
     /// </summary>
     /// <param name="sender">The timer.</param>
     /// <param name="e">The event data.</param>
@@ -1779,6 +1795,13 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
         if (Options.LockInterface)
         {
             return;
+        }
+
+        // The timer is replaced rather than stopped, so a running or paused timer is kept as a saved timer, and the
+        // Stopped event is raised with the timer data refreshed at the stop.
+        if (Timer.State is TimerState.Running or TimerState.Paused)
+        {
+            TimerEventAppManager.Run(nameof(TimerBase.Stopped), Timer.Update(), Timer);
         }
 
         Timer = new(Options);
@@ -2276,7 +2299,23 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
         {
             BringToFrontAndActivate();
         }
+
+        ThemeManagerWindow?.OnTimerWindowVisibilityChanged();
     }
+
+    /// <summary>
+    /// Invoked when the window's IsVisible property changes.
+    /// </summary>
+    /// <param name="sender">The <see cref="TimerWindow"/>.</param>
+    /// <param name="e">The event data.</param>
+    private void WindowIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e) =>
+        ThemeManagerWindow?.OnTimerWindowVisibilityChanged();
+
+    /// <summary>
+    /// Gets the open <see cref="Windows.ThemeManagerWindow"/>, if any.
+    /// </summary>
+    private static ThemeManagerWindow? ThemeManagerWindow =>
+        Application.Current?.Windows.OfType<ThemeManagerWindow>().FirstOrDefault();
 
     private void UpdateShowTimeToolTip()
     {
@@ -2325,9 +2364,28 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
             Timer.State == TimerState.Stopped ||
             Timer.State == TimerState.Expired)
         {
+            // Without the close confirmation, the timer is saved as set by the Save timer on closing option.
+            if (!ForceClose && !DoNotPromptOnExit)
+            {
+                Timer.ShouldBeSaved = Settings.Default.SaveTimerOnClosing;
+            }
+
+            // An unsaved timer is stopped, so the Stopped event is raised with the timer data refreshed at the close,
+            // while a saved timer keeps running and raising events.
+            bool stopUnsavedTimer = !Timer.ShouldBeSaved && Timer.State is TimerState.Running or TimerState.Paused;
+            if (stopUnsavedTimer)
+            {
+                TimerEventAppManager.Run(nameof(TimerBase.Stopped), Timer.Update(), Timer);
+            }
+
             // Clean up
             UnbindTimer();
             _menu.Unbind();
+
+            if (stopUnsavedTimer && Timer.State != TimerState.Stopped)
+            {
+                TimerManager.Instance.StopAndRemove(Timer);
+            }
 
             _soundPlayer.Value.PlaybackCompleted -= SoundPlayerPlaybackCompleted;
             _soundPlayer.Value.Dispose();
@@ -2411,6 +2469,8 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
         using IDisposable _ = _updateShellIntegration;
 
         LastActivatedID = ID;
+
+        ThemeManagerWindow?.OnTimerWindowActivated(this);
 
         this.ForceUpdateLayout();
 

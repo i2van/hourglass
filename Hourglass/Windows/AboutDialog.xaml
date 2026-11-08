@@ -19,7 +19,7 @@
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
 
         <Style x:Key="HyperlinkStyle" TargetType="{x:Type TextBlock}">
-            <Setter Property="Margin" Value="15 0 0 0"/>
+            <Setter Property="Margin" Value="12 0 0 0"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
         </Style>
@@ -35,9 +35,9 @@
                    FontFamily="{StaticResource LightFontFamily}"
                    FontSize="20"
                    Foreground="#F5F5F5"
-                   Padding="15 20 80 20"
+                   Padding="12 20 80 20"
                    Text="{x:Static properties:Resources.AboutDialogTitle}"/>
-        <StackPanel Margin="15">
+        <StackPanel Margin="12 15">
             <StackPanel Orientation="Horizontal">
                 <TextBlock>
                     <Run FontWeight="Bold" Text="{x:Static local:AboutDialog.AppName}"/>
@@ -101,7 +101,7 @@
                             Content="{x:Static properties:Resources.AboutDialogCloseButtonContent}"
                             IsDefault="True"
                             IsCancel="True"
-                            Margin="10"
+                            Margin="10 10 12 10"
                             Width="100"
                             Height="25"/>
                 </StackPanel>

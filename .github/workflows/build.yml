@@ -86,6 +86,16 @@ jobs:
         compression-level: ${{env.COMPRESSION_LEVEL}}
         retention-days: ${{env.RETENTION_DAYS}}
 
+    - name: Publish ShowCommandLine ${{env.CONFIG}}
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: ShowCommandLine
+        path: |
+          Tools/ShowCommandLine/bin/${{env.CONFIG}}/${{env.FW}}/ShowCommandLine.exe
+          Tools/ShowCommandLine/bin/${{env.CONFIG}}/${{env.FW}}/ShowCommandLine.exe.config
+        compression-level: ${{env.COMPRESSION_LEVEL}}
+        retention-days: ${{env.RETENTION_DAYS}}
+
     - name: Publish ${{env.NAUDIO_ARTIFACT}}
       uses: actions/upload-artifact@v7.0.2
       with:

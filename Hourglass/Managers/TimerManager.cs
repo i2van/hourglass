@@ -73,6 +73,9 @@ public sealed class TimerManager : Manager
     {
         _timers.Clear();
         _timers.AddRange(Settings.Default.Timers);
+
+        // Saved timers keep running while not bound to any window, so the app is bound to every timer.
+        _timers.ForEach(TimerEventAppManager.Bind);
     }
 
     /// <inheritdoc />
@@ -98,6 +101,7 @@ public sealed class TimerManager : Manager
         }
 
         _timers.Insert(0, timer);
+        TimerEventAppManager.Bind(timer);
     }
 
     /// <summary>
@@ -106,6 +110,7 @@ public sealed class TimerManager : Manager
     /// <param name="timer">A <see cref="Timer"/>.</param>
     public void Remove(Timer timer)
     {
+        TimerEventAppManager.Unbind(timer);
         _timers.Remove(timer);
     }
 
@@ -116,6 +121,7 @@ public sealed class TimerManager : Manager
     /// <exception cref="InvalidOperationException">If the timer had not been added previously or has already been removed.</exception>
     public void StopAndRemove(Timer timer)
     {
+        TimerEventAppManager.Unbind(timer);
         timer.Stop();
 
         if (!_timers.Remove(timer))
@@ -127,24 +133,16 @@ public sealed class TimerManager : Manager
     }
 
     /// <summary>
-    /// Stops and removes existing timers.
-    /// </summary>
-    /// <param name="collection">A collection of timers to remove.</param>
-    /// <exception cref="InvalidOperationException">If the timer had not been added previously or has already been removed.</exception>
-    public void StopAndRemove(IEnumerable<Timer> collection)
-    {
-        foreach (Timer timer in collection)
-        {
-            StopAndRemove(timer);
-        }
-    }
-
-    /// <summary>
-    /// Stops and removes the <see cref="ResumableTimers"/>.
+    /// Stops and removes the <see cref="ResumableTimers"/>. The timers are stopped before removal, so the app is run on
+    /// the Stopped events of the running or paused timers.
     /// </summary>
     public void StopAndRemoveResumableTimers()
     {
-        StopAndRemove(ResumableTimers);
+        foreach (Timer timer in ResumableTimers)
+        {
+            timer.Stop();
+            StopAndRemove(timer);
+        }
     }
 
     /// <summary>
@@ -198,7 +196,7 @@ public sealed class TimerManager : Manager
     /// <returns>Pausable timers in <paramref name="state"/> specified.</returns>
     public static IEnumerable<TimerWindow> GetPausableTimers(TimerState state) =>
         GetTimersByState(state)
-            .Where(timerWindow => timerWindow.Timer.SupportsPause && !timerWindow.Options.LockInterface);
+            .Where(static timerWindow => timerWindow.Timer.SupportsPause && !timerWindow.Options.LockInterface);
 
     /// <summary>
     /// Gets timers by state.

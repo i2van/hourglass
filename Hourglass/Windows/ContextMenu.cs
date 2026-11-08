@@ -11,6 +11,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -250,6 +251,17 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
     /// The "Shut down when expired" <see cref="MenuItem"/>.
     /// </summary>
     private MenuItem _shutDownWhenExpiredMenuItem = null!;
+
+    /// <summary>
+    /// The "Run app on timer events" <see cref="MenuItem"/>.
+    /// </summary>
+    private MenuItem _timerEventAppMenuItem = null!;
+
+    /// <summary>
+    /// A value indicating whether the left mouse button was pressed in the check mark column of the <see
+    /// cref="_timerEventAppMenuItem"/>.
+    /// </summary>
+    private bool _timerEventAppCheckMarkPressed;
 
     /// <summary>
     /// The "Window title" <see cref="MenuItem"/>s associated with <see cref="WindowTitleMode"/>s.
@@ -523,6 +535,9 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         _shutDownWhenExpiredMenuItem.Header = GetMenuItemHeaderWithTimeout(
             Properties.Resources.ContextMenuShutDownWhenExpiredMenuItem,
             Settings.Default.ShutDownWhenExpiredTimeout);
+
+        // Run app on timer events
+        _timerEventAppMenuItem.IsChecked = TimerEventAppManager.CanRun;
 
         // Window title
         _hideWindowTitleBarMenuItem.IsChecked = _timerWindow.Options.HideWindowTitleBar;
@@ -1117,6 +1132,17 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         };
         _shutDownWhenExpiredMenuItem.Click += CheckableMenuItemClick;
         advancedOptionsMenuItem.Items.Add(_shutDownWhenExpiredMenuItem);
+
+        // Run app on timer events
+        _timerEventAppMenuItem = new()
+        {
+            Header = Properties.Resources.ContextMenuTimerEventAppMenuItem
+        };
+        _timerEventAppMenuItem.PreviewMouseLeftButtonDown += TimerEventAppMenuItemPreviewMouseLeftButtonDown;
+        _timerEventAppMenuItem.PreviewMouseLeftButtonUp += TimerEventAppMenuItemPreviewMouseLeftButtonUp;
+        _timerEventAppMenuItem.MouseLeave += TimerEventAppMenuItemMouseLeave;
+        _timerEventAppMenuItem.Click += TimerEventAppMenuItemClick;
+        advancedOptionsMenuItem.Items.Add(_timerEventAppMenuItem);
 
         advancedOptionsMenuItem.Items.Add(new Separator());
 
@@ -2030,6 +2056,50 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
 
     private static void OpenSettingsFileLocationMenuItemClick(object sender, RoutedEventArgs e) =>
         ShellExtensions.OpenFileLocation(SettingsManager.GetSettingsFilePath());
+
+    private static void TimerEventAppMenuItemClick(object sender, RoutedEventArgs e) =>
+        TimerEventAppWindow.ShowOrActivate();
+
+    private void TimerEventAppMenuItemPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
+        _timerEventAppCheckMarkPressed = IsInCheckMarkColumn(_timerEventAppMenuItem, e);
+
+    private void TimerEventAppMenuItemMouseLeave(object sender, MouseEventArgs e) =>
+        _timerEventAppCheckMarkPressed = false;
+
+    /// <summary>
+    /// Toggles the <see cref="Settings.TimerEventAppPaused"/> without closing the menu if the check mark column is
+    /// both pressed and released and the app path is set, otherwise lets the click open the <see
+    /// cref="TimerEventAppWindow"/>.
+    /// </summary>
+    private void TimerEventAppMenuItemPreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        bool checkMarkPressed = _timerEventAppCheckMarkPressed;
+        _timerEventAppCheckMarkPressed = false;
+
+        if (!checkMarkPressed ||
+            string.IsNullOrWhiteSpace(Settings.Default.TimerEventAppPath) ||
+            !IsInCheckMarkColumn(_timerEventAppMenuItem, e))
+        {
+            return;
+        }
+
+        Settings.Default.TimerEventAppPaused = !Settings.Default.TimerEventAppPaused;
+        TimerEventAppWindow.UpdatePaused();
+        _timerEventAppMenuItem.IsChecked = TimerEventAppManager.CanRun;
+
+        // Prevents the click, so the menu stays open.
+        e.Handled = true;
+    }
+
+    /// <summary>
+    /// Returns a value indicating whether the mouse is in the check mark column of the <see cref="MenuItem"/>, which is
+    /// the first column of the grid hosting the check mark glyph in the theme template, or <see
+    /// cref="SystemParameters.MenuCheckmarkWidth"/> wide if the template differs.
+    /// </summary>
+    private static bool IsInCheckMarkColumn(MenuItem menuItem, MouseEventArgs e) =>
+        menuItem.Template?.FindName("GlyphPanel", menuItem) is FrameworkElement { Parent: Grid { ColumnDefinitions: { Count: > 0 } columns } grid }
+            ? e.GetPosition(grid).X < columns[0].ActualWidth
+            : e.GetPosition(menuItem).X < SystemParameters.MenuCheckmarkWidth;
 
     private void ExitFullScreen()
     {

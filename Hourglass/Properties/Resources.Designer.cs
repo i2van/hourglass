@@ -836,6 +836,15 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to R_un app on timer events....
+        /// </summary>
+        public static string ContextMenuTimerEventAppMenuItem {
+            get {
+                return ResourceManager.GetString("ContextMenuTimerEventAppMenuItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Ti_mer title · Elapsed time.
         /// </summary>
         public static string ContextMenuTimerTitlePlusElapsedTimeWindowTitleMenuItem {
@@ -2287,6 +2296,285 @@ namespace Hourglass.Properties {
         public static string ThemeManagerYellowLightTheme {
             get {
                 return ResourceManager.GetString("ThemeManagerYellowLightTheme", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _All placeholders and formats....
+        /// </summary>
+        public static string TimerEventAppWindowAllPlaceholdersMenuItem {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowAllPlaceholdersMenuItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app is not found.
+        /// </summary>
+        public static string TimerEventAppWindowAppNotFoundText {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowAppNotFoundText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Command-_line arguments.
+        /// </summary>
+        public static string TimerEventAppWindowArgumentsLabel {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowArgumentsLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _Browse....
+        /// </summary>
+        public static string TimerEventAppWindowBrowseButtonContent {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowBrowseButtonContent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Programs (*.exe;*.com)|*.exe;*.com|Scripts (*.bat;*.cmd)|*.bat;*.cmd|All files (*.*)|*.*.
+        /// </summary>
+        public static string TimerEventAppWindowBrowseDialogFilter {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowBrowseDialogFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select App.
+        /// </summary>
+        public static string TimerEventAppWindowBrowseDialogTitle {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowBrowseDialogTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string TimerEventAppWindowCancelButtonContent {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowCancelButtonContent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear.
+        /// </summary>
+        public static string TimerEventAppWindowClearButtonContent {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowClearButtonContent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select the app to run on timer events.
+        /// </summary>
+        public static string TimerEventAppWindowDefaultMessageText {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowDefaultMessageText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pa_use app.
+        /// </summary>
+        public static string TimerEventAppWindowPausedCheckBoxContent {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowPausedCheckBoxContent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app runs when any timer is started, restarted, paused, resumed, adjusted, stopped or expired. A relative path is relative to the Hourglass folder, and a path within the Hourglass folder is saved as relative. If the arguments are empty, the timer data is passed as the first argument in the JSON format. Otherwise, the {Name} or {Name:format} placeholders are replaced with the timer data quoted as needed, e.g., {Event} --title {Title} --at {StartTime:HH:mm}. Use {{ and }} for braces..
+        /// </summary>
+        public static string TimerEventAppWindowHintText {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowHintText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid format in placeholder {0}.
+        /// </summary>
+        public static string TimerEventAppWindowInvalidPlaceholderFormatFormatString {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowInvalidPlaceholderFormatFormatString", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OK.
+        /// </summary>
+        public static string TimerEventAppWindowOkButtonContent {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowOkButtonContent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _App path.
+        /// </summary>
+        public static string TimerEventAppWindowPathLabel {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowPathLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to End time, e.g., 2026-10-25T16:45:51.
+        /// </summary>
+        public static string TimerEventAppWindowPlaceholderEndTimeDescription {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowPlaceholderEndTimeDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Started, Restarted, Paused, Resumed, Adjusted, Stopped or Expired.
+        /// </summary>
+        public static string TimerEventAppWindowPlaceholderEventDescription {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowPlaceholderEventDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Event time, e.g., 2026-10-25T16:45:51.
+        /// </summary>
+        public static string TimerEventAppWindowPlaceholderEventTimeDescription {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowPlaceholderEventTimeDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loop iteration, e.g., 1.
+        /// </summary>
+        public static string TimerEventAppWindowPlaceholderIterationDescription {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowPlaceholderIterationDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All timer data in the JSON format.
+        /// </summary>
+        public static string TimerEventAppWindowPlaceholderJsonDescription {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowPlaceholderJsonDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _Placeholders.
+        /// </summary>
+        public static string TimerEventAppWindowPlaceholdersButtonContent {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowPlaceholdersButtonContent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start time, e.g., 2026-10-25T16:40:51.
+        /// </summary>
+        public static string TimerEventAppWindowPlaceholderStartTimeDescription {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowPlaceholderStartTimeDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stopped, Running, Paused or Expired.
+        /// </summary>
+        public static string TimerEventAppWindowPlaceholderStateDescription {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowPlaceholderStateDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Timer status as shown in the app.
+        /// </summary>
+        public static string TimerEventAppWindowPlaceholderStatusDescription {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowPlaceholderStatusDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Time elapsed, e.g., 00:00:01.
+        /// </summary>
+        public static string TimerEventAppWindowPlaceholderTimeElapsedDescription {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowPlaceholderTimeElapsedDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Time left, e.g., 00:04:59.
+        /// </summary>
+        public static string TimerEventAppWindowPlaceholderTimeLeftDescription {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowPlaceholderTimeLeftDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Timer title.
+        /// </summary>
+        public static string TimerEventAppWindowPlaceholderTitleDescription {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowPlaceholderTitleDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Total time, e.g., 00:05:00.
+        /// </summary>
+        public static string TimerEventAppWindowPlaceholderTotalTimeDescription {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowPlaceholderTotalTimeDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Run _silently (no console window, other apps are started minimized).
+        /// </summary>
+        public static string TimerEventAppWindowSilentCheckBoxContent {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowSilentCheckBoxContent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Run App on Timer Events.
+        /// </summary>
+        public static string TimerEventAppWindowTitle {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown placeholder {0}.
+        /// </summary>
+        public static string TimerEventAppWindowUnknownPlaceholderFormatString {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowUnknownPlaceholderFormatString", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The arguments contain an unmatched brace.
+        /// </summary>
+        public static string TimerEventAppWindowUnmatchedBraceText {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowUnmatchedBraceText", resourceCulture);
             }
         }
         

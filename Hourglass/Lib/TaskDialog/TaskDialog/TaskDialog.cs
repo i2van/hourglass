@@ -268,7 +268,7 @@ public partial class TaskDialog
         // code for the function pointer, we only do this once by using a static
         // function, and then identify the actual TaskDialog instance by using a
         // GCHandle in the reference data field (like an object pointer).
-        s_callbackProcDelegate = (hWnd, notification, wParam, lParam, referenceData) =>
+        s_callbackProcDelegate = static (hWnd, notification, wParam, lParam, referenceData) =>
             ((TaskDialog)GCHandle.FromIntPtr(referenceData).Target)
             .HandleTaskDialogCallback(hWnd, notification, wParam, lParam);
 

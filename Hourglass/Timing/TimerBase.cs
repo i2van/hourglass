@@ -55,6 +55,11 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
     private readonly DispatcherTimer _dispatcherTimer;
 
     /// <summary>
+    /// The local time the timer state was last computed for.
+    /// </summary>
+    private DateTime _stateTime;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="TimerBase"/> class.
     /// </summary>
     protected TimerBase()
@@ -90,27 +95,37 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
     /// <summary>
     /// Raised when the timer is started.
     /// </summary>
-    public event EventHandler? Started;
+    public event EventHandler<TimerEventArgs>? Started;
+
+    /// <summary>
+    /// Raised when the timer is restarted.
+    /// </summary>
+    public event EventHandler<TimerEventArgs>? Restarted;
 
     /// <summary>
     /// Raised when the timer is paused.
     /// </summary>
-    public event EventHandler? Paused;
+    public event EventHandler<TimerEventArgs>? Paused;
 
     /// <summary>
     /// Raised when the timer is resumed from a paused state.
     /// </summary>
-    public event EventHandler? Resumed;
+    public event EventHandler<TimerEventArgs>? Resumed;
+
+    /// <summary>
+    /// Raised when the time left of a running or paused timer is adjusted.
+    /// </summary>
+    public event EventHandler<TimerEventArgs>? Adjusted;
 
     /// <summary>
     /// Raised when the timer is stopped.
     /// </summary>
-    public event EventHandler? Stopped;
+    public event EventHandler<TimerEventArgs>? Stopped;
 
     /// <summary>
     /// Raised when the timer expires.
     /// </summary>
-    public event EventHandler? Expired;
+    public event EventHandler<TimerEventArgs>? Expired;
 
     /// <summary>
     /// Raised when the timer ticks.
@@ -203,17 +218,25 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
     /// </summary>
     /// <param name="start">The <see cref="DateTime"/> the timer was started.</param>
     /// <param name="end">The <see cref="DateTime"/> the timer expires.</param>
-    protected void Start(DateTime start, DateTime end)
+    /// <param name="restarted">Whether this start is an explicit restart.</param>
+    protected void Start(DateTime start, DateTime end, bool restarted = false)
     {
         ThrowIfDisposed();
 
+        // Compute the current elapsed and remaining time before raising Started or Restarted so handlers see final
+        // values for a start in the past. Expiry is left to Update so Expired is raised after Started or Restarted.
+        DateTime now = _stateTime = DateTime.Now;
+        DateTime startTime = MathExtensions.Min(start, end);
+        TimeSpan totalTime = end - startTime;
+        TimerState previousState = State;
+
         State = TimerState.Running;
-        StartTime = MathExtensions.Min(start, end);
+        StartTime = startTime;
         EndTime = end;
-        TimeElapsed = TimeSpan.Zero;
-        TimeLeft = EndTime - StartTime;
+        TimeElapsed = MathExtensions.Min(now - startTime, totalTime);
+        TimeLeft = MathExtensions.Max(end - now, TimeSpan.Zero);
         TimeExpired = TimeSpan.Zero;
-        TotalTime = TimeLeft;
+        TotalTime = totalTime;
 
         PropertyChanged.Notify(this,
             nameof(State),
@@ -223,7 +246,15 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
             nameof(TimeLeft),
             nameof(TimeExpired),
             nameof(TotalTime));
-        OnStarted();
+
+        if (restarted)
+        {
+            OnRestarted(new(now, previousState));
+        }
+        else
+        {
+            OnStarted(new(now, previousState));
+        }
 
         Update();
         _dispatcherTimer.Start();
@@ -244,7 +275,7 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
             return;
         }
 
-        DateTime now = DateTime.Now;
+        DateTime now = _stateTime = DateTime.Now;
         State = TimerState.Paused;
         TimeElapsed = MathExtensions.Min(now - (StartTime ?? now), TotalTime ?? TimeSpan.Zero);
         TimeLeft = MathExtensions.Max((EndTime ?? now) - now, TimeSpan.Zero);
@@ -261,7 +292,7 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
             nameof(TimeElapsed),
             nameof(TimeExpired),
             nameof(TimeLeft));
-        OnPaused();
+        OnPaused(new(now, TimerState.Running));
     }
 
     /// <summary>
@@ -270,7 +301,7 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
     /// <remarks>
     /// If the <see cref="State"/> is not <see cref="TimerState.Paused"/>, this method does nothing.
     /// </remarks>
-    public virtual void Resume()
+    public void Resume()
     {
         ThrowIfDisposed();
 
@@ -279,15 +310,24 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
             return;
         }
 
+        DateTime now = _stateTime = DateTime.Now;
         State = TimerState.Running;
-        EndTime = DateTime.Now + TimeLeft;
+        EndTime = now + TimeLeft;
         StartTime = EndTime - TotalTime;
+
+        OnResuming();
+
+        TimeElapsed = MathExtensions.Min(now - (StartTime ?? now), TotalTime ?? TimeSpan.Zero);
+        TimeLeft = MathExtensions.Max((EndTime ?? now) - now, TimeSpan.Zero);
 
         PropertyChanged.Notify(this,
             nameof(State),
             nameof(StartTime),
-            nameof(EndTime));
-        OnResumed();
+            nameof(EndTime),
+            nameof(TotalTime),
+            nameof(TimeElapsed),
+            nameof(TimeLeft));
+        OnResumed(new(now, TimerState.Paused));
 
         Update();
         _dispatcherTimer.Start();
@@ -295,7 +335,9 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
 
     /// <summary>
     /// Adds a time span to the time left until the timer expires, or subtracts it if negative, while the timer is
-    /// running or paused.
+    /// running or paused. The expiry is not processed, so call <see cref="RaiseAdjusted"/> once the adjustment is
+    /// complete, then <see cref="Update"/> or <see cref="Resume"/>, so <see cref="Adjusted"/> is raised before <see
+    /// cref="Expired"/>.
     /// </summary>
     /// <param name="delta">The time span to add to the time left.</param>
     /// <returns><see langword="true"/> if the time left was adjusted, or <see langword="false"/> otherwise.</returns>
@@ -304,20 +346,24 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
         switch (State)
         {
             case TimerState.Running when EndTime is not null:
+                DateTime now = DateTime.Now;
                 DateTime newEndTime = EndTime.Value + delta;
-                if (newEndTime <= DateTime.Now)
+                if (newEndTime <= now)
                 {
                     return false;
                 }
 
+                _stateTime = now;
                 EndTime = newEndTime;
                 TotalTime += delta;
+                TimeElapsed = MathExtensions.Min(now - (StartTime ?? now), TotalTime ?? TimeSpan.Zero);
+                TimeLeft = MathExtensions.Max(newEndTime - now, TimeSpan.Zero);
 
                 PropertyChanged.Notify(this,
                     nameof(EndTime),
-                    nameof(TotalTime));
-
-                Update();
+                    nameof(TotalTime),
+                    nameof(TimeElapsed),
+                    nameof(TimeLeft));
 
                 return true;
 
@@ -328,6 +374,7 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
                     return false;
                 }
 
+                _stateTime = DateTime.Now;
                 TimeLeft = newTimeLeft;
                 TotalTime += delta;
 
@@ -357,6 +404,8 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
             return;
         }
 
+        DateTime now = _stateTime = DateTime.Now;
+        TimerState previousState = State;
         State = TimerState.Stopped;
         StartTime = null;
         EndTime = null;
@@ -374,7 +423,7 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
             nameof(TimeLeft),
             nameof(TimeExpired),
             nameof(TotalTime));
-        OnStopped();
+        OnStopped(new(now, previousState));
     }
 
     /// <summary>
@@ -383,17 +432,19 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
     /// <remarks>
     /// When the timer is running, this method is periodically invoked to update the state of the timer.
     /// </remarks>
-    public void Update()
+    /// <returns>The local time the timer state is last computed for, which is later than the update time if the
+    /// timer is restarted on expiry, e.g., looped.</returns>
+    public DateTime Update()
     {
         ThrowIfDisposed();
 
         if (State != TimerState.Running && State != TimerState.Expired)
         {
-            return;
+            return DateTime.Now;
         }
 
         // Update timer state
-        DateTime now = DateTime.Now;
+        DateTime now = _stateTime = DateTime.Now;
         TimeElapsed = MathExtensions.Min(now - (StartTime ?? now), TotalTime ?? TimeSpan.Zero);
         TimeLeft = MathExtensions.Max((EndTime ?? now) - now, TimeSpan.Zero);
         TimeExpired = MathExtensions.Max(now - (EndTime ?? now), TimeSpan.Zero);
@@ -404,7 +455,7 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
             State = TimerState.Expired;
 
             PropertyChanged.Notify(this, nameof(State));
-            OnExpired();
+            OnExpired(new(now, TimerState.Running));
         }
 
         // Raise other events
@@ -413,6 +464,8 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
             nameof(TimeLeft),
             nameof(TimeExpired));
         OnTick();
+
+        return _stateTime;
     }
 
     /// <summary>
@@ -445,41 +498,81 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
     /// <summary>
     /// Raises the <see cref="Started"/> event.
     /// </summary>
-    protected virtual void OnStarted()
+    /// <param name="e">The event data.</param>
+    protected virtual void OnStarted(TimerEventArgs e)
     {
-        Started?.Invoke(this, EventArgs.Empty);
+        Started?.Invoke(this, e);
+    }
+
+    /// <summary>
+    /// Raises the <see cref="Restarted"/> event.
+    /// </summary>
+    /// <param name="e">The event data.</param>
+    protected virtual void OnRestarted(TimerEventArgs e)
+    {
+        Restarted?.Invoke(this, e);
     }
 
     /// <summary>
     /// Raises the <see cref="Paused"/> event.
     /// </summary>
-    protected virtual void OnPaused()
+    /// <param name="e">The event data.</param>
+    protected virtual void OnPaused(TimerEventArgs e)
     {
-        Paused?.Invoke(this, EventArgs.Empty);
+        Paused?.Invoke(this, e);
+    }
+
+    /// <summary>
+    /// Adjusts the <see cref="StartTime"/>, <see cref="EndTime"/> and <see cref="TotalTime"/> of a resuming timer before
+    /// the <see cref="Resumed"/> event is raised.
+    /// </summary>
+    protected virtual void OnResuming()
+    {
     }
 
     /// <summary>
     /// Raises the <see cref="Resumed"/> event.
     /// </summary>
-    protected virtual void OnResumed()
+    /// <param name="e">The event data.</param>
+    protected virtual void OnResumed(TimerEventArgs e)
     {
-        Resumed?.Invoke(this, EventArgs.Empty);
+        Resumed?.Invoke(this, e);
+    }
+
+    /// <summary>
+    /// Raises the <see cref="Adjusted"/> event for the time the timer state was last computed for by <see
+    /// cref="TryAdjustTime"/>.
+    /// </summary>
+    protected void RaiseAdjusted()
+    {
+        OnAdjusted(new(_stateTime, State));
+    }
+
+    /// <summary>
+    /// Raises the <see cref="Adjusted"/> event.
+    /// </summary>
+    /// <param name="e">The event data.</param>
+    protected virtual void OnAdjusted(TimerEventArgs e)
+    {
+        Adjusted?.Invoke(this, e);
     }
 
     /// <summary>
     /// Raises the <see cref="Stopped"/> event.
     /// </summary>
-    protected virtual void OnStopped()
+    /// <param name="e">The event data.</param>
+    protected virtual void OnStopped(TimerEventArgs e)
     {
-        Stopped?.Invoke(this, EventArgs.Empty);
+        Stopped?.Invoke(this, e);
     }
 
     /// <summary>
     /// Raises the <see cref="Expired"/> event.
     /// </summary>
-    protected virtual void OnExpired()
+    /// <param name="e">The event data.</param>
+    protected virtual void OnExpired(TimerEventArgs e)
     {
-        Expired?.Invoke(this, EventArgs.Empty);
+        Expired?.Invoke(this, e);
     }
 
     /// <summary>

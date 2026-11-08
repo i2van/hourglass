@@ -33,4 +33,11 @@
     <Build Solution="Debug|x86" Project="false" />
     <Build Solution="Release|x86" Project="false" />
   </Project>
+  <Folder Name="/Tools/">
+    <Project Path="Tools/ShowCommandLine/ShowCommandLine.csproj">
+      <BuildType Project="Release" />
+      <Build Solution="Debug|x86" Project="false" />
+      <Build Solution="Release|x86" Project="false" />
+    </Project>
+  </Folder>
 </Solution>
