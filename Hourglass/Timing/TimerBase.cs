@@ -233,10 +233,9 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
         State = TimerState.Running;
         StartTime = startTime;
         EndTime = end;
-        TimeElapsed = MathExtensions.Min(now - startTime, totalTime);
-        TimeLeft = MathExtensions.Max(end - now, TimeSpan.Zero);
-        TimeExpired = TimeSpan.Zero;
         TotalTime = totalTime;
+        ComputeTimeElapsedAndLeft(now);
+        TimeExpired = TimeSpan.Zero;
 
         PropertyChanged.Notify(this,
             nameof(State),
@@ -277,8 +276,7 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
 
         DateTime now = _stateTime = DateTime.Now;
         State = TimerState.Paused;
-        TimeElapsed = MathExtensions.Min(now - (StartTime ?? now), TotalTime ?? TimeSpan.Zero);
-        TimeLeft = MathExtensions.Max((EndTime ?? now) - now, TimeSpan.Zero);
+        ComputeTimeElapsedAndLeft(now);
         TimeExpired = TimeSpan.Zero;
         StartTime = null;
         EndTime = null;
@@ -317,8 +315,7 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
 
         OnResuming();
 
-        TimeElapsed = MathExtensions.Min(now - (StartTime ?? now), TotalTime ?? TimeSpan.Zero);
-        TimeLeft = MathExtensions.Max((EndTime ?? now) - now, TimeSpan.Zero);
+        ComputeTimeElapsedAndLeft(now);
 
         PropertyChanged.Notify(this,
             nameof(State),
@@ -356,8 +353,7 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
                 _stateTime = now;
                 EndTime = newEndTime;
                 TotalTime += delta;
-                TimeElapsed = MathExtensions.Min(now - (StartTime ?? now), TotalTime ?? TimeSpan.Zero);
-                TimeLeft = MathExtensions.Max(newEndTime - now, TimeSpan.Zero);
+                ComputeTimeElapsedAndLeft(now);
 
                 PropertyChanged.Notify(this,
                     nameof(EndTime),
@@ -427,6 +423,44 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
     }
 
     /// <summary>
+    /// Updates the time of a running timer without processing the expiry, so the timer data is current, e.g., for a
+    /// timer loaded from the saved state before its first <see cref="Update"/>.
+    /// </summary>
+    /// <returns>The local time the timer state is computed for.</returns>
+    public DateTime UpdateTime()
+    {
+        ThrowIfDisposed();
+
+        DateTime now = DateTime.Now;
+
+        if (State != TimerState.Running)
+        {
+            return now;
+        }
+
+        _stateTime = now;
+        ComputeTimeElapsedAndLeft(now);
+
+        PropertyChanged.Notify(this,
+            nameof(TimeElapsed),
+            nameof(TimeLeft));
+        OnTick();
+
+        return now;
+    }
+
+    /// <summary>
+    /// Computes the <see cref="TimeElapsed"/> and <see cref="TimeLeft"/> at the specified time from the <see
+    /// cref="StartTime"/>, <see cref="EndTime"/> and <see cref="TotalTime"/>.
+    /// </summary>
+    /// <param name="now">The local time to compute the time for.</param>
+    private void ComputeTimeElapsedAndLeft(DateTime now)
+    {
+        TimeElapsed = MathExtensions.Min(now - (StartTime ?? now), TotalTime ?? TimeSpan.Zero);
+        TimeLeft = MathExtensions.Max((EndTime ?? now) - now, TimeSpan.Zero);
+    }
+
+    /// <summary>
     /// Updates the state of the timer.
     /// </summary>
     /// <remarks>
@@ -445,8 +479,7 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
 
         // Update timer state
         DateTime now = _stateTime = DateTime.Now;
-        TimeElapsed = MathExtensions.Min(now - (StartTime ?? now), TotalTime ?? TimeSpan.Zero);
-        TimeLeft = MathExtensions.Max((EndTime ?? now) - now, TimeSpan.Zero);
+        ComputeTimeElapsedAndLeft(now);
         TimeExpired = MathExtensions.Max(now - (EndTime ?? now), TimeSpan.Zero);
 
         // Raise an event when the timer expires

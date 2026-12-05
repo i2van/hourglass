@@ -89,7 +89,11 @@ public sealed class AppEntry : WindowsFormsApplicationBase
         SetGlobalSettingsFromArguments(arguments);
 
         Application app = new();
-        app.Startup += delegate { ShowTimerWindowsForArguments(arguments); };
+        app.Startup += delegate
+        {
+            TimerManager.Instance.LoadSavedTimers();
+            ShowTimerWindowsForArguments(arguments);
+        };
         app.SessionEnding += ExitEventHandler;
         app.Exit += ExitEventHandler;
 

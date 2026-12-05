@@ -5,6 +5,7 @@
 // --------------------------------------------------------------------------------------------------------------------
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Configuration;
@@ -26,6 +27,23 @@ namespace Hourglass.Properties;
 /// </summary>
 public sealed class PortableSettingsProvider : SettingsProvider
 {
+    /// <summary>
+    /// The settings for reading the settings XML document, which expand the entities, so the serialized values are
+    /// self-contained.
+    /// </summary>
+    private static readonly XmlReaderSettings DocumentReaderSettings = new()
+    {
+        DtdProcessing = DtdProcessing.Parse,
+        XmlResolver = null,
+        MaxCharactersFromEntities = 10_000_000
+    };
+
+    /// <summary>
+    /// The saved values of the XML settings that cannot be read, e.g., saved by a newer version, by the setting names.
+    /// The values are written back unchanged instead of being overwritten.
+    /// </summary>
+    private readonly Dictionary<string, string> _unreadableValues = new(StringComparer.Ordinal);
+
     /// <inheritdoc />
     public override string ApplicationName
     {
@@ -49,6 +67,8 @@ public sealed class PortableSettingsProvider : SettingsProvider
     {
         SettingsPropertyValueCollection settingsPropertyValueCollection = GetSettingsPropertyValueCollection(collection);
 
+        _unreadableValues.Clear();
+
         XmlDocument? document = TryLoadSettingsDocument();
         foreach (SettingsPropertyValue value in settingsPropertyValueCollection)
         {
@@ -56,11 +76,26 @@ public sealed class PortableSettingsProvider : SettingsProvider
             if (!string.IsNullOrWhiteSpace(serializedValue))
             {
                 value.SerializedValue = serializedValue;
+
+                if (value.Property.SerializeAs == SettingsSerializeAs.Xml && !CanDeserialize(value.Property.PropertyType, serializedValue!))
+                {
+                    _unreadableValues[value.Name] = serializedValue!;
+                }
             }
         }
 
         return settingsPropertyValueCollection;
     }
+
+    /// <summary>
+    /// Returns a value indicating whether the saved value of the XML setting cannot be read, e.g., saved by a newer
+    /// version, so it is kept as saved.
+    /// </summary>
+    /// <param name="name">The setting name.</param>
+    /// <returns><see langword="true"/> if the saved value of the setting cannot be read, or <see langword="false"/>
+    /// otherwise.</returns>
+    public bool IsUnreadable(string name) =>
+        _unreadableValues.ContainsKey(name);
 
     /// <inheritdoc />
     public override void SetPropertyValues(SettingsContext context, SettingsPropertyValueCollection collection)
@@ -91,6 +126,11 @@ public sealed class PortableSettingsProvider : SettingsProvider
             if (value.Property.SerializeAs == SettingsSerializeAs.String)
             {
                 writer.WriteValue(value.SerializedValue.ToString());
+            }
+            else if (_unreadableValues.TryGetValue(value.Name, out string? unreadableValue))
+            {
+                // Write back the saved value that cannot be read instead of losing it.
+                writer.WriteRaw(unreadableValue);
             }
             else
             {
@@ -165,13 +205,39 @@ public sealed class PortableSettingsProvider : SettingsProvider
         try
         {
             string path = GetSettingsFilePath();
+            using XmlReader reader = XmlReader.Create(path, DocumentReaderSettings);
             XmlDocument document = new();
-            document.Load(path);
+            document.Load(reader);
             return document;
         }
         catch (Exception ex) when (ex.CanBeHandled())
         {
             return null;
+        }
+    }
+
+    /// <summary>
+    /// Returns a value indicating whether an XML serialized value can be read without losing data.
+    /// </summary>
+    /// <param name="type">The value type.</param>
+    /// <param name="serializedValue">The XML serialized value.</param>
+    /// <returns><see langword="true"/> if the value can be read, or <see langword="false"/> otherwise.</returns>
+    private static bool CanDeserialize(Type type, string serializedValue)
+    {
+        try
+        {
+            XmlDocument document = new();
+            document.LoadXml(serializedValue);
+
+            object? value = new XmlSerializer(type).Deserialize(new XmlNodeReader(document));
+
+            // The collection items that are not recognized, e.g., saved by a newer version, are silently skipped.
+            return value is not ICollection collection ||
+                   collection.Count == document.DocumentElement!.ChildNodes.OfType<XmlElement>().Count();
+        }
+        catch (Exception ex) when (ex.CanBeHandled())
+        {
+            return false;
         }
     }
 

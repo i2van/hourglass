@@ -41,6 +41,22 @@ internal sealed partial class Settings
     }
 
     /// <summary>
+    /// Gets a value indicating whether the saved <see cref="Timers"/> cannot be read, e.g., if saved by a newer
+    /// version, so they are kept as saved.
+    /// </summary>
+    public bool AreTimersUnreadable
+    {
+        get
+        {
+            // Load the settings, if not loaded yet.
+            _ = TimerInfos;
+
+            return Properties[nameof(TimerInfos)]?.Provider is PortableSettingsProvider provider &&
+                   provider.IsUnreadable(nameof(TimerInfos));
+        }
+    }
+
+    /// <summary>
     /// Gets or sets the <see cref="TimerStart"/>s.
     /// </summary>
     public IList<TimerStart> TimerStarts

@@ -36,6 +36,11 @@ public sealed class TimerManager : Manager
     private readonly List<Timer> _timers = [];
 
     /// <summary>
+    /// A value indicating whether the saved timers are loaded.
+    /// </summary>
+    private bool _savedTimersLoaded;
+
+    /// <summary>
     /// Prevents a default instance of the <see cref="TimerManager"/> class from being created.
     /// </summary>
     private TimerManager()
@@ -68,19 +73,55 @@ public sealed class TimerManager : Manager
     /// </summary>
     public IReadOnlyCollection<Timer> RunningTimers => _timers.Where(static t => t.State == TimerState.Running && IsBoundToWindow(t)).ToArray();
 
-    /// <inheritdoc />
-    public override void Initialize()
+    /// <summary>
+    /// Loads the saved timers once, which resume running, and runs the app on the <see cref="TimerBase.Resumed"/>
+    /// event of the running ones. Call on startup once the command-line arguments are validated, so the saved timers
+    /// neither run the app nor expire, e.g., while the usage is shown.
+    /// </summary>
+    public void LoadSavedTimers()
     {
-        _timers.Clear();
+        if (_savedTimersLoaded)
+        {
+            return;
+        }
+
+        // Keep the saved timers that cannot be read, e.g., saved by a newer version, instead of overwriting them on
+        // persist, although the timers added meanwhile are not saved.
+        if (Settings.Default.AreTimersUnreadable)
+        {
+            return;
+        }
+
+        // The saved timers are older than any timer added meanwhile.
+        int count = _timers.Count;
         _timers.AddRange(Settings.Default.Timers);
 
-        // Saved timers keep running while not bound to any window, so the app is bound to every timer.
-        _timers.ForEach(TimerEventAppManager.Bind);
+        // Set once loaded, so the saved timers are kept if loading fails.
+        _savedTimersLoaded = true;
+
+        foreach (Timer timer in _timers.Skip(count))
+        {
+            // Saved timers keep running while not bound to any window, so the app is bound to every timer.
+            TimerEventAppManager.Bind(timer);
+
+            // Runs before the first update, so Resumed precedes Expired of a timer expired while the app was not
+            // running, and the timer data is current at the event time.
+            if (timer.State == TimerState.Running)
+            {
+                TimerEventAppManager.Run(nameof(TimerBase.Resumed), timer.UpdateTime(), timer);
+            }
+        }
     }
 
     /// <inheritdoc />
     public override void Persist()
     {
+        // Keep the saved timers if they are not loaded.
+        if (!_savedTimersLoaded)
+        {
+            return;
+        }
+
         Settings.Default.Timers = _timers
             .Where(static t => t is { ShouldBeSaved: true, State: not TimerState.Stopped and not TimerState.Expired })
             .Where(static t => !t.Options.LockInterface)

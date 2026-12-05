@@ -150,7 +150,8 @@ public sealed class TimerStart
     /// <returns>The <see cref="TimerStart"/> for the <see cref="TimerStartInfo"/>.</returns>
     public static TimerStart? FromTimerStartInfo(TimerStartInfo? timerStartInfo)
     {
-        return timerStartInfo is null ? null : new(timerStartInfo);
+        // A saved timer start without a token, e.g., edited by hand, cannot be used.
+        return timerStartInfo?.TimerStartToken is null ? null : new(timerStartInfo);
     }
 
     /// <summary>
