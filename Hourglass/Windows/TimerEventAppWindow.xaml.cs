@@ -87,8 +87,8 @@ public sealed partial class TimerEventAppWindow
         PausedCheckBox.IsChecked = settings.TimerEventAppPaused;
         SilentCheckBox.IsChecked = settings.TimerEventAppSilent;
 
-        ClearPathButton.IsEnabled = PathTextBox.Text.Length > 0;
-        ClearArgumentsButton.IsEnabled = ArgumentsTextBox.Text.Length > 0;
+        UpdateClearButton(ClearPathButton, PathTextBox);
+        UpdateClearButton(ClearArgumentsButton, ArgumentsTextBox);
 
         // The arguments might be edited manually in the settings file, so they are validated as soon as shown.
         ShowMessage(TimerEventAppArguments.Validate(ArgumentsTextBox.Text));
@@ -168,7 +168,7 @@ public sealed partial class TimerEventAppWindow
 
     private void PathTextBoxTextChanged(object sender, TextChangedEventArgs e)
     {
-        ClearPathButton.IsEnabled = PathTextBox.Text.Length > 0;
+        UpdateClearButton(ClearPathButton, PathTextBox);
         ShowMessage();
     }
 
@@ -177,7 +177,7 @@ public sealed partial class TimerEventAppWindow
 
     private void ArgumentsTextBoxTextChanged(object sender, TextChangedEventArgs e)
     {
-        ClearArgumentsButton.IsEnabled = ArgumentsTextBox.Text.Length > 0;
+        UpdateClearButton(ClearArgumentsButton, ArgumentsTextBox);
         ShowMessage();
     }
 
@@ -192,6 +192,20 @@ public sealed partial class TimerEventAppWindow
         {
             _browseDialog?.Close();
         }
+    }
+
+    /// <summary>
+    /// Shows the <paramref name="clearButton"/> only if the <paramref name="textBox"/> has text to clear.
+    /// </summary>
+    /// <remarks>
+    /// The visibility is used instead of <see cref="UIElement.IsEnabled"/>, so the button is shown disabled while the
+    /// edit panel is disabled.
+    /// </remarks>
+    /// <param name="clearButton">The clear <see cref="Button"/>.</param>
+    /// <param name="textBox">The <see cref="TextBox"/> cleared by the <paramref name="clearButton"/>.</param>
+    private static void UpdateClearButton(Button clearButton, TextBox textBox)
+    {
+        clearButton.Visibility = textBox.Text.Length > 0 ? Visibility.Visible : Visibility.Hidden;
     }
 
     /// <summary>
