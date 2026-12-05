@@ -12,10 +12,12 @@ A simple countdown timer for Windows.
         "5 minutes"             count down for 5 minutes
         "5 minutes 30 seconds"  count down for 5 minutes 30 seconds
         "7 hours 30 minutes"    count down for 7 hours 30 minutes
-        "01/01/20"*             count down until January 1, 2020
-        "01/01/2020"*           count down until January 1, 2020
-        "January 1, 2020"*      count down until January 1, 2020
+        "01/01/30"*             count down until January 1, 2030
+        "01/01/2030"*           count down until January 1, 2030
+        "January 1, 2030"*      count down until January 1, 2030
         "January 1"*            count down until January 1
+        "2030-01-01T14:30:00"   count down until January 1, 2030 2:30 pm
+        "2030-01-01T14:30:00Z"  count down until January 1, 2030 2:30 pm UTC
         "2 pm"                  count down until 2 pm
         "2:30 pm"               count down until 2:30 pm
         "noon"                  count down until noon
@@ -23,6 +25,9 @@ A simple countdown timer for Windows.
         "Friday"                count down until midnight Friday
 
         * The order of the day, month and year depends on your system settings.
+
+        ISO 8601 date and time fractional seconds are ignored. A time zone, "Z"
+        (UTC) or an offset, e.g., "+02:00", is converted to local time.
 
         Variations of some of these formats are also supported.
 
@@ -44,6 +49,12 @@ A simple countdown timer for Windows.
         sign, such as "10-10", which is a date October 10, so write
         "10m-3m" or put a space before the sign when the input is a bare
         number, e.g., "10 -3m" (count down for 7 minutes).
+
+        After an ISO 8601 date and time, a valid time zone offset (up to
+        "+14:00" or "-14:00") is a time zone, not an offset. Any other suffix,
+        e.g., "+25:00", is an offset, so add a unit to the offset, e.g.,
+        "2030-01-01T14:30:00Z-5m" (count down until 5 minutes before
+        January 1, 2030 2:30 pm UTC).
 
         In the timer window an offset on its own ("+3m" or "-3m") adds or
         subtracts time from the running or paused timer. Offsets can be chained,

@@ -6,6 +6,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 using Hourglass.Extensions;
@@ -46,12 +48,105 @@ public sealed class DateTimeToken : TimerStartToken
     /// </summary>
     public TimeToken? TimeToken { get; init; }
 
+    /// <summary>
+    /// Gets or sets the UTC date and time represented by this token if it was specified with a time zone, or <see
+    /// langword="null"/> otherwise. When set, it is used instead of the <see cref="DateToken"/> and <see
+    /// cref="TimeToken"/>, which hold the local date and time when the token was parsed, so that the token follows
+    /// the system time zone changes.
+    /// </summary>
+    public DateTime? UtcDateTime { get; init; }
+
+    /// <summary>
+    /// Returns a value indicating whether the <see cref="UtcDateTime"/> should be serialized.
+    /// </summary>
+    /// <returns><see langword="true"/> if the <see cref="UtcDateTime"/> is set, or <see langword="false"/>
+    /// otherwise.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool ShouldSerializeUtcDateTime() => UtcDateTime is not null;
+
     /// <inheritdoc />
     protected override bool IsValid => DateToken?.IsValid == true && TimeToken?.IsValid == true;
+
+    /// <summary>
+    /// Returns a <see cref="DateTimeToken"/> for the specified local date and time.
+    /// </summary>
+    /// <param name="localDateTime">The local date and time.</param>
+    /// <param name="utcDateTime">The UTC date and time if the date and time was specified with a time zone, or <see
+    /// langword="null"/> otherwise.</param>
+    /// <returns>A <see cref="DateTimeToken"/> for the specified local date and time.</returns>
+    private static DateTimeToken FromLocalDateTime(DateTime localDateTime, DateTime? utcDateTime = null)
+    {
+        NormalTimeToken timeToken = new()
+        {
+            Minute = localDateTime.Minute,
+            Second = localDateTime.Second
+        };
+        timeToken.SetHourFrom24HourClock(localDateTime.Hour);
+
+        return new(
+            new NormalDateToken { Year = localDateTime.Year, Month = localDateTime.Month, Day = localDateTime.Day },
+            timeToken)
+        {
+            UtcDateTime = utcDateTime
+        };
+    }
+
+    /// <summary>
+    /// Returns a <see cref="DateTimeToken"/> for the <see cref="UtcDateTime"/> in the current local time zone.
+    /// </summary>
+    /// <param name="utcDateTime">The UTC date and time.</param>
+    /// <returns>A <see cref="DateTimeToken"/> for the <see cref="UtcDateTime"/> in the current local time
+    /// zone.</returns>
+    /// <exception cref="InvalidOperationException">If the local date and time is out of range.</exception>
+    private static DateTimeToken FromUtcDateTime(DateTime utcDateTime)
+    {
+        if (!TryGetLocalDateTime(utcDateTime, out DateTime localDateTime))
+        {
+            throw new InvalidOperationException("The local date and time is out of range.");
+        }
+
+        return FromLocalDateTime(localDateTime);
+    }
+
+    /// <summary>
+    /// Converts a UTC date and time to the current local time zone without clamping it as <see
+    /// cref="DateTime.ToLocalTime"/> does.
+    /// </summary>
+    /// <param name="utcDateTime">The UTC date and time. <see cref="DateTimeKind.Unspecified"/> is treated as
+    /// UTC.</param>
+    /// <param name="localDateTime">The local date and time.</param>
+    /// <returns><see langword="true"/> if the local date and time is in range, or <see langword="false"/>
+    /// otherwise.</returns>
+    private static bool TryGetLocalDateTime(DateTime utcDateTime, out DateTime localDateTime)
+    {
+        if (utcDateTime.Kind == DateTimeKind.Local)
+        {
+            localDateTime = utcDateTime;
+            return true;
+        }
+
+        utcDateTime = DateTime.SpecifyKind(utcDateTime, DateTimeKind.Utc);
+        TimeSpan offset = TimeZoneInfo.Local.GetUtcOffset(utcDateTime);
+
+        long ticks = utcDateTime.Ticks + offset.Ticks;
+        if (ticks < DateTime.MinValue.Ticks || ticks > DateTime.MaxValue.Ticks)
+        {
+            localDateTime = default;
+            return false;
+        }
+
+        localDateTime = new(ticks, DateTimeKind.Local);
+        return true;
+    }
 
     /// <inheritdoc />
     public override DateTime GetEndTime(DateTime startTime)
     {
+        if (UtcDateTime is { } utcDateTime)
+        {
+            return FromUtcDateTime(utcDateTime).GetEndTime(startTime);
+        }
+
         ThrowIfNotValid();
 
         DateTime datePart = DateToken!.ToDateTime(startTime, true /* inclusive */);
@@ -76,6 +171,11 @@ public sealed class DateTimeToken : TimerStartToken
     {
         try
         {
+            if (UtcDateTime is { } utcDateTime)
+            {
+                return FromUtcDateTime(utcDateTime).ToString(provider);
+            }
+
             ThrowIfNotValid();
 
             string datePart = DateToken!.ToString(provider);
@@ -129,6 +229,29 @@ public sealed class DateTimeToken : TimerStartToken
         public static readonly Parser Instance = new();
 
         /// <summary>
+        /// Format used to parse a normalized ISO 8601 date and time without a time zone.
+        /// </summary>
+        private const string Iso8601Format = "yyyy-MM-dd'T'HH:mm:ss";
+
+        /// <summary>
+        /// The maximum absolute ISO 8601 time zone offset.
+        /// </summary>
+        private static readonly TimeSpan MaxIso8601Offset = TimeSpan.FromHours(14);
+
+        /// <summary>
+        /// Matches an ISO 8601 date and time (e.g., <c>2026-12-02T14:39:47.123+02:00</c>). Fractional seconds are
+        /// ignored; a time zone (<c>Z</c> or an offset) is converted to local time.
+        /// </summary>
+        private static readonly Regex Iso8601Regex = new(
+            """
+            ^(?<date>[0-9]{4}-[0-9]{2}-[0-9]{2})
+            T(?<hour>[0-9]{2}):(?<minute>[0-9]{2})
+            (:(?<second>[0-9]{2})([.,][0-9]+)?)?
+            ((?<utc>Z)|(?<offsetHours>[+-][0-9]{2})(:?(?<offsetMinutes>[0-9]{2}))?)?$
+            """,
+            RegexOptions);
+
+        /// <summary>
         /// Prevents a default instance of the <see cref="Parser"/> class from being created.
         /// </summary>
         private Parser()
@@ -138,6 +261,11 @@ public sealed class DateTimeToken : TimerStartToken
         /// <inheritdoc />
         protected override TimerStartToken ParseInternal(string str, IFormatProvider provider)
         {
+            if (TryParseIso8601(str, out DateTimeToken? iso8601Token))
+            {
+                return iso8601Token!;
+            }
+
             foreach (PatternDefinition patternDefinition in GetAllDateTimePatternDefinitions(provider))
             {
                 try
@@ -163,6 +291,117 @@ public sealed class DateTimeToken : TimerStartToken
 
             // Could not find a matching pattern
             throw new FormatException();
+        }
+
+        /// <summary>
+        /// Parses an ISO 8601 date and time string (e.g., <c>2026-12-02T14:39:47</c>) into a <see
+        /// cref="DateTimeToken"/> in local time.
+        /// </summary>
+        /// <param name="str">A string.</param>
+        /// <param name="dateTimeToken">The <see cref="DateTimeToken"/> parsed from the string, or <see
+        /// langword="null"/> if the string is not a valid ISO 8601 date and time.</param>
+        /// <returns><see langword="true"/> if the string was parsed successfully, or <see langword="false"/>
+        /// otherwise.</returns>
+        private static bool TryParseIso8601(string str, out DateTimeToken? dateTimeToken)
+        {
+            dateTimeToken = null;
+
+            Match match = Iso8601Regex.Match(str);
+            if (!match.Success)
+            {
+                return false;
+            }
+
+            string date = match.Groups["date"].Value;
+            string hour = match.Groups["hour"].Value;
+            string minute = match.Groups["minute"].Value;
+            string second = match.Groups["second"].Success ? match.Groups["second"].Value : "00";
+            string normalized = $"""{date}T{hour}:{minute}:{second}""";
+
+            if (!DateTime.TryParseExact(normalized, Iso8601Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dateTime))
+            {
+                return false;
+            }
+
+            if (!TryGetIso8601Offset(match, out TimeSpan? offset))
+            {
+                return false;
+            }
+
+            if (offset is null)
+            {
+                dateTimeToken = FromLocalDateTime(dateTime);
+                return true;
+            }
+
+            DateTime utcDateTime;
+            try
+            {
+                utcDateTime = DateTime.SpecifyKind(dateTime - offset.Value, DateTimeKind.Utc);
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                return false;
+            }
+
+            if (!TryGetLocalDateTime(utcDateTime, out DateTime localDateTime))
+            {
+                return false;
+            }
+
+            dateTimeToken = FromLocalDateTime(localDateTime, utcDateTime);
+            return true;
+        }
+
+        /// <summary>
+        /// Returns a value indicating whether the specified string is an ISO 8601 date and time with a valid time
+        /// zone (<c>Z</c> or an offset), which must not be treated as a timer offset.
+        /// </summary>
+        /// <param name="str">A string.</param>
+        /// <returns><see langword="true"/> if the specified string is an ISO 8601 date and time with a valid time
+        /// zone, or <see langword="false"/> otherwise.</returns>
+        internal static bool IsIso8601WithValidTimeZone(string str)
+        {
+            Match match = Iso8601Regex.Match(str.Trim());
+            return match.Success && TryGetIso8601Offset(match, out TimeSpan? offset) && offset is not null;
+        }
+
+        /// <summary>
+        /// Gets the time zone offset of an ISO 8601 date and time.
+        /// </summary>
+        /// <param name="match">A successful <see cref="Iso8601Regex"/> match.</param>
+        /// <param name="offset">The time zone offset, or <see langword="null"/> if there is no time zone.</param>
+        /// <returns><see langword="true"/> if there is no time zone or the time zone is valid, or <see
+        /// langword="false"/> otherwise.</returns>
+        private static bool TryGetIso8601Offset(Match match, out TimeSpan? offset)
+        {
+            offset = null;
+
+            if (match.Groups["utc"].Success)
+            {
+                offset = TimeSpan.Zero;
+                return true;
+            }
+
+            Group offsetHoursGroup = match.Groups["offsetHours"];
+            if (!offsetHoursGroup.Success)
+            {
+                return true;
+            }
+
+            int hours = int.Parse(offsetHoursGroup.Value.Substring(1), CultureInfo.InvariantCulture);
+            int minutes = match.Groups["offsetMinutes"].Success
+                ? int.Parse(match.Groups["offsetMinutes"].Value, CultureInfo.InvariantCulture)
+                : 0;
+
+            TimeSpan value = new(hours, minutes, 0);
+            if (minutes > 59 || value > MaxIso8601Offset)
+            {
+                return false;
+            }
+
+            offset = offsetHoursGroup.Value[0] == '-' ? value.Negate() : value;
+            return true;
         }
 
         /// <summary>

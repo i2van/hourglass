@@ -167,24 +167,24 @@ If the specified time of day has already passed today, the timer will count down
 
 - `January 1` - count down until midnight January 1
 - `1 January` - count down until midnight January 1
-- `January 1, 2019` - count down until midnight January 1, 2019
-- `1 January, 2019` - count down until midnight January 1, 2019
+- `January 1, 2030` - count down until midnight January 1, 2030
+- `1 January, 2030` - count down until midnight January 1, 2030
 
 You can use the full month name: `January`, `February`, `March`, `April`, `May`, `June`, `July`, `August`, `September`, `October`, `November`, `December`. Or you can use the short form of the month name: `Jan`, `Feb`, `Mar`, `Apr`, `May`, `Jun`, `Jul`, `Aug`, `Sep`, `Oct`, `Nov`, `Dec`:
 
 - `Jan 1` - count down until midnight January 1
 - `1 Jan` - count down until midnight January 1
-- `Jan 1, 2019` - count down until midnight January 1, 2019
-- `1 Jan, 2019` - count down until midnight January 1, 2019
+- `Jan 1, 2030` - count down until midnight January 1, 2030
+- `1 Jan, 2030` - count down until midnight January 1, 2030
 
 Or you can use the month number instead or a two-digit year, if you prefer:
 
 - `1/1` - count down until midnight January 1
 - `01/01` - count down until midnight January 1
-- `1/1/19` - count down until midnight January 1, 2019
-- `01/01/19` - count down until midnight January 1, 2019
-- `1/1/2019` - count down until midnight January 1, 2019
-- `01/01/2019` - count down until midnight January 1, 2019
+- `1/1/30` - count down until midnight January 1, 2030
+- `01/01/30` - count down until midnight January 1, 2030
+- `1/1/2030` - count down until midnight January 1, 2030
+- `01/01/2030` - count down until midnight January 1, 2030
 
 > [!IMPORTANT]
 > The order of the day, month and year depends on your system settings in some cases.
@@ -216,10 +216,10 @@ To specify a day next week rather than this week, append next week. To specify t
 
 **Combining date and time** - To start a timer until a specified date, specified weekday or tomorrow and specified time of day, join the date, weekday or tomorrow and the time of day and separate them with at or on as appropriate:
 
-- `January 1, 2019 at 2 pm` - count down until 2 pm on January 1, 2019
-- `2 pm on January 1, 2019` - count down until 2 pm on January 1, 2019
-- `01/01/2019 at 2 pm` - count down until 2 pm on January 1, 2019
-- `2 pm on 01/01/2019` - count down until 2 pm on January 1, 2019
+- `January 1, 2030 at 2 pm` - count down until 2 pm on January 1, 2030
+- `2 pm on January 1, 2030` - count down until 2 pm on January 1, 2030
+- `01/01/2030 at 2 pm` - count down until 2 pm on January 1, 2030
+- `2 pm on 01/01/2030` - count down until 2 pm on January 1, 2030
 - `Wednesday at 2 pm` - count down until 2 pm on Wednesday
 - `2 pm on Wednesday` - count down until 2 pm on Wednesday
 - `tomorrow at 2 pm` - count down until 2 pm tomorrow
@@ -227,14 +227,25 @@ To specify a day next week rather than this week, append next week. To specify t
 
 You can omit the `at` or `on` separating the date, weekday or tomorrow and the time of day in most cases:
 
-- `January 1, 2019 2 pm` - count down until 2 pm on January 1, 2019
-- `2 pm January 1, 2019` - count down until 2 pm on January 1, 2019
-- `01/01/2019 2 pm` - count down until 2 pm on January 1, 2019
-- `2 pm 01/01/2019` - count down until 2 pm on January 1, 2019
+- `January 1, 2030 2 pm` - count down until 2 pm on January 1, 2030
+- `2 pm January 1, 2030` - count down until 2 pm on January 1, 2030
+- `01/01/2030 2 pm` - count down until 2 pm on January 1, 2030
+- `2 pm 01/01/2030` - count down until 2 pm on January 1, 2030
 - `Wednesday 2 pm` - count down until 2 pm on Wednesday
 - `2 pm Wednesday` - count down until 2 pm on Wednesday
 - `tomorrow 2 pm` - count down until 2 pm tomorrow
 - `2 pm tomorrow` - count down until 2 pm tomorrow
+
+**ISO 8601 date and time** - To start a timer until a date and time in the [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) `yyyy-MM-ddTHH:mm[:ss]` format, optionally followed by fractional seconds and a time zone:
+
+- `2030-01-01T14:30` - count down until 2:30 pm on January 1, 2030
+- `2030-01-01T14:30:15` - count down until 2:30:15 pm on January 1, 2030
+- `2030-01-01T14:30:15.123` - count down until 2:30:15 pm on January 1, 2030
+- `2030-01-01T14:30:15Z` - count down until 2:30:15 pm UTC on January 1, 2030, converted to local time
+- `2030-01-01T14:30:15+02:00` - count down until 2:30:15 pm UTC+02:00 on January 1, 2030, converted to local time
+
+> [!NOTE]
+> Fractional seconds are ignored. A time zone, `Z` (UTC) or an offset, e.g., `+02:00`, `+0200` or `-05`, is converted to local time, which is displayed in the timer window. Without a time zone, the time is local. A suffix that is not a valid time zone offset (valid offsets are up to `±14:00`), e.g., `+25:00`, is treated as a [timer offset](#how-do-i-add-or-subtract-time-from-a-timer); to avoid confusion, add a unit to timer offsets, e.g., `2030-01-01T14:30:15Z-5m`.
 
 ## How do I add or subtract time from a timer?
 

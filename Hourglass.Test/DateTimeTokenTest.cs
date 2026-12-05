@@ -6,6 +6,8 @@
 
 using System;
 using System.Globalization;
+using System.IO;
+using System.Xml.Serialization;
 
 using Hourglass.Parsing;
 
@@ -8545,6 +8547,293 @@ public sealed class DateTimeTokenTest
         // Assert
         AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
         AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+    }
+
+    #endregion
+
+    #region Parse ISO 8601 Date and Time
+
+    /// <summary>
+    /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> parses ISO 8601 date and time
+    /// input without a time zone as local time, ignoring fractional seconds.
+    /// </summary>
+    /// <param name="str">The input.</param>
+    [TestMethod]
+    [DataRow("2026-12-02T14:39:47")]
+    [DataRow("2026-12-02t14:39:47")]
+    [DataRow("2026-12-02T14:39:47.123")]
+    [DataRow("2026-12-02T14:39:47,1234567")]
+    public void ParseWithIso8601InputReturnsLocalDateTime(string str)
+    {
+        // Arrange
+        IFormatProvider provider = CultureInfo.GetCultureInfo("en-US");
+
+        // Act
+        TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
+
+        // Assert
+        AssertAreEqual(GetDateToken(actual), 2026, 12, 2);
+        AssertAreEqual(GetTimeToken(actual), HourPeriod.Pm, 2, 39, 47);
+    }
+
+    /// <summary>
+    /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> parses ISO 8601 date and time
+    /// input without seconds.
+    /// </summary>
+    [TestMethod]
+    public void ParseWithIso8601WithoutSecondsInputReturnsLocalDateTime()
+    {
+        // Arrange
+        string str = "2026-12-02T00:39";
+        IFormatProvider provider = CultureInfo.GetCultureInfo("en-US");
+
+        // Act
+        TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
+
+        // Assert
+        AssertAreEqual(GetDateToken(actual), 2026, 12, 2);
+        AssertAreEqual(GetTimeToken(actual), HourPeriod.Am, 12, 39);
+    }
+
+    /// <summary>
+    /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> converts ISO 8601 date and time
+    /// input with a time zone to local time, ignoring fractional seconds.
+    /// </summary>
+    /// <param name="str">The input.</param>
+    /// <param name="utcHour">The expected UTC hour.</param>
+    /// <param name="utcMinute">The expected UTC minute.</param>
+    [TestMethod]
+    [DataRow("2026-12-02T14:39:47Z", 14, 39)]
+    [DataRow("2026-12-02T14:39:47z", 14, 39)]
+    [DataRow("2026-12-02T14:39:47.123Z", 14, 39)]
+    [DataRow("2026-12-02T14:39:47+00:00", 14, 39)]
+    [DataRow("2026-12-02T14:39:47+02:00", 12, 39)]
+    [DataRow("2026-12-02T14:39:47.123-05:30", 20, 9)]
+    [DataRow("2026-12-02T14:39:47+0200", 12, 39)]
+    [DataRow("2026-12-02T14:39:47-02", 16, 39)]
+    public void ParseWithIso8601WithTimeZoneInputReturnsLocalDateTime(string str, int utcHour, int utcMinute)
+    {
+        // Arrange
+        IFormatProvider provider = CultureInfo.GetCultureInfo("en-US");
+        DateTime expected = new DateTime(2026, 12, 2, utcHour, utcMinute, 47, DateTimeKind.Utc).ToLocalTime();
+
+        // Act
+        TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
+
+        // Assert
+        Assert.AreEqual(expected, actual.GetEndTime(new(2026, 1, 1)));
+    }
+
+    /// <summary>
+    /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> throws a <see
+    /// cref="FormatException"/> for invalid ISO 8601 date and time input.
+    /// </summary>
+    /// <param name="str">The input.</param>
+    [TestMethod]
+    [DataRow("2026-02-30T14:39:47")]
+    [DataRow("2026-12-02T24:39:47")]
+    [DataRow("2026-12-02T14:60:47")]
+    [DataRow("2026-12-02T14:39:47ZZ")]
+    [DataRow("2026-12-02T14:39.5")]
+    [DataRow("2026-12-02T14:39:47+25:00")]
+    [DataRow("2026-12-02T14:39:47+02:60")]
+    [DataRow("2026-12-02T14:39:47+14:01")]
+    public void ParseWithInvalidIso8601InputThrowsFormatException(string str)
+    {
+        // Arrange
+        IFormatProvider provider = CultureInfo.GetCultureInfo("en-US");
+
+        // Act & Assert
+        Assert.ThrowsExactly<FormatException>(() => DateTimeToken.Parser.Instance.Parse(str, provider));
+    }
+
+    /// <summary>
+    /// Tests that <see cref="TimerStartToken.FromString(string)"/> treats an ISO 8601 time zone offset as part of
+    /// the date and time rather than as a timer offset.
+    /// </summary>
+    [TestMethod]
+    public void FromStringWithIso8601WithTimeZoneInputReturnsDateTimeToken()
+    {
+        // Arrange
+        DateTime expected = new DateTime(2026, 12, 2, 12, 39, 47, DateTimeKind.Utc).ToLocalTime();
+
+        // Act
+        TimerStartToken? actual = TimerStartToken.FromString("2026-12-02T14:39:47.123+02:00");
+
+        // Assert
+        Assert.IsInstanceOfType<DateTimeToken>(actual);
+        Assert.AreEqual(expected, actual.GetEndTime(new(2026, 1, 1)));
+    }
+
+    /// <summary>
+    /// Tests that <see cref="TimerStartToken.FromString(string)"/> supports a timer offset after an ISO 8601 date
+    /// and time.
+    /// </summary>
+    [TestMethod]
+    public void FromStringWithIso8601AndOffsetInputReturnsOffsetTimerStartToken()
+    {
+        // Arrange
+        DateTime expected = new DateTime(2026, 12, 2, 14, 39, 47, DateTimeKind.Utc).ToLocalTime().AddMinutes(-5);
+
+        // Act
+        TimerStartToken? actual = TimerStartToken.FromString("2026-12-02T14:39:47Z-5m");
+
+        // Assert
+        Assert.IsInstanceOfType<OffsetTimerStartToken>(actual);
+        Assert.AreEqual(expected, actual.GetEndTime(new(2026, 1, 1)));
+    }
+
+    /// <summary>
+    /// Tests that <see cref="TimerStartToken.FromString(string)"/> treats a suffix that is not a valid time zone
+    /// offset as a timer offset.
+    /// </summary>
+    [TestMethod]
+    public void FromStringWithIso8601AndInvalidTimeZoneInputReturnsOffsetTimerStartToken()
+    {
+        // Act
+        TimerStartToken? actual = TimerStartToken.FromString("2026-12-02T14:39:47+25:00");
+
+        // Assert
+        Assert.IsInstanceOfType<OffsetTimerStartToken>(actual);
+        Assert.AreEqual(new(2026, 12, 2, 15, 4, 47), actual.GetEndTime(new(2026, 1, 1)));
+    }
+
+    /// <summary>
+    /// Tests that <see cref="TimerStartToken.FromString(string)"/> does not treat a valid ISO 8601 time zone offset
+    /// as a timer offset when the date and time is out of range.
+    /// </summary>
+    [TestMethod]
+    public void FromStringWithOutOfRangeIso8601WithTimeZoneInputReturnsNull()
+    {
+        // Act
+        TimerStartToken? actual = TimerStartToken.FromString("9999-12-31T23:59:59-01:00");
+
+        // Assert
+        Assert.IsNull(actual);
+    }
+
+    /// <summary>
+    /// Tests that <see cref="DateTimeToken.Parser"/> rejects an ISO 8601 date and time with a time zone whose local
+    /// date and time is out of range.
+    /// </summary>
+    [TestMethod]
+    public void ParseWithIso8601WithTimeZoneOutOfLocalRangeInputThrowsFormatException()
+    {
+        // Arrange
+        string str;
+        if (TimeZoneInfo.Local.GetUtcOffset(new DateTime(9999, 12, 31, 0, 0, 0, DateTimeKind.Utc)) > TimeSpan.Zero)
+        {
+            str = "9999-12-31T23:59:59Z";
+        }
+        else if (TimeZoneInfo.Local.GetUtcOffset(new DateTime(1, 1, 1, 0, 0, 0, DateTimeKind.Utc)) < TimeSpan.Zero)
+        {
+            str = "0001-01-01T00:00:00Z";
+        }
+        else
+        {
+            Assert.Inconclusive("The local time zone has no offset at the DateTime range boundaries.");
+            return;
+        }
+
+        // Act & Assert
+        Assert.ThrowsExactly<FormatException>(() => DateTimeToken.Parser.Instance.Parse(str, CultureInfo.GetCultureInfo("en-US")));
+    }
+
+    /// <summary>
+    /// Tests that <see cref="TimerStartToken.TryGetEndTime"/> fails rather than clamps when the local date and time of
+    /// the <see cref="DateTimeToken.UtcDateTime"/> is out of range, e.g., after restoring the token in another time
+    /// zone.
+    /// </summary>
+    [TestMethod]
+    public void TryGetEndTimeWithUtcDateTimeOutOfLocalRangeReturnsFalse()
+    {
+        // Arrange
+        DateTime utcDateTime;
+        if (TimeZoneInfo.Local.GetUtcOffset(new DateTime(9999, 12, 31, 0, 0, 0, DateTimeKind.Utc)) > TimeSpan.Zero)
+        {
+            utcDateTime = new(9999, 12, 31, 23, 59, 59, DateTimeKind.Utc);
+        }
+        else if (TimeZoneInfo.Local.GetUtcOffset(new DateTime(1, 1, 1, 0, 0, 0, DateTimeKind.Utc)) < TimeSpan.Zero)
+        {
+            utcDateTime = new(1, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        }
+        else
+        {
+            Assert.Inconclusive("The local time zone has no offset at the DateTime range boundaries.");
+            return;
+        }
+
+        DateTimeToken token = new(
+            new NormalDateToken { Year = 9999, Month = 12, Day = 31 },
+            new NormalTimeToken { Hour = 11, Minute = 59, Second = 59, HourPeriod = HourPeriod.Pm })
+        {
+            UtcDateTime = utcDateTime
+        };
+
+        // Act
+        bool actual = token.TryGetEndTime(new(2026, 1, 1), out _);
+
+        // Assert
+        Assert.IsFalse(actual);
+    }
+
+    /// <summary>
+    /// Tests that <see cref="TimerStartToken.FromString(string)"/> does not throw for an ISO 8601 date and time with
+    /// non-ASCII digits in the time zone.
+    /// </summary>
+    [TestMethod]
+    public void FromStringWithIso8601WithNonAsciiTimeZoneDigitsInputDoesNotThrow()
+    {
+        // Act
+        TimerStartToken? actual = TimerStartToken.FromString("2026-12-02T14:39:47+\u0660\u0662:00");
+
+        // Assert
+        Assert.IsNotInstanceOfType<DateTimeToken>(actual);
+    }
+
+    /// <summary>
+    /// Tests that <see cref="DateTimeToken.GetEndTime"/> uses the <see cref="DateTimeToken.UtcDateTime"/> rather than
+    /// the local date and time from when the token was parsed, so that it follows the system time zone changes.
+    /// </summary>
+    [TestMethod]
+    public void GetEndTimeWithUtcDateTimeIgnoresStaleLocalDateTime()
+    {
+        // Arrange
+        DateTime utcDateTime = new(2026, 12, 2, 14, 39, 47, DateTimeKind.Utc);
+        DateTimeToken token = new(
+            new NormalDateToken { Year = 2026, Month = 12, Day = 5 },
+            new NormalTimeToken { Hour = 1, Minute = 2, Second = 3, HourPeriod = HourPeriod.Am })
+        {
+            UtcDateTime = utcDateTime
+        };
+
+        // Act
+        DateTime actual = token.GetEndTime(new(2026, 1, 1));
+
+        // Assert
+        Assert.AreEqual(utcDateTime.ToLocalTime(), actual);
+    }
+
+    /// <summary>
+    /// Tests that an ISO 8601 date and time with a time zone survives XML serialization.
+    /// </summary>
+    [TestMethod]
+    public void XmlSerializationWithIso8601WithTimeZoneInputRoundTrips()
+    {
+        // Arrange
+        DateTime expected = new DateTime(2026, 12, 2, 12, 39, 47, DateTimeKind.Utc).ToLocalTime();
+        TimerStartToken token = TimerStartToken.FromString("2026-12-02T14:39:47+02:00")!;
+        XmlSerializer serializer = new(typeof(TimerStartToken));
+        StringWriter writer = new();
+
+        // Act
+        serializer.Serialize(writer, token);
+        TimerStartToken? actual = (TimerStartToken?)serializer.Deserialize(new StringReader(writer.ToString()));
+
+        // Assert
+        Assert.IsInstanceOfType<DateTimeToken>(actual);
+        Assert.IsNotNull(((DateTimeToken)actual).UtcDateTime);
+        Assert.AreEqual(expected, actual.GetEndTime(new(2026, 1, 1)));
     }
 
     #endregion

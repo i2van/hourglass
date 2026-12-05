@@ -134,6 +134,14 @@ public abstract class TimerStartToken
             return cached;
         }
 
+        string preferDateTimePattern = Resources.ResourceManager.GetString(nameof(Resources.TimerStartTokenUseDateTimeParserPattern), provider);
+        if (DateTimeToken.Parser.IsIso8601WithValidTimeZone(Regex.Replace(str, preferDateTimePattern, string.Empty, Parser.RegexOptions)))
+        {
+            // A valid time zone of an ISO 8601 date and time is never a timer offset
+            memo[str] = null;
+            return null;
+        }
+
         TimerStartToken? result = null;
 
         for (int i = str.Length - 1; i > 0 && result is null; i--)

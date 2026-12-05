@@ -78,6 +78,34 @@ public sealed class NormalTimeToken : TimeToken
         && Minute is >= 0 and <= 59
         && Second >= 0 && Minute <= 59;
 
+    /// <summary>
+    /// Sets the <see cref="Hour"/> and <see cref="HourPeriod"/> from an hour in 24-hour clock format.
+    /// </summary>
+    /// <param name="hour">An hour in 24-hour clock format.</param>
+    internal void SetHourFrom24HourClock(int hour)
+    {
+        if (hour == 0)
+        {
+            Hour = 12;
+            HourPeriod = HourPeriod.Am;
+        }
+        else if (hour < 12)
+        {
+            Hour = hour;
+            HourPeriod = HourPeriod.Am;
+        }
+        else if (hour == 12)
+        {
+            Hour = hour;
+            HourPeriod = HourPeriod.Pm;
+        }
+        else
+        {
+            Hour = hour - 12;
+            HourPeriod = HourPeriod.Pm;
+        }
+    }
+
     /// <inheritdoc />
     public override DateTime ToDateTime(DateTime minDate, DateTime datePart)
     {
@@ -126,7 +154,7 @@ public sealed class NormalTimeToken : TimeToken
                 {
                     adjustedHour = 0;
                 }
-                else if (HourPeriod == HourPeriod.Pm)
+                else if (HourPeriod == HourPeriod.Pm && Hour < 12)
                 {
                     adjustedHour = Hour + 12;
                 }
@@ -254,24 +282,7 @@ public sealed class NormalTimeToken : TimeToken
             }
             else if (match.Groups["military"].Success || Settings.Default.Prefer24HourTime)
             {
-                if (timeToken.Hour == 0)
-                {
-                    timeToken.Hour = 12;
-                    timeToken.HourPeriod = HourPeriod.Am;
-                }
-                else if (timeToken.Hour < 12)
-                {
-                    timeToken.HourPeriod = HourPeriod.Am;
-                }
-                else if (timeToken.Hour == 12)
-                {
-                    timeToken.HourPeriod = HourPeriod.Pm;
-                }
-                else
-                {
-                    timeToken.Hour -= 12;
-                    timeToken.HourPeriod = HourPeriod.Pm;
-                }
+                timeToken.SetHourFrom24HourClock(timeToken.Hour);
             }
             else
             {
