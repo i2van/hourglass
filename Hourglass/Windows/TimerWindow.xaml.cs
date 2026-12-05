@@ -2017,6 +2017,11 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
         {
             e.Handled = true;
         }
+        else if (IsFocusRestoredToExpiredTimer())
+        {
+            e.Handled = true;
+            TitleTextBox.Unfocus();
+        }
         else if (Mode != TimerWindowMode.Input && Timer.State is TimerState.Stopped or TimerState.Expired)
         {
             SwitchToInputMode(new AllSelection(TitleTextBox));
@@ -2028,6 +2033,20 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
             TitleTextBox.SelectAll();
         }
     }
+
+    /// <summary>
+    /// Returns a value indicating whether the keyboard focus enters the window from outside, e.g., when the window is
+    /// activated and the focus is restored to the previously focused text box, while the window shows the expired timer.
+    /// </summary>
+    /// <remarks>
+    /// The expired timer is kept as is in this case, so its status remains visible. Clicking the text box is handled
+    /// separately on mouse down.
+    /// </remarks>
+    /// <returns>A value indicating whether the keyboard focus is restored to the text box of the expired timer.</returns>
+    private bool IsFocusRestoredToExpiredTimer() =>
+        Mode != TimerWindowMode.Input &&
+        Timer.State == TimerState.Expired &&
+        !IsKeyboardFocusWithin;
 
     /// <summary>
     /// Invoked when the <see cref="TitleTextBox"/> content changes.
@@ -2108,6 +2127,11 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
         if (Options.LockInterface && Mode != TimerWindowMode.Input)
         {
             e.Handled = true;
+        }
+        else if (IsFocusRestoredToExpiredTimer())
+        {
+            e.Handled = true;
+            TimerTextBox.Unfocus();
         }
         else if (Mode != TimerWindowMode.Input)
         {

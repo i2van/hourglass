@@ -467,6 +467,8 @@ Arguments (5)
 
 By default, clicking the timer or title text field of the expired timer window only switches it to the input mode, so the timer remains marked as expired in the taskbar and in the notification area until a new timer is started. To also reset the expired timer when its timer or title text field is clicked, `Right Click` on any empty space in the timer window and check **Reset expired timer when clicked** in the **Advanced options** submenu. The command-line option is [`--reset-expired-timer`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--reset-expired-timer), `-rt`, `/rt`.
 
+Switching to the expired timer window, e.g., with `Alt`+`Tab` or the taskbar, neither resets the timer nor switches it to the input mode, so the time since the timer expired remains visible.
+
 ## How do I start a timer for a duration or until a date and time that I recently entered?
 
 When you relaunch the **Hourglass**, the last duration or date and time that you entered will be automatically populated in the input text field. To start a countdown for that duration or until that date and time, simply press `Enter`.
