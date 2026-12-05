@@ -219,6 +219,22 @@ internal struct MONITORINFO
 }
 
 /// <summary>
+/// Contains information about the size and position of a window, sent with the <see
+/// cref="NativeMethods.WM_WINDOWPOSCHANGING"/> message.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+internal struct WINDOWPOS
+{
+    public IntPtr hwnd;
+    public IntPtr hwndInsertAfter;
+    public int x;
+    public int y;
+    public int cx;
+    public int cy;
+    public SetWindowPosFlags flags;
+}
+
+/// <summary>
 /// Wrapper class for calling Win32 and other unmanaged APIs.
 /// </summary>
 internal static class NativeMethods
@@ -258,6 +274,12 @@ internal static class NativeMethods
     /// The message sent to a window when its size or position is about to change.
     /// </summary>
     public const int WM_GETMINMAXINFO = 0x0024;
+
+    /// <summary>
+    /// The <c>WM_WINDOWPOSCHANGING</c> message sent to a window whose size, position, or place in the Z order is about
+    /// to change.
+    /// </summary>
+    public const int WM_WINDOWPOSCHANGING = 0x0046;
 
     /// <summary>
     /// The <c>WM_HELP</c> message sent to a window when the user presses F1.
@@ -482,6 +504,69 @@ internal static class NativeMethods
     /// <returns>A handle to the display monitor, or <see cref="IntPtr.Zero"/> if none is found.</returns>
     [DllImport("user32.dll", ExactSpelling = true)]
     public static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+
+    /// <summary>
+    /// Retrieves a handle to the display monitor that has the largest area of intersection with a specified
+    /// rectangle.
+    /// </summary>
+    /// <param name="lprc">The rectangle of interest in virtual-screen coordinates.</param>
+    /// <param name="dwFlags">Determines the function's return value if the rectangle does not intersect any display
+    /// monitor.</param>
+    /// <returns>A handle to the display monitor, or <see cref="IntPtr.Zero"/> if none is found.</returns>
+    [DllImport("user32.dll", ExactSpelling = true)]
+    public static extern IntPtr MonitorFromRect(ref RECT lprc, uint dwFlags);
+
+    /// <summary>
+    /// Calculates the required size of the window rectangle, based on the desired size of the client rectangle and
+    /// the provided DPI. Available on Windows 10, version 1607, or later.
+    /// </summary>
+    /// <param name="lpRect">The client rectangle, which receives the window rectangle.</param>
+    /// <param name="dwStyle">The window styles.</param>
+    /// <param name="bMenu">Indicates whether the window has a menu.</param>
+    /// <param name="dwExStyle">The extended window styles.</param>
+    /// <param name="dpi">The DPI to use for scaling.</param>
+    /// <returns><see langword="true"/> if the call succeeds, or <see langword="false"/> otherwise.</returns>
+    [DllImport("user32.dll", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool AdjustWindowRectExForDpi(ref RECT lpRect, int dwStyle, [MarshalAs(UnmanagedType.Bool)] bool bMenu, int dwExStyle, uint dpi);
+
+    /// <summary>
+    /// Calculates the required size of the window rectangle, based on the desired size of the client rectangle and
+    /// the system DPI.
+    /// </summary>
+    /// <param name="lpRect">The client rectangle, which receives the window rectangle.</param>
+    /// <param name="dwStyle">The window styles.</param>
+    /// <param name="bMenu">Indicates whether the window has a menu.</param>
+    /// <param name="dwExStyle">The extended window styles.</param>
+    /// <returns><see langword="true"/> if the call succeeds, or <see langword="false"/> otherwise.</returns>
+    [DllImport("user32.dll", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool AdjustWindowRectEx(ref RECT lpRect, int dwStyle, [MarshalAs(UnmanagedType.Bool)] bool bMenu, int dwExStyle);
+
+    /// <summary>
+    /// Queries the dots per inch (DPI) of a display. Available on Windows 8.1 or later.
+    /// </summary>
+    /// <param name="hmonitor">A handle to the monitor.</param>
+    /// <param name="dpiType">The type of DPI being queried, such as <c>MDT_EFFECTIVE_DPI</c>.</param>
+    /// <param name="dpiX">Receives the horizontal DPI.</param>
+    /// <param name="dpiY">Receives the vertical DPI.</param>
+    /// <returns><c>S_OK</c> if the call succeeds, or an error code otherwise.</returns>
+    [DllImport("shcore.dll", ExactSpelling = true)]
+    public static extern int GetDpiForMonitor(IntPtr hmonitor, int dpiType, out uint dpiX, out uint dpiY);
+
+    /// <summary>
+    /// Determines whether the specified process is running under emulation, and retrieves the native architecture
+    /// of the system. Available on Windows 10, version 1511, or later.
+    /// </summary>
+    /// <param name="hProcess">A handle to the process.</param>
+    /// <param name="pProcessMachine">Receives the <c>IMAGE_FILE_MACHINE_*</c> value of the emulated architecture,
+    /// or <c>IMAGE_FILE_MACHINE_UNKNOWN</c> if the process is not emulated.</param>
+    /// <param name="pNativeMachine">Receives the <c>IMAGE_FILE_MACHINE_*</c> value of the native architecture of
+    /// the system.</param>
+    /// <returns><see langword="true"/> if the call succeeds, or <see langword="false"/> otherwise.</returns>
+    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool IsWow64Process2(IntPtr hProcess, out ushort pProcessMachine, out ushort pNativeMachine);
 
     /// <summary>
     /// Sends the specified message to a window and does not return until the window procedure has processed the

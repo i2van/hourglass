@@ -132,6 +132,10 @@ public sealed partial class AboutDialog
         e.Uri.Navigate();
     }
 
+    private void ReportBugHyperlinkClick(object sender, RoutedEventArgs e)
+    {
+        new Uri(Issue.GetUrl(string.Empty, Issue.BodyHeader)).Navigate();
+    }
 
     private void UsageHyperlinkClick(object sender, RoutedEventArgs e)
     {

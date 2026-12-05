@@ -425,9 +425,11 @@ public static class WindowExtensions
     /// message.</param>
     /// <param name="horizontalOnly">A value indicating whether the window is maximized horizontally only, keeping its
     /// vertical position and height.</param>
+    /// <param name="hideFrame">A value indicating whether the resize frame of the window maximized in both directions
+    /// is hidden outside the work area, as for the window with the maximize button.</param>
     /// <returns><see langword="true"/> if the maximized position and size are set, or <see langword="false"/>
     /// otherwise.</returns>
-    internal static bool SetMaximizedBoundsToWorkArea(IntPtr hwnd, IntPtr lParam, bool horizontalOnly = false)
+    internal static bool SetMaximizedBoundsToWorkArea(IntPtr hwnd, IntPtr lParam, bool horizontalOnly = false, bool hideFrame = false)
     {
         IntPtr hMonitor = NativeMethods.MonitorFromWindow(hwnd, 0x00000002 /* MONITOR_DEFAULTTONEAREST */);
         if (hMonitor == IntPtr.Zero)
@@ -451,26 +453,10 @@ public static class WindowExtensions
 
         if (horizontalOnly)
         {
-            POINT clientBottomRight = new();
-
-            if (!NativeMethods.GetWindowRect(hwnd, out RECT rcWindow) ||
-                !NativeMethods.GetClientRect(hwnd, out RECT rcClient))
+            if (!TryGetFrameSize(hwnd, out RECT rcWindow, out int frameX, out int frameY))
             {
                 return false;
             }
-
-            clientBottomRight.x = rcClient.right;
-            clientBottomRight.y = rcClient.bottom;
-
-            if (!NativeMethods.ClientToScreen(hwnd, ref clientBottomRight))
-            {
-                return false;
-            }
-
-            // The resize frame is hidden outside the work area when the window is maximized. The default maximized
-            // position is not used for the frame size, as it is replaced by the previous maximized position.
-            int frameX = rcWindow.right - clientBottomRight.x;
-            int frameY = rcWindow.bottom - clientBottomRight.y;
 
             int left = rcWork.left - frameX;
             int width = rcWork.right - rcWork.left + 2 * frameX;
@@ -487,6 +473,18 @@ public static class WindowExtensions
             mmi.ptMaxSize.x = width;
             mmi.ptMaxSize.y = height;
         }
+        else if (hideFrame)
+        {
+            if (!TryGetMaximizedFrameSize(hwnd, hMonitor, out int frameX, out int frameY))
+            {
+                return false;
+            }
+
+            mmi.ptMaxPosition.x = rcWork.left - frameX - rcMonitor.left;
+            mmi.ptMaxPosition.y = rcWork.top - frameY - rcMonitor.top;
+            mmi.ptMaxSize.x = rcWork.right - rcWork.left + 2 * frameX;
+            mmi.ptMaxSize.y = rcWork.bottom - rcWork.top + 2 * frameY;
+        }
         else
         {
             mmi.ptMaxPosition.x = Math.Abs(rcWork.left - rcMonitor.left);
@@ -496,6 +494,141 @@ public static class WindowExtensions
         }
 
         Marshal.StructureToPtr(mmi, lParam, true);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the position and size in the <c>WM_WINDOWPOSCHANGING</c> message data of the maximized window to the work
+    /// area of the monitor it is maximized on, with the resize frame hidden outside the work area.
+    /// </summary>
+    /// <remarks>
+    /// The maximized size set by the <see cref="SetMaximizedBoundsToWorkArea"/> method is adjusted by the system for
+    /// the monitor other than the primary one only if it covers the primary monitor, so it cannot always be set for the
+    /// larger monitor with the taskbar.
+    /// </remarks>
+    /// <param name="hwnd">A handle to the window.</param>
+    /// <param name="lParam">A pointer to the <see cref="WINDOWPOS"/> structure of the <c>WM_WINDOWPOSCHANGING</c>
+    /// message.</param>
+    internal static void SetMaximizedPositionToWorkArea(IntPtr hwnd, IntPtr lParam)
+    {
+        WINDOWPOS windowPos = Marshal.PtrToStructure<WINDOWPOS>(lParam);
+
+        if ((windowPos.flags & (SetWindowPosFlags.SWP_NOMOVE | SetWindowPosFlags.SWP_NOSIZE)) != 0 ||
+            !NativeMethods.IsZoomed(hwnd))
+        {
+            return;
+        }
+
+        RECT bounds = new()
+        {
+            left = windowPos.x,
+            top = windowPos.y,
+            right = windowPos.x + windowPos.cx,
+            bottom = windowPos.y + windowPos.cy
+        };
+
+        MONITORINFO monitorInfo = new()
+        {
+            cbSize = Marshal.SizeOf(typeof(MONITORINFO))
+        };
+
+        IntPtr hMonitor = NativeMethods.MonitorFromRect(ref bounds, 0x00000002 /* MONITOR_DEFAULTTONEAREST */);
+        if (hMonitor == IntPtr.Zero ||
+            !NativeMethods.GetMonitorInfo(hMonitor, ref monitorInfo) ||
+            !TryGetMaximizedFrameSize(hwnd, hMonitor, out int frameX, out int frameY))
+        {
+            return;
+        }
+
+        RECT rcWork = monitorInfo.rcWork;
+
+        windowPos.x = rcWork.left - frameX;
+        windowPos.y = rcWork.top - frameY;
+        windowPos.cx = rcWork.right - rcWork.left + 2 * frameX;
+        windowPos.cy = rcWork.bottom - rcWork.top + 2 * frameY;
+
+        Marshal.StructureToPtr(windowPos, lParam, false);
+    }
+
+    /// <summary>
+    /// Returns the size of the resize frame of a window maximized on a monitor, which is hidden outside the work area.
+    /// </summary>
+    /// <remarks>
+    /// The frame size is calculated from the window styles and the monitor DPI, as the current window bounds are not
+    /// those of the maximized window if the window is minimized or moved to the monitor with a different DPI.
+    /// </remarks>
+    /// <param name="hwnd">A handle to the window.</param>
+    /// <param name="hMonitor">A handle to the monitor the window is maximized on.</param>
+    /// <param name="frameX">The width of the vertical resize frame.</param>
+    /// <param name="frameY">The height of the horizontal resize frame.</param>
+    /// <returns><see langword="true"/> if the frame size is returned, or <see langword="false"/> otherwise.</returns>
+    private static bool TryGetMaximizedFrameSize(IntPtr hwnd, IntPtr hMonitor, out int frameX, out int frameY)
+    {
+        int style = NativeMethods.GetWindowLong(hwnd, NativeMethods.GWL_STYLE);
+        int exStyle = NativeMethods.GetWindowLong(hwnd, NativeMethods.GWL_EXSTYLE);
+        RECT rect = new();
+        bool adjusted = false;
+
+        try
+        {
+            if (NativeMethods.GetDpiForMonitor(hMonitor, 0 /* MDT_EFFECTIVE_DPI */, out uint dpi, out _) == 0)
+            {
+                adjusted = NativeMethods.AdjustWindowRectExForDpi(ref rect, style, false, exStyle, dpi);
+            }
+        }
+        catch (Exception ex) when (ex is EntryPointNotFoundException or DllNotFoundException)
+        {
+            // The monitor DPI is not available before Windows 10, version 1607.
+        }
+
+        if (!adjusted)
+        {
+            rect = new();
+            adjusted = NativeMethods.AdjustWindowRectEx(ref rect, style, false, exStyle);
+        }
+
+        frameX = -rect.left;
+        frameY = rect.bottom;
+
+        return adjusted;
+    }
+
+    /// <summary>
+    /// Returns the bounds of a window and the size of its resize frame, which is hidden outside the work area when the
+    /// window is maximized.
+    /// </summary>
+    /// <remarks>
+    /// The default maximized position is not used for the frame size, as it is replaced by the previous maximized
+    /// position.
+    /// </remarks>
+    /// <param name="hwnd">A handle to the window.</param>
+    /// <param name="rcWindow">The bounds of the window, in screen coordinates.</param>
+    /// <param name="frameX">The width of the vertical resize frame.</param>
+    /// <param name="frameY">The height of the horizontal resize frame.</param>
+    /// <returns><see langword="true"/> if the bounds and frame size are returned, or <see langword="false"/>
+    /// otherwise.</returns>
+    private static bool TryGetFrameSize(IntPtr hwnd, out RECT rcWindow, out int frameX, out int frameY)
+    {
+        POINT clientBottomRight = new();
+        frameX = frameY = 0;
+
+        if (!NativeMethods.GetWindowRect(hwnd, out rcWindow) ||
+            !NativeMethods.GetClientRect(hwnd, out RECT rcClient))
+        {
+            return false;
+        }
+
+        clientBottomRight.x = rcClient.right;
+        clientBottomRight.y = rcClient.bottom;
+
+        if (!NativeMethods.ClientToScreen(hwnd, ref clientBottomRight))
+        {
+            return false;
+        }
+
+        frameX = rcWindow.right - clientBottomRight.x;
+        frameY = rcWindow.bottom - clientBottomRight.y;
 
         return true;
     }
@@ -546,6 +679,29 @@ public static class WindowExtensions
     /// <param name="window">A window.</param>
     extension(Window window)
     {
+        /// <summary>
+        /// Returns the work area of the monitor nearest to the window, in device-independent units, or the work area of
+        /// the primary monitor if the window has no handle.
+        /// </summary>
+        /// <returns>The work area of the monitor nearest to the window.</returns>
+        public Rect GetWorkArea()
+        {
+            IntPtr handle = new WindowInteropHelper(window).Handle;
+
+            if (handle == IntPtr.Zero ||
+                !TryGetWorkArea(handle, out RECT workArea) ||
+                HwndSource.FromHwnd(handle)?.CompositionTarget is not { } compositionTarget)
+            {
+                return SystemParameters.WorkArea;
+            }
+
+            Matrix fromDevice = compositionTarget.TransformFromDevice;
+
+            return new(
+                fromDevice.Transform(new Point(workArea.left, workArea.top)),
+                fromDevice.Transform(new Point(workArea.right, workArea.bottom)));
+        }
+
         /// <summary>
         /// Positions a window in the center of the screen. If the window is larger than the work area, the window size
         /// is decreased to fit in the work area.

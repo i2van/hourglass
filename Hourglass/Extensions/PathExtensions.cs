@@ -1,10 +1,12 @@
 using System;
 using System.IO;
+using System.Text.RegularExpressions;
 
 namespace Hourglass.Extensions;
 
 /// <summary>
-/// Resolves the paths of the apps relative to the Hourglass executable directory.
+/// Resolves the paths of the apps relative to the Hourglass executable directory, and removes the directories of the
+/// paths in a text.
 /// </summary>
 public static class PathExtensions
 {
@@ -103,6 +105,29 @@ public static class PathExtensions
     /// langword="false"/> otherwise.</returns>
     public static bool IsBatchFile(string? path) =>
         Path.GetExtension(GetAppFullPath(path, mustExist: false))?.ToLowerInvariant() is ".bat" or ".cmd";
+
+    /// <summary>
+    /// Removes the directories of the paths in the text, keeping the file names.
+    /// </summary>
+    /// <remarks>
+    /// The quoted paths end with the quote followed by a white space, a punctuation or the end of the line. The
+    /// directories may contain the white spaces and the quotes, also followed by a white space if a directory
+    /// separator and the closing quote follow, so the ambiguous paths lose more text rather than keep a directory.
+    /// The other paths, such as in the stack frames, start after a parenthesis or a white space; the drive and network
+    /// paths may start after any other character too, except for a letter or a digit. The URLs are not changed.
+    /// </remarks>
+    /// <param name="text">The text.</param>
+    /// <returns>The text with the directories of the paths replaced with <c>***</c>.</returns>
+    public static string RemoveDirectories(string text) =>
+        Regex.Replace(
+            Regex.Replace(
+                text,
+                """(["'])(?:\\\\\?\\(?:UNC\\|[A-Za-z]:\\)|[A-Za-z]:[/\\]|\\\\|/)(?:(?:(?!\1(?:[A-Za-z]:[/\\]|\\\\|/))(?:(?!\1(?:[\s.,;:)\]]|$))|(?=\1[^\r\n]*[/\\](?:(?!\1)[^/\\\r\n])*\1(?:[\s.,;:)\]]|$)))[^/\\\r\n])*[/\\])+""",
+                @"$1***\",
+                RegexOptions.Multiline),
+            """(?:(?<![A-Za-z0-9"'])(?:\\\\\?\\(?:UNC\\|[A-Za-z]:\\)|[A-Za-z]:[/\\]|\\\\)|(?<=^|[\s(])/)(?:[^"/\\:*?<>|\s](?:[^"/\\:*?<>|\r\n]*[^"/\\:*?<>|\s])?[/\\])+""",
+            @"***\",
+            RegexOptions.Multiline);
 
     private static string Trim(string? path) =>
         (path ?? string.Empty).Trim().Trim('"').Trim();

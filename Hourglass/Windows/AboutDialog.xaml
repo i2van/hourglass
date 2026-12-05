@@ -72,7 +72,7 @@
                     </Hyperlink>
                 </TextBlock>
                 <TextBlock Style="{StaticResource HyperlinkStyle}">
-                    <Hyperlink NavigateUri="{x:Static hourglass:Urls.NewIssue}" RequestNavigate="HyperlinkRequestNavigate">
+                    <Hyperlink Click="ReportBugHyperlinkClick">
                         <Run Text="{x:Static properties:Resources.AboutDialogReportBug}"/>
                     </Hyperlink>
                 </TextBlock>

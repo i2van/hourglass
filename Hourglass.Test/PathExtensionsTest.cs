@@ -136,4 +136,27 @@ public sealed class PathExtensionsTest
         Assert.AreEqual(@"Tools\app.cmd", PathExtensions.ToAppRelativePath(@" Tools\app.cmd ", _baseDirectory));
         Assert.AreEqual(string.Empty, PathExtensions.ToAppRelativePath(null, _baseDirectory));
     }
+
+    /// <summary>
+    /// Tests that <see cref="PathExtensions.RemoveDirectories"/> removes the directories of the paths, keeping the file
+    /// names and the rest of the text.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    /// <param name="expected">The expected text.</param>
+    [TestMethod]
+    [DataRow("C:/Users/Alice Smith/report.txt", @"***\report.txt")]
+    [DataRow("path=C:/x/y/z.cfg", @"path=***\z.cfg")]
+    [DataRow(@"'C:\Users\James' Smith\private\file.txt'", @"'***\file.txt'")]
+    [DataRow(@"Could not find file 'C:\Users\O'Brien\settings.xml'.", @"Could not find file '***\settings.xml'.")]
+    [DataRow(@"Failed to read 'C:\Users\Alice\report.csv' (I/O error).", @"Failed to read '***\report.csv' (I/O error).")]
+    [DataRow(@"'C:\a\b.txt' and 'D:\x\y.txt'", @"'***\b.txt' and '***\y.txt'")]
+    [DataRow(@"""C:\Program Files\a b\c.exe"" args", @"""***\c.exe"" args")]
+    [DataRow(@"'\\?\C:\Very\Long\f.txt'", @"'***\f.txt'")]
+    [DataRow(@"at App.OnStartup(StartupEventArgs e) in C:\Users\Alice\src\App.xaml.cs:line 77", @"at App.OnStartup(StartupEventArgs e) in ***\App.xaml.cs:line 77")]
+    [DataRow(@"see https://github.com/i2van/hourglass and \\server\share\f.txt", @"see https://github.com/i2van/hourglass and ***\f.txt")]
+    public void RemoveDirectories(string text, string expected)
+    {
+        // Act & Assert
+        Assert.AreEqual(expected, PathExtensions.RemoveDirectories(text));
+    }
 }
