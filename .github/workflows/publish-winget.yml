@@ -33,11 +33,45 @@ jobs:
           "version=$tag"             >> $env:GITHUB_OUTPUT
           "url=$($asset.browser_download_url)" >> $env:GITHUB_OUTPUT
 
+      - name: Install komac
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'komac'
+          gh release download --repo russellbanks/Komac --pattern 'komac-[0-9]*-x86_64-pc-windows-msvc.exe' --output (Join-Path $dir 'komac.exe')
+          $dir >> $env:GITHUB_PATH
+
+      # HourglassInstaller.exe installs per-machine, but komac (up to 2.17.2) doesn't read the WiX 7 bundle scope and emits Scope: user,
+      # which makes winget upgrade fail with "Installer scope does not match currently installed scope: User != Machine".
+      # See https://github.com/i2van/hourglass/issues/163, fixed in https://github.com/russellbanks/Komac/pull/1999 (unreleased as of komac 2.17.2).
       - name: Publish ${{ steps.release.outputs.version }} to winget
-        uses: vedantmgoyal9/winget-releaser@v2
-        with:
-          identifier: i2van.hourglass
-          version: ${{ steps.release.outputs.version }}
-          installers-regex: 'HourglassInstaller\.exe$'
-          release-tag: ${{ steps.release.outputs.version }}
-          token: ${{ secrets.WINGET_TOKEN }}
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          KOMAC_FORK_OWNER: ${{ github.repository_owner }}
+          KOMAC_CREATED_WITH: ${{ github.workflow }}
+          KOMAC_CREATED_WITH_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+
+          $output = Join-Path $env:RUNNER_TEMP 'manifests'
+
+          komac sync-fork
+          komac update i2van.hourglass --version '${{ steps.release.outputs.version }}' --urls '${{ steps.release.outputs.url }}' --exit --output $output
+
+          $manifest = Get-ChildItem $output -Recurse -Filter '*.installer.yaml' | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $manifest) { Write-Error 'Installer manifest not found'; exit 1 }
+
+          $yaml = Get-Content -Raw $manifest
+          $yaml = if ($yaml -match '(?m)^\s*(-\s+)?Scope:') {
+            $yaml -replace '(?m)^(\s*(?:-\s+)?)Scope:[^\r\n]*', '${1}Scope: machine'
+          } else {
+            $yaml -replace '(?m)^Installers:', "Scope: machine`nInstallers:"
+          }
+          Set-Content -LiteralPath $manifest -Value $yaml -NoNewline
+          Get-Content $manifest
+
+          komac submit $output --yes
+          komac cleanup --only-merged
