@@ -54,6 +54,10 @@ jobs:
 
     # Test
 
+    # The runner is UTC; time zone out-of-range tests are inconclusive without a nonzero UTC offset.
+    - name: Set non-UTC time zone
+      run: tzutil /s "Tokyo Standard Time"
+
     - name: Test ${{env.NAME}} ${{env.CONFIG_PORTABLE}}
       run: dotnet test --configuration "${{env.CONFIG_PORTABLE}}" --no-build --verbosity normal
 
@@ -64,6 +68,10 @@ jobs:
         name: tests
         path: '**/*.trx'
         reporter: dotnet-trx
+
+    # Restore the runner time zone, so the artifact zip entry times are UTC.
+    - name: Restore UTC time zone
+      run: tzutil /s "UTC"
 
     # Upload artifacts
 
