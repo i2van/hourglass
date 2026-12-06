@@ -6,6 +6,7 @@
 
 using System;
 
+using Hourglass.Extensions;
 using Hourglass.Parsing;
 using Hourglass.Properties;
 using Hourglass.Serialization;
@@ -131,6 +132,24 @@ public sealed class TimerStart
     }
 
     /// <summary>
+    /// Returns a value indicating whether a <see cref="TimerStartToken"/> is a <see cref="DateTimeToken"/> with a date
+    /// relative to the current date (e.g., <c>"today 10:00"</c>), or an <see cref="OffsetTimerStartToken"/> whose input
+    /// (at any depth) is one.
+    /// </summary>
+    /// <param name="token">A <see cref="TimerStartToken"/>.</param>
+    /// <returns><see langword="true"/> if the token is based on a date relative to the current date; otherwise, <see
+    /// langword="false"/>.</returns>
+    private static bool ContainsRelativeDateToken(TimerStartToken? token)
+    {
+        return token switch
+        {
+            DateTimeToken { UtcDateTime: null, DateToken: RelativeDateToken } => true,
+            OffsetTimerStartToken offsetToken => ContainsRelativeDateToken(offsetToken.Input),
+            _ => false
+        };
+    }
+
+    /// <summary>
     /// Returns a <see cref="TimerStart"/> for a string.
     /// </summary>
     /// <param name="str">A string.</param>
@@ -205,6 +224,25 @@ public sealed class TimerStart
         if (Type != TimerStartType.DateTime)
         {
             return false;
+        }
+
+        if (ContainsRelativeDateToken(_timerStartToken))
+        {
+            // A date relative to the current date has a single occurrence, which is resolved against the specified time
+            try
+            {
+                DateTime value = _timerStartToken.GetUncheckedEndTime(time);
+                if (value <= time)
+                {
+                    occurrence = value;
+                }
+            }
+            catch (Exception ex) when (ex.CanBeHandled())
+            {
+                // No occurrence
+            }
+
+            return occurrence != DateTime.MinValue;
         }
 
         DateTime probe = time.AddYears(-2);

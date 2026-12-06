@@ -36,24 +36,46 @@ public sealed class OffsetTimerStartToken : TimerStartToken
     {
         ThrowIfNotValid();
 
-        DateTime inputEndTime = Input!.GetEndTime(startTime);
-        DateTime endTime;
+        // A date and time input may already be past as long as the offset moves the end time to the future, while the
+        // result of each step of a chain must not be before the start time
+        DateTime inputEndTime = Input is DateTimeToken
+            ? Input.GetUncheckedEndTime(startTime)
+            : Input!.GetEndTime(startTime);
 
-        if (Negative)
-        {
-            if (!Offset!.TryGetStartTime(inputEndTime, out endTime))
-            {
-                throw new InvalidOperationException("The end time could not be computed");
-            }
-        }
-        else
-        {
-            endTime = Offset!.GetEndTime(inputEndTime);
-        }
+        DateTime endTime = ApplyOffset(inputEndTime);
 
         if (endTime < startTime)
         {
             throw new InvalidOperationException("The end time is less than the start time");
+        }
+
+        return endTime;
+    }
+
+    /// <inheritdoc />
+    internal override DateTime GetUncheckedEndTime(DateTime startTime)
+    {
+        ThrowIfNotValid();
+
+        return ApplyOffset(Input!.GetUncheckedEndTime(startTime));
+    }
+
+    /// <summary>
+    /// Applies the <see cref="Offset"/> to the end time of the <see cref="Input"/>.
+    /// </summary>
+    /// <param name="inputEndTime">The end time of the <see cref="Input"/>.</param>
+    /// <returns>The end time with the <see cref="Offset"/> applied.</returns>
+    /// <exception cref="InvalidOperationException">If the end time could not be computed.</exception>
+    private DateTime ApplyOffset(DateTime inputEndTime)
+    {
+        if (!Negative)
+        {
+            return Offset!.GetEndTime(inputEndTime);
+        }
+
+        if (!Offset!.TryGetStartTime(inputEndTime, out DateTime endTime))
+        {
+            throw new InvalidOperationException("The end time could not be computed");
         }
 
         return endTime;

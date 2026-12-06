@@ -142,9 +142,22 @@ public sealed class DateTimeToken : TimerStartToken
     /// <inheritdoc />
     public override DateTime GetEndTime(DateTime startTime)
     {
+        DateTime dateTime = GetUncheckedEndTime(startTime);
+
+        if (dateTime < startTime)
+        {
+            throw new InvalidOperationException("dateTime < startTime");
+        }
+
+        return dateTime;
+    }
+
+    /// <inheritdoc />
+    internal override DateTime GetUncheckedEndTime(DateTime startTime)
+    {
         if (UtcDateTime is { } utcDateTime)
         {
-            return FromUtcDateTime(utcDateTime).GetEndTime(startTime);
+            return FromUtcDateTime(utcDateTime).GetUncheckedEndTime(startTime);
         }
 
         ThrowIfNotValid();
@@ -156,11 +169,6 @@ public sealed class DateTimeToken : TimerStartToken
         {
             datePart = DateToken.ToDateTime(startTime, false /* inclusive */);
             dateTime = TimeToken.ToDateTime(startTime, datePart);
-        }
-
-        if (dateTime < startTime)
-        {
-            throw new InvalidOperationException("dateTime < startTime");
         }
 
         return dateTime;

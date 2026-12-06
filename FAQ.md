@@ -262,7 +262,7 @@ You can omit the `at` or `on` separating the date, weekday or tomorrow and the t
 > Adding a unit to the offset is recommended. A bare number followed by a sign, such as `10-10`, which is a date October 10, so write `10m-3m` or put a space before the sign when the input is a bare number, e.g., `10 -3`
 
 > [!NOTE]
-> Offsets can be chained, e.g., `5m+3m+1m` and applied from left to right. The result of each step must be later than the start time, otherwise the input is rejected.
+> Offsets can be chained, e.g., `5m+3m+1m` and applied from left to right. The result of each step must be later than the start time, otherwise the input is rejected. Only a date and time input itself may be already past, e.g., `2030-01-01T14:30Z+5m` started at 14:32 UTC counts down until 14:35 UTC.
 >
 > An offset given as its own command-line argument must start with a sign followed by a number, e.g., `-1m`, since a sign followed by a letter is read as a switch. Several offsets given as one argument must be quoted, e.g., `"+3m -1m"`.
 >

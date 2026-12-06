@@ -139,6 +139,33 @@ public sealed class TimerStartTest
         Assert.IsTrue(start <= now);
     }
 
+    /// <summary>
+    /// Tests that <see cref="TimerStart.TryGetStartTime(DateTime,out DateTime)"/> resolves a date relative to the
+    /// current date against the specified time, and fails if that occurrence is still in the future.
+    /// </summary>
+    [TestMethod]
+    [DataRow("today 3am", true)]
+    [DataRow("today 3am + 2m", false)]
+    [DataRow("today 4am", false)]
+    [DataRow("today 2am + 30m", true)]
+    public void TryGetStartTimeWithTodayResolvesAgainstSpecifiedTime(string input, bool expected)
+    {
+        // Arrange
+        TimerStart timerStart = TimerStart.FromString(input)!;
+        DateTime now = new(2024, 3, 13, 3, 1, 0);
+
+        // Act
+        bool actual = timerStart.TryGetStartTime(now, out DateTime start);
+
+        // Assert
+        Assert.AreEqual(expected, actual);
+        if (expected)
+        {
+            Assert.AreEqual(now.Date, start.Date);
+            Assert.IsTrue(start <= now);
+        }
+    }
+
     #endregion
 
     #region Offset
@@ -199,6 +226,66 @@ public sealed class TimerStartTest
         Assert.IsTrue(actual);
         Assert.AreEqual(new DateTime(2024, 10, 29, 23, 50, 0), end);
         Assert.AreEqual("Oct 30 -10", timerStart.OriginalInput);
+    }
+
+    /// <summary>
+    /// Tests that a fully specified date-time that has already passed, followed by an offset that moves the end time
+    /// into the future, ends at the date-time with the offset applied.
+    /// </summary>
+    [TestMethod]
+    [DataRow("2024-03-13T10:00:00 + 5m")]
+    [DataRow("2024-03-13T10:00:00 + 3m + 2m")]
+    public void OffsetAppliesToPastFullDateTime(string input)
+    {
+        // Arrange
+        TimerStart timerStart = TimerStart.FromString(input)!;
+        DateTime start = new(2024, 3, 13, 10, 2, 0);
+
+        // Act
+        bool actual = timerStart.TryGetEndTime(start, out DateTime end);
+
+        // Assert
+        Assert.IsTrue(actual);
+        Assert.AreEqual(new DateTime(2024, 3, 13, 10, 5, 0), end);
+    }
+
+    /// <summary>
+    /// Tests that a UTC date-time that has just passed, followed by an offset, ends at the offset time after it.
+    /// </summary>
+    [TestMethod]
+    public void OffsetAppliesToPastUtcDateTime()
+    {
+        // Arrange
+        TimerStart timerStart = TimerStart.FromString("2024-03-13T10:00:00Z + 2m")!;
+        DateTime utcDateTime = new(2024, 3, 13, 10, 0, 0, DateTimeKind.Utc);
+        DateTime start = utcDateTime.AddSeconds(1).ToLocalTime();
+
+        // Act
+        bool actual = timerStart.TryGetEndTime(start, out DateTime end);
+
+        // Assert
+        Assert.IsTrue(actual);
+        Assert.AreEqual(utcDateTime.AddMinutes(2).ToLocalTime(), end);
+    }
+
+    /// <summary>
+    /// Tests that a fully specified date-time followed by an offset fails to compute an end time if the end time with
+    /// the offset applied, or the result of any step of an offset chain, has already passed.
+    /// </summary>
+    [TestMethod]
+    [DataRow("2024-03-13T10:00:00 + 1m")]
+    [DataRow("2024-03-13T10:00:00 - 1m + 6m")]
+    public void OffsetToPastFullDateTimeFailsToGetEndTimeIfStillPast(string input)
+    {
+        // Arrange
+        TimerStart timerStart = TimerStart.FromString(input)!;
+        DateTime start = new(2024, 3, 13, 10, 2, 0);
+
+        // Act
+        bool actual = timerStart.TryGetEndTime(start, out _);
+
+        // Assert
+        Assert.IsFalse(actual);
     }
 
     /// <summary>

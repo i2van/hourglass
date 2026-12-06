@@ -229,6 +229,15 @@ public abstract class TimerStartToken
     public abstract DateTime GetEndTime(DateTime startTime);
 
     /// <summary>
+    /// Returns the end time for a timer started with this token at a specified time, without requiring the end time or
+    /// the result of any step of an offset chain to be not before the start time (e.g., <c>"2026-12-06T10:00 + 5m"</c>
+    /// at 10:02 yields 10:00 for the date and time input).
+    /// </summary>
+    /// <param name="startTime">The time the timer is started.</param>
+    /// <returns>The end time for a timer started with this token at the specified time.</returns>
+    internal virtual DateTime GetUncheckedEndTime(DateTime startTime) => GetEndTime(startTime);
+
+    /// <summary>
     /// Returns the end time for a timer started with this token at a specified time.
     /// </summary>
     /// <param name="startTime">The time the timer is started.</param>
