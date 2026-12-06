@@ -1,8 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -74,6 +80,33 @@ public sealed partial class TimerEventAppWindow
     private bool _closed;
 
     /// <summary>
+    /// The hidden events combo box item, which is always selected, so the combo box shows its content, i.e., the
+    /// selected events, and reports it to the assistive technologies.
+    /// </summary>
+    private readonly ComboBoxItem _eventsSummaryItem = new()
+    {
+        Visibility = Visibility.Collapsed
+    };
+
+    /// <summary>
+    /// The check box of the first visible events combo box item, which selects or clears all the <see
+    /// cref="_eventCheckBoxes"/>.
+    /// </summary>
+    private readonly CheckBox _allEventsCheckBox;
+
+    /// <summary>
+    /// The check boxes of the events combo box items in the <see cref="TimerEventAppManager.Events"/> order, where
+    /// each check box content is the event name.
+    /// </summary>
+    private readonly CheckBox[] _eventCheckBoxes;
+
+    /// <summary>
+    /// A value indicating whether the event check boxes are being updated programmatically, so their checked state
+    /// changes are not handled.
+    /// </summary>
+    private bool _updatingEvents;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="TimerEventAppWindow"/> class.
     /// </summary>
     public TimerEventAppWindow()
@@ -86,6 +119,23 @@ public sealed partial class TimerEventAppWindow
         ArgumentsTextBox.Text = settings.TimerEventAppArguments;
         PausedCheckBox.IsChecked = settings.TimerEventAppPaused;
         SilentCheckBox.IsChecked = settings.TimerEventAppSilent;
+
+        IReadOnlyList<string> events = TimerEventAppManager.ParseEvents(settings.TimerEventAppEvents);
+
+        EventsComboBox.Items.Add(_eventsSummaryItem);
+
+        _allEventsCheckBox = AddEventsComboBoxItem(
+            Properties.Resources.TimerEventAppWindowAllEventsText, isChecked: false, AllEventsCheckBoxCheckedChanged,
+            hasOnlyButton: false);
+        _eventCheckBoxes =
+        [
+            .. TimerEventAppManager.Events.Select(e =>
+                AddEventsComboBoxItem(e, events.Contains(e), EventCheckBoxCheckedChanged, hasOnlyButton: true))
+        ];
+
+        UpdateEvents();
+
+        EventsComboBox.SelectedItem = _eventsSummaryItem;
 
         UpdateClearButton(ClearPathButton, PathTextBox);
         UpdateClearButton(ClearArgumentsButton, ArgumentsTextBox);
@@ -218,6 +268,284 @@ public sealed partial class TimerEventAppWindow
         textBox.SelectAll();
         textBox.SelectedText = string.Empty;
         textBox.Focus();
+    }
+
+    /// <summary>
+    /// Adds the events combo box item with a check box, which is toggled instead of selected, so the drop-down stays
+    /// open.
+    /// </summary>
+    /// <param name="name">The item name.</param>
+    /// <param name="isChecked">A value indicating whether the item is checked.</param>
+    /// <param name="checkedChanged">The handler of the check box checked state changes, which are made with the mouse,
+    /// the keyboard or the assistive technologies.</param>
+    /// <param name="hasOnlyButton">A value indicating whether the item has the button, shown when the item is
+    /// highlighted, which selects only this event.</param>
+    /// <returns>The item check box.</returns>
+    private CheckBox AddEventsComboBoxItem(string name, bool isChecked, RoutedEventHandler checkedChanged, bool hasOnlyButton)
+    {
+        CheckBox checkBox = new()
+        {
+            Content = name,
+            IsChecked = isChecked,
+            Focusable = false,
+            IsHitTestVisible = false,
+            // Decreases the default check box offset from the combo box left border by about 30%, e.g., 6 to 4 pixels.
+            Margin = new(-2, 0, 0, 0)
+        };
+
+        checkBox.Checked += checkedChanged;
+        checkBox.Unchecked += checkedChanged;
+
+        StackPanel content = new() { Orientation = Orientation.Horizontal };
+        content.Children.Add(checkBox);
+
+        // The button is hidden instead of collapsed, so the drop-down width does not change when it is shown.
+        Button? onlyButton = null;
+
+        if (hasOnlyButton)
+        {
+            onlyButton = new()
+            {
+                Content = Properties.Resources.TimerEventAppWindowOnlyEventText,
+                Style = (Style)FindResource("EventOnlyButtonStyle")
+            };
+
+            onlyButton.Click += delegate { SelectOnlyEvent(checkBox); };
+
+            content.Children.Add(onlyButton);
+        }
+
+        ComboBoxItem item = new()
+        {
+            Content = content,
+            Tag = checkBox
+        };
+
+        AutomationProperties.SetName(item, name);
+
+        // The highlighted item foreground, e.g., of a contrast theme, is applied to the check box text.
+        checkBox.SetBinding(ForegroundProperty, new Binding(nameof(Foreground)) { Source = item });
+
+        // The item, which is focused instead of the check box, reports the check box state to the assistive technologies.
+        UpdateEventsComboBoxItemStatus(item, checkBox);
+
+        RoutedEventHandler updateStatus = delegate { UpdateEventsComboBoxItemStatus(item, checkBox); };
+
+        checkBox.Checked += updateStatus;
+        checkBox.Unchecked += updateStatus;
+        checkBox.Indeterminate += updateStatus;
+
+        item.PreviewMouseLeftButtonUp += (_, e) =>
+        {
+            // The button handles its own click.
+            if (onlyButton?.IsMouseOver == true)
+            {
+                return;
+            }
+
+            e.Handled = true;
+            ToggleEvent(checkBox);
+        };
+
+        EventsComboBox.Items.Add(item);
+
+        return checkBox;
+    }
+
+    /// <summary>
+    /// Updates the events combo box <paramref name="item"/> status reported to the assistive technologies, i.e., the
+    /// <paramref name="checkBox"/> checked state.
+    /// </summary>
+    /// <param name="item">The events combo box item.</param>
+    /// <param name="checkBox">The item check box.</param>
+    private static void UpdateEventsComboBoxItemStatus(ComboBoxItem item, CheckBox checkBox)
+    {
+        string status = checkBox.IsChecked switch
+        {
+            true => Properties.Resources.TimerEventAppWindowEventCheckedStatus,
+            false => Properties.Resources.TimerEventAppWindowEventUncheckedStatus,
+            null => Properties.Resources.TimerEventAppWindowEventPartiallyCheckedStatus
+        };
+
+        string oldStatus = AutomationProperties.GetItemStatus(item);
+
+        if (status == oldStatus)
+        {
+            return;
+        }
+
+        AutomationProperties.SetItemStatus(item, status);
+
+        if (AutomationPeer.ListenerExists(AutomationEvents.PropertyChanged) &&
+            UIElementAutomationPeer.FromElement(item) is { } peer)
+        {
+            peer.RaisePropertyChangedEvent(AutomationElementIdentifiers.ItemStatusProperty, oldStatus, status);
+        }
+    }
+
+    /// <summary>
+    /// Toggles the event <paramref name="checkBox"/>. The indeterminate <see cref="_allEventsCheckBox"/> is checked.
+    /// </summary>
+    /// <param name="checkBox">The event check box.</param>
+    private static void ToggleEvent(CheckBox checkBox)
+    {
+        checkBox.IsChecked = checkBox.IsChecked != true;
+    }
+
+    /// <summary>
+    /// Selects only the event of the <paramref name="checkBox"/> and clears the other events.
+    /// </summary>
+    /// <param name="checkBox">The event check box.</param>
+    private void SelectOnlyEvent(CheckBox checkBox) =>
+        SelectEvents(eventCheckBox => ReferenceEquals(eventCheckBox, checkBox));
+
+    /// <summary>
+    /// Selects the events, which check boxes match the <paramref name="isSelected"/>, and clears the other events.
+    /// </summary>
+    /// <param name="isSelected">A value indicating whether the event of the check box is selected.</param>
+    private void SelectEvents(Predicate<CheckBox> isSelected)
+    {
+        _updatingEvents = true;
+
+        try
+        {
+            foreach (CheckBox eventCheckBox in _eventCheckBoxes)
+            {
+                eventCheckBox.IsChecked = isSelected(eventCheckBox);
+            }
+        }
+        finally
+        {
+            _updatingEvents = false;
+        }
+
+        UpdateEvents();
+    }
+
+    private void ClearEventsButtonClick(object sender, RoutedEventArgs e)
+    {
+        SelectEvents(static _ => true);
+        EventsComboBox.Focus();
+    }
+
+    private void AllEventsCheckBoxCheckedChanged(object sender, RoutedEventArgs e)
+    {
+        if (_updatingEvents)
+        {
+            return;
+        }
+
+        // The assistive technologies toggle the indeterminate check box, i.e., some of the events are selected, to
+        // unchecked, so it selects all the events as with the mouse or the keyboard.
+        bool someSelected = _eventCheckBoxes.Any(static c => c.IsChecked == true) &&
+                            !_eventCheckBoxes.All(static c => c.IsChecked == true);
+        bool isChecked = _allEventsCheckBox.IsChecked == true || someSelected;
+
+        SelectEvents(_ => isChecked);
+    }
+
+    private void EventCheckBoxCheckedChanged(object sender, RoutedEventArgs e)
+    {
+        if (!_updatingEvents)
+        {
+            UpdateEvents();
+        }
+    }
+
+    /// <summary>
+    /// Returns the selected event names in the <see cref="TimerEventAppManager.Events"/> order.
+    /// </summary>
+    /// <returns>The selected event names.</returns>
+    private IEnumerable<string> GetSelectedEvents() =>
+        _eventCheckBoxes
+            .Where(static checkBox => checkBox.IsChecked == true)
+            .Select(static checkBox => (string)checkBox.Content);
+
+    /// <summary>
+    /// Updates the <see cref="_allEventsCheckBox"/> and the selected events shown by the combo box, which are <c>All</c>
+    /// if all or none of the events are selected, as both mean all events.
+    /// </summary>
+    private void UpdateEvents()
+    {
+        string[] selectedEvents = [.. GetSelectedEvents()];
+
+        bool allSelected = selectedEvents.Length == _eventCheckBoxes.Length;
+        bool noneSelected = selectedEvents.Length == 0;
+
+        _updatingEvents = true;
+
+        try
+        {
+            _allEventsCheckBox.IsChecked = allSelected ? true : noneSelected ? false : null;
+        }
+        finally
+        {
+            _updatingEvents = false;
+        }
+
+        _eventsSummaryItem.Content = allSelected || noneSelected
+            ? Properties.Resources.TimerEventAppWindowAllEventsText
+            : string.Join(", ", selectedEvents);
+
+        // The visibility is used instead of IsEnabled, so the button is shown disabled while the edit panel is disabled.
+        ClearEventsButton.Visibility = allSelected || noneSelected ? Visibility.Hidden : Visibility.Visible;
+    }
+
+    private void EventsComboBoxPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (!EventsComboBox.IsDropDownOpen)
+        {
+            return;
+        }
+
+        if (e.Key == Key.Tab && (Keyboard.Modifiers & ~ModifierKeys.Shift) == ModifierKeys.None)
+        {
+            // Tab moves the keyboard focus without the highlight, so it moves the highlight, the Only button and the
+            // keyboard focus like the arrow keys do.
+            e.Handled = true;
+
+            EventsComboBox.RaiseEvent(new KeyEventArgs(e.KeyboardDevice, e.InputSource, e.Timestamp,
+                (Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift ? Key.Up : Key.Down)
+            {
+                RoutedEvent = Keyboard.KeyDownEvent
+            });
+
+            return;
+        }
+
+        bool isOnlyKey = (e.Key == Key.System ? e.SystemKey : e.Key) == Key.O;
+
+        if (e.Key != Key.Space && !isOnlyKey)
+        {
+            return;
+        }
+
+        // Holding the key applies it to the item once.
+        e.Handled = true;
+
+        if (e.IsRepeat ||
+            EventsComboBox.Items.OfType<ComboBoxItem>().FirstOrDefault(static item => item.IsHighlighted)?.Tag is not CheckBox checkBox)
+        {
+            return;
+        }
+
+        if (!isOnlyKey)
+        {
+            ToggleEvent(checkBox);
+        }
+        else if (!ReferenceEquals(checkBox, _allEventsCheckBox))
+        {
+            SelectOnlyEvent(checkBox);
+        }
+    }
+
+    private void EventsComboBoxSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        // The items are toggled instead of selected, so the selection made with the keyboard, e.g., Enter, is reverted.
+        if (!ReferenceEquals(EventsComboBox.SelectedItem, _eventsSummaryItem))
+        {
+            EventsComboBox.SelectedItem = _eventsSummaryItem;
+        }
     }
 
     private void PlaceholdersButtonClick(object sender, RoutedEventArgs e)
@@ -367,6 +695,7 @@ public sealed partial class TimerEventAppWindow
         settings.TimerEventAppArguments = arguments;
         settings.TimerEventAppPaused = paused;
         settings.TimerEventAppSilent = SilentCheckBox.IsChecked == true;
+        settings.TimerEventAppEvents = TimerEventAppManager.FormatEvents(GetSelectedEvents());
 
         AppManager.Instance.Persist();
 

@@ -2300,7 +2300,16 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to _All placeholders and formats....
+        ///   Looks up a localized string similar to All.
+        /// </summary>
+        public static string TimerEventAppWindowAllEventsText {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowAllEventsText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _All placeholders....
         /// </summary>
         public static string TimerEventAppWindowAllPlaceholdersMenuItem {
             get {
@@ -2381,6 +2390,51 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Checked.
+        /// </summary>
+        public static string TimerEventAppWindowEventCheckedStatus {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowEventCheckedStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Partially checked.
+        /// </summary>
+        public static string TimerEventAppWindowEventPartiallyCheckedStatus {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowEventPartiallyCheckedStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not checked.
+        /// </summary>
+        public static string TimerEventAppWindowEventUncheckedStatus {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowEventUncheckedStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Run on _events.
+        /// </summary>
+        public static string TimerEventAppWindowEventsLabel {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowEventsLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _ONLY.
+        /// </summary>
+        public static string TimerEventAppWindowOnlyEventText {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowOnlyEventText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Pa_use app.
         /// </summary>
         public static string TimerEventAppWindowPausedCheckBoxContent {
@@ -2390,7 +2444,7 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The app runs when any timer is started, restarted, paused, resumed, adjusted, stopped or expired. A relative path is relative to the Hourglass folder, and a path within the Hourglass folder is saved as relative. If the arguments are empty, the timer data is passed as the first argument in the JSON format. Otherwise, the {Name} or {Name:format} placeholders are replaced with the timer data quoted as needed, e.g., {Event} --title {Title} --at {StartTime:HH:mm}. Use {{ and }} for braces..
+        ///   Looks up a localized string similar to The app runs when any timer is started, restarted, paused, resumed, adjusted, stopped or expired, if the event is selected or no events are selected. A relative path is relative to the Hourglass folder, and a path within the Hourglass folder is saved as relative. If the arguments are empty, the timer data is passed as the first argument in the JSON format. Otherwise, the {Name} or {Name:format} placeholders are replaced with the timer data quoted as needed, e.g., {Event} --title {Title} --at {StartTime:HH:mm}. Use {{ and }} for braces..
         /// </summary>
         public static string TimerEventAppWindowHintText {
             get {

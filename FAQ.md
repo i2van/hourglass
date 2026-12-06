@@ -358,7 +358,9 @@ To also hide the timer window from the taskbar, `Right Click` on any empty space
 
 `Right Click` on any empty space in the timer window and select **Run app on timer events...** in the **Advanced options** submenu. Enter the app path or select the app with **Browse...**, optionally enter the **Command-line arguments**, and click **OK**. Use **Clear** above the app path or the command-line arguments to clear them; clearing the app path stops running the app. The setting applies to all timers.
 
-The app is run, without waiting for it to exit, when any timer is `Started`, `Restarted`, `Paused`, `Resumed`, `Adjusted`, `Stopped` or `Expired`. The app folder is used as the app working directory.
+The app is run, without waiting for it to exit, when any timer is `Started`, `Restarted`, `Paused`, `Resumed`, `Adjusted`, `Stopped` or `Expired`, if the event is selected in the **Run on events** list. The app folder is used as the app working directory.
+
+Select the events to run the app on in the **Run on events** list, or select **All**, the first item, to select or clear all the events at once. The list shows **All** if all or none of the events are selected, as both run the app on all the events. Click an event, or press `Space` on it, to select or clear it; the list stays open. Click the **ONLY** button, shown next to the highlighted event, or press `O` to select only this event. Use **Clear** above the list to select all the events again.
 
 An explicit restart emits one `Restarted` event, not `Stopped` followed by `Started`. Starting paused emits `Started` then `Paused`. A looping timer emits `Expired` then `Started`, followed by `Paused` if configured to pause before the next loop. [Adding or subtracting time](#how-do-i-add-or-subtract-time-from-a-timer) emits `Adjusted`, followed by `Resumed` if the timer was paused. When Hourglass starts, each saved running timer emits `Resumed`, followed by `Expired` if it expired while Hourglass was not running. On exit, each saved running timer emits `Paused` with the timer data at the exit, e.g., `State` is `Running` as the timer keeps running while Hourglass is not running. No `Paused` is emitted if Hourglass is terminated, e.g., on an unexpected error or from the Task Manager.
 
@@ -444,15 +446,15 @@ Expired --title "Morning tea" --left 00:00:00 --at 16:40
 > In batch files, quoting does not prevent the expansion of `%`, so prefer the [JSON](#timer-event-app-json) for titles containing `%`.
 
 > [!NOTE]
-> The settings are stored in the `TimerEventAppPath`, `TimerEventAppArguments`, `TimerEventAppPaused` and `TimerEventAppSilent` values of the `Hourglass.config` or `user.config` [settings](#how-to-find-the-hourglass-settings) file.
+> The settings are stored in the `TimerEventAppPath`, `TimerEventAppArguments`, `TimerEventAppEvents`, `TimerEventAppPaused` and `TimerEventAppSilent` values of the `Hourglass.config` [settings](#how-to-find-the-hourglass-settings) file. `TimerEventAppEvents` is the comma-separated case-insensitive event names, e.g., `Started,Expired`; unknown names are ignored, and empty or no known names mean all events.
 
 ### Testing the timer event app command line
 
 `ShowCommandLine.exe` shows the command line and the arguments exactly as the app receives them, so it is handy to check the [JSON](#timer-event-app-json) or the [placeholders](#timer-event-app-placeholders) before using a real app:
 
 1. Download the [ShowCommandLine](https://github.com/i2van/hourglass/releases/latest) and unzip its content to the **Hourglass** folder.
-2. Open **Run app on timer events...**, enter `ShowCommandLine.exe` as the app path, enter the **Command-line arguments** to test, or leave them empty for the JSON, and click **OK**. Make sure **Run silently** and **Pause app** are cleared, otherwise the window is shown minimized or is not shown.
-3. Start, pause, resume, restart or stop a timer, or let it expire. Each timer event opens a window showing the raw command line and each argument in brackets, so leading and trailing spaces are visible.
+2. Open **Run app on timer events...**, enter `ShowCommandLine.exe` as the app path, enter the **Command-line arguments** to test, or leave them empty for the JSON, and click **OK**. Make sure **Run silently** and **Pause app** are cleared, otherwise the window is shown minimized or is not shown, and **Run on events** shows **All** or includes the events to test.
+3. Start, pause, resume, restart or stop a timer, or let it expire. Each selected timer event opens a window showing the raw command line and each argument in brackets, so leading and trailing spaces are visible.
 4. Click **Close** or press `Esc` to close the window. Check **Copy to clipboard on close** to copy the command line and the arguments when the active window is closed. As each timer event opens a new window, click **Close all instances** or **Close other instances** to close them at once.
 5. When done, select the real app, or select **Pause app**, e.g., by clicking the **Run app on timer events...** menu item check mark.
 
@@ -683,7 +685,7 @@ The **Hourglass** settings file location can be opened directly from the timer w
 ## How to disable the Hourglass updates?
 
 1. Exit the **Hourglass**.
-2. Open the `Hourglass.config` or `user.config` [settings](#how-to-find-the-hourglass-settings) file.
+2. Open the `Hourglass.config` [settings](#how-to-find-the-hourglass-settings) file.
 3. Set `CheckForUpdates` to `False`.
 4. Launch the **Hourglass**.
 
@@ -706,7 +708,7 @@ The **Hourglass** settings file location can be opened directly from the timer w
 ## How to enable editing of the timer start time instead of time left?
 
 1. Exit the **Hourglass**.
-2. Open the `Hourglass.config` or `user.config` [settings](#how-to-find-the-hourglass-settings) file.
+2. Open the `Hourglass.config` [settings](#how-to-find-the-hourglass-settings) file.
 3. Set `EditTimerStartTime` to `True`.
 4. Launch the **Hourglass**.
 
@@ -721,7 +723,7 @@ The **Hourglass** settings file location can be opened directly from the timer w
 ## How to enable the Hourglass [Jump List](https://learn.microsoft.com/en-us/windows/win32/shell/taskbar-extensions#jump-lists)?
 
 1. Exit the **Hourglass**.
-2. Open the `Hourglass.config` or `user.config` [settings](#how-to-find-the-hourglass-settings) file.
+2. Open the `Hourglass.config` [settings](#how-to-find-the-hourglass-settings) file.
 3. Set `UseJumpList` to `True`.
 4. Launch the **Hourglass**.
 
@@ -736,7 +738,7 @@ The **Hourglass** settings file location can be opened directly from the timer w
 ## How to disable the Hourglass [thumbnail toolbar](https://learn.microsoft.com/en-us/windows/win32/shell/taskbar-extensions#thumbnail-toolbars)?
 
 1. Exit the **Hourglass**.
-2. Open the `Hourglass.config` or `user.config` [settings](#how-to-find-the-hourglass-settings) file.
+2. Open the `Hourglass.config` [settings](#how-to-find-the-hourglass-settings) file.
 3. Set `ShowTaskbarThumbButtons` to `False`.
 4. Launch the **Hourglass**.
 
@@ -751,7 +753,7 @@ The **Hourglass** settings file location can be opened directly from the timer w
 ## How to always open the Hourglass timer windows centered?
 
 1. Exit the **Hourglass**.
-2. Open the `Hourglass.config` or `user.config` [settings](#how-to-find-the-hourglass-settings) file.
+2. Open the `Hourglass.config` [settings](#how-to-find-the-hourglass-settings) file.
 3. Set `AlwaysCenterWindow` to `True`.
 4. Launch the **Hourglass**.
 
@@ -773,7 +775,7 @@ By default, the **Hourglass** checks whether the timer window is visible on scre
 You can disable this check to allow windows to be placed at any position, including negative coordinates or outside the current screen bounds.
 
 1. Exit the **Hourglass**.
-2. Open the `Hourglass.config` or `user.config` [settings](#how-to-find-the-hourglass-settings) file.
+2. Open the `Hourglass.config` [settings](#how-to-find-the-hourglass-settings) file.
 3. Set `AllowOffScreen` to `True`.
 4. Launch the **Hourglass**.
 
@@ -796,7 +798,7 @@ You can disable this check to allow windows to be placed at any position, includ
 By default, when **Close when expired**, **Minimize when expired** or **Shut down when expired** options are enabled, the action is performed immediately after the timer expires. You can configure a delay timeout **in seconds** before the action is performed.
 
 1. Exit the **Hourglass**.
-2. Open the `Hourglass.config` or `user.config` [settings](#how-to-find-the-hourglass-settings) file.
+2. Open the `Hourglass.config` [settings](#how-to-find-the-hourglass-settings) file.
 3. Set one or more of the following values:
    - `CloseWhenExpiredSeconds` - delay in seconds before closing the timer window when **Close when expired** is enabled (default is `0`)
    - `MinimizeWhenExpiredSeconds` - delay in seconds before minimizing the timer window when **Minimize when expired** is enabled (default is `0`)
@@ -829,7 +831,7 @@ By default, when **Close when expired**, **Minimize when expired** or **Shut dow
 If the **Hourglass** [settings](#how-to-find-the-hourglass-settings) file is read-only or the **Hourglass** has no write access to, you can configure it to silently ignore settings write errors instead of reporting them.
 
 1. Exit the **Hourglass**.
-2. Open the `Hourglass.config` or `user.config` [settings](#how-to-find-the-hourglass-settings) file.
+2. Open the `Hourglass.config` [settings](#how-to-find-the-hourglass-settings) file.
 3. Set `IgnoreSettingsWriteErrors` to `True`.
 4. Launch the **Hourglass**.
 

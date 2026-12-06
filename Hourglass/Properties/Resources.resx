@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -1563,7 +1563,7 @@ $</value>
     <comment>The description of the {Json} placeholder in the placeholders menu of the run app on timer events window</comment>
   </data>
   <data name="TimerEventAppWindowAllPlaceholdersMenuItem" xml:space="preserve">
-    <value>_All placeholders and formats...</value>
+    <value>_All placeholders...</value>
     <comment>The text for the menu item opening the help on all placeholders and formats in the placeholders menu of the run app on timer events window, where the character following the optional underscore (_) is the access key</comment>
   </data>
   <data name="TimerEventAppWindowUnmatchedBraceText" xml:space="preserve">
@@ -1586,12 +1586,36 @@ $</value>
     <value>Pa_use app</value>
     <comment>The text for the pause app check box in the run app on timer events window, which keeps the app settings but does not run the app, where the character following the optional underscore (_) is the access key</comment>
   </data>
+  <data name="TimerEventAppWindowEventCheckedStatus" xml:space="preserve">
+    <value>Checked</value>
+    <comment>The status of the checked item in the events combo box of the run app on timer events window, which is reported to the assistive technologies</comment>
+  </data>
+  <data name="TimerEventAppWindowEventPartiallyCheckedStatus" xml:space="preserve">
+    <value>Partially checked</value>
+    <comment>The status of the all events item in the events combo box of the run app on timer events window when some of the timer events are selected, which is reported to the assistive technologies</comment>
+  </data>
+  <data name="TimerEventAppWindowEventUncheckedStatus" xml:space="preserve">
+    <value>Not checked</value>
+    <comment>The status of the not checked item in the events combo box of the run app on timer events window, which is reported to the assistive technologies</comment>
+  </data>
+  <data name="TimerEventAppWindowEventsLabel" xml:space="preserve">
+    <value>Run on _events</value>
+    <comment>The label for the combo box selecting the timer events to run the app on in the run app on timer events window, where the character following the optional underscore (_) is the access key</comment>
+  </data>
+  <data name="TimerEventAppWindowAllEventsText" xml:space="preserve">
+    <value>All</value>
+    <comment>The text for the item selecting all timer events, also shown when all or none of the timer events are selected, in the events combo box of the run app on timer events window</comment>
+  </data>
+  <data name="TimerEventAppWindowOnlyEventText" xml:space="preserve">
+    <value>_ONLY</value>
+    <comment>The text for the button selecting only the highlighted timer event in the events combo box of the run app on timer events window</comment>
+  </data>
   <data name="TimerEventAppWindowSilentCheckBoxContent" xml:space="preserve">
     <value>Run _silently (no console window, other apps are started minimized)</value>
     <comment>The text for the run silently check box in the run app on timer events window, where the character following the optional underscore (_) is the access key</comment>
   </data>
   <data name="TimerEventAppWindowHintText" xml:space="preserve">
-    <value>The app runs when any timer is started, restarted, paused, resumed, adjusted, stopped or expired. A relative path is relative to the Hourglass folder, and a path within the Hourglass folder is saved as relative. If the arguments are empty, the timer data is passed as the first argument in the JSON format. Otherwise, the {Name} or {Name:format} placeholders are replaced with the timer data quoted as needed, e.g., {Event} --title {Title} --at {StartTime:HH:mm}. Use {{ and }} for braces.</value>
+    <value>The app runs when any timer is started, restarted, paused, resumed, adjusted, stopped or expired, if the event is selected or no events are selected. A relative path is relative to the Hourglass folder, and a path within the Hourglass folder is saved as relative. If the arguments are empty, the timer data is passed as the first argument in the JSON format. Otherwise, the {Name} or {Name:format} placeholders are replaced with the timer data quoted as needed, e.g., {Event} --title {Title} --at {StartTime:HH:mm}. Use {{ and }} for braces.</value>
     <comment>The hint text in the run app on timer events window</comment>
   </data>
   <data name="TimerEventAppWindowAppNotFoundText" xml:space="preserve">

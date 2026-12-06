@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Hourglass.Extensions;
@@ -22,6 +24,56 @@ public static class TimerEventAppManager
     /// The app starts in the event order, which are chained on the UI thread, so the latest one completes last.
     /// </summary>
     private static Task _pendingStarts = Task.CompletedTask;
+
+    /// <summary>
+    /// Gets the timer events the app can be run on, in the order they are shown in the events filter.
+    /// </summary>
+    public static IReadOnlyList<string> Events { get; } =
+    [
+        nameof(TimerBase.Started),
+        nameof(TimerBase.Restarted),
+        nameof(TimerBase.Paused),
+        nameof(TimerBase.Resumed),
+        nameof(TimerBase.Adjusted),
+        nameof(TimerBase.Stopped),
+        nameof(TimerBase.Expired)
+    ];
+
+    /// <summary>
+    /// Parses the comma-separated case-insensitive <see cref="Events"/> names, e.g., the <see
+    /// cref="Settings.TimerEventAppEvents"/>. Unknown names are ignored.
+    /// </summary>
+    /// <param name="events">The comma-separated event names.</param>
+    /// <returns>The known events in the <see cref="Events"/> order, or all <see cref="Events"/> if there are no known
+    /// events.</returns>
+    public static IReadOnlyList<string> ParseEvents(string? events)
+    {
+        HashSet<string> names = new(
+            (events ?? string.Empty).Split(',').Select(static name => name.Trim()),
+            StringComparer.OrdinalIgnoreCase);
+
+        string[] parsed = [.. Events.Where(names.Contains)];
+
+        return parsed.Length == 0 ? Events : parsed;
+    }
+
+    /// <summary>
+    /// Formats the <paramref name="events"/> as the comma-separated event names, e.g., for the <see
+    /// cref="Settings.TimerEventAppEvents"/>. Unknown names are ignored.
+    /// </summary>
+    /// <param name="events">The event names.</param>
+    /// <returns>The comma-separated event names in the <see cref="Events"/> order, or an empty string if all or none of
+    /// the <see cref="Events"/> are specified, as both mean all events.</returns>
+    public static string FormatEvents(IEnumerable<string> events)
+    {
+        HashSet<string> names = new(events, StringComparer.OrdinalIgnoreCase);
+
+        string[] formatted = [.. Events.Where(names.Contains)];
+
+        return formatted.Length == 0 || formatted.Length == Events.Count
+            ? string.Empty
+            : string.Join(",", formatted);
+    }
 
     /// <summary>
     /// Gets a value indicating whether the app can be run on the timer events, i.e., it is not paused and its path is
@@ -93,7 +145,8 @@ public static class TimerEventAppManager
     /// Runs the app configured in the <see cref="Settings.TimerEventAppPath"/> with the <see
     /// cref="Settings.TimerEventAppArguments"/> placeholders replaced with the timer data, or with the timer data in the
     /// JSON format as the command-line argument if the arguments are empty. Does nothing if the app is paused or does
-    /// not exist, or the arguments are invalid.
+    /// not exist, the event is not selected in the <see cref="Settings.TimerEventAppEvents"/>, or the arguments are
+    /// invalid.
     /// </summary>
     /// <remarks>
     /// The arguments are built synchronously to capture the timer state at the event time, while the app path is
@@ -107,7 +160,7 @@ public static class TimerEventAppManager
     {
         Settings settings = Settings.Default;
 
-        if (!CanRun)
+        if (!CanRun || !ParseEvents(settings.TimerEventAppEvents).Contains(eventName))
         {
             return;
         }

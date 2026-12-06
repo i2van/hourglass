@@ -389,5 +389,17 @@ namespace Hourglass.Properties {
                 this["TimerEventAppSilent"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string TimerEventAppEvents {
+            get {
+                return ((string)(this["TimerEventAppEvents"]));
+            }
+            set {
+                this["TimerEventAppEvents"] = value;
+            }
+        }
     }
 }

@@ -14,11 +14,53 @@
         FocusManager.FocusedElement="{Binding ElementName=PathTextBox, Mode=OneWay}">
     <Window.Resources>
         <FontFamily x:Key="LightFontFamily">Segoe UI Light, Segoe UI</FontFamily>
+        <Style x:Key="CheckBoxFocusVisualStyle">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Rectangle Margin="-2"
+                                   SnapsToDevicePixels="True"
+                                   Stroke="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"
+                                   StrokeThickness="1"
+                                   StrokeDashArray="1 2"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource CheckBoxFocusVisualStyle}"/>
+            <Setter Property="VerticalContentAlignment" Value="Bottom"/>
+            <Style.Triggers>
+                <Trigger Property="HasContent" Value="True">
+                    <Setter Property="FocusVisualStyle" Value="{StaticResource CheckBoxFocusVisualStyle}"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource {x:Type ComboBox}}">
             <Style.Triggers>
                 <Trigger Property="IsEnabled" Value="False">
                     <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
                 </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="EventOnlyButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="8 0 0 0"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Height" Value="13"/>
+            <Setter Property="Padding" Value="5 -3 5 -1"/>
+            <!-- The small font content height is fractional, so it is rounded to be drawn the same in all the items. -->
+            <Setter Property="UseLayoutRounding" Value="True"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Visibility" Value="Hidden"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsHighlighted, RelativeSource={RelativeSource AncestorType={x:Type ComboBoxItem}}}" Value="True">
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
             </Style.Triggers>
         </Style>
         <Style x:Key="LinkButtonStyle" TargetType="{x:Type Button}">
@@ -67,9 +109,8 @@
                           Checked="PausedCheckBoxCheckedChanged"
                           Unchecked="PausedCheckBoxCheckedChanged"
                           Content="{x:Static properties:Resources.TimerEventAppWindowPausedCheckBoxContent}"
-                          Margin="4"
-                          VerticalAlignment="Center"
-                          VerticalContentAlignment="Bottom"/>
+                          Margin="3 4 4 4"
+                          VerticalAlignment="Center"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Click="OkButtonClick"
                             Content="{x:Static properties:Resources.TimerEventAppWindowOkButtonContent}"
@@ -150,10 +191,34 @@
                         Width="100"
                         Height="25"/>
             </Grid>
+            <Grid Margin="0 10 0 0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Label Name="EventsLabel"
+                       Content="{x:Static properties:Resources.TimerEventAppWindowEventsLabel}"
+                       Target="{Binding ElementName=EventsComboBox, Mode=OneWay}"
+                       Padding="0 0 0 5"/>
+                <Button Name="ClearEventsButton"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Style="{StaticResource LinkButtonStyle}"
+                        Click="ClearEventsButtonClick"
+                        Content="{x:Static properties:Resources.TimerEventAppWindowClearButtonContent}"/>
+                <ComboBox Name="EventsComboBox"
+                          Grid.Row="1"
+                          AutomationProperties.LabeledBy="{Binding ElementName=EventsLabel, Mode=OneWay}"
+                          Height="25"
+                          VerticalContentAlignment="Center"
+                          IsTextSearchEnabled="False"
+                          PreviewKeyDown="EventsComboBoxPreviewKeyDown"
+                          SelectionChanged="EventsComboBoxSelectionChanged"/>
+            </Grid>
             <CheckBox Name="SilentCheckBox"
+                      HorizontalAlignment="Left"
                       Content="{x:Static properties:Resources.TimerEventAppWindowSilentCheckBoxContent}"
-                      Margin="0 10 0 0"
-                      VerticalContentAlignment="Bottom"/>
+                      Margin="-1 10 0 0"/>
             <TextBlock Foreground="Gray"
                        Margin="0 10 0 0"
                        Text="{x:Static properties:Resources.TimerEventAppWindowHintText}"
