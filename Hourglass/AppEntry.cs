@@ -111,6 +111,13 @@ public sealed class AppEntry : WindowsFormsApplicationBase
                 AppManager.Instance.Dispose();
             }
 
+            // On session ending, the windows are closed and the timers saved after the cleanup above, so the saved
+            // timers are reported on the exit only.
+            if (e is ExitEventArgs)
+            {
+                TimerManager.Instance.ReportSavedTimersPaused();
+            }
+
             // On session ending, the windows are closed after the cleanup above, so wait on each call to start the apps
             // run on the timer events raised by the windows closing.
             TimerEventAppManager.WaitForPendingStarts();

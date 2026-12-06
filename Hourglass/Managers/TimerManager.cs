@@ -41,10 +41,27 @@ public sealed class TimerManager : Manager
     private bool _savedTimersLoaded;
 
     /// <summary>
+    /// The timers in the settings file, i.e., loaded or last saved, which are resumed on startup.
+    /// </summary>
+    private Timer[] _savedTimers = [];
+
+    /// <summary>
+    /// The timers to save, which are in the settings file once the settings are saved, or <see langword="null"/> if
+    /// there are none.
+    /// </summary>
+    private Timer[]? _timersToSave;
+
+    /// <summary>
+    /// A value indicating whether the saved running timers are reported paused on exit.
+    /// </summary>
+    private bool _savedTimersReportedPaused;
+
+    /// <summary>
     /// Prevents a default instance of the <see cref="TimerManager"/> class from being created.
     /// </summary>
     private TimerManager()
     {
+        SettingsManager.Instance.Saved += SettingsSaved;
     }
 
     /// <summary>
@@ -98,8 +115,9 @@ public sealed class TimerManager : Manager
 
         // Set once loaded, so the saved timers are kept if loading fails.
         _savedTimersLoaded = true;
+        _savedTimers = [.._timers.Skip(count)];
 
-        foreach (Timer timer in _timers.Skip(count))
+        foreach (Timer timer in _savedTimers)
         {
             // Saved timers keep running while not bound to any window, so the app is bound to every timer.
             TimerEventAppManager.Bind(timer);
@@ -122,11 +140,46 @@ public sealed class TimerManager : Manager
             return;
         }
 
-        Settings.Default.Timers = _timers
-            .Where(static t => t is { ShouldBeSaved: true, State: not TimerState.Stopped and not TimerState.Expired })
-            .Where(static t => !t.Options.LockInterface)
-            .Take(MaxSavedTimers)
-            .ToList();
+        _timersToSave =
+        [
+            .._timers
+                .Where(static t => t is { ShouldBeSaved: true, State: not TimerState.Stopped and not TimerState.Expired })
+                .Where(static t => !t.Options.LockInterface)
+                .Take(MaxSavedTimers)
+        ];
+
+        Settings.Default.Timers = _timersToSave;
+    }
+
+    /// <summary>
+    /// Runs the app on the <see cref="TimerBase.Paused"/> event of the running timers in the settings file once, as
+    /// they emit <see cref="TimerBase.Resumed"/> when loaded on startup. Call on exit once the timer windows are closed
+    /// and the settings are saved, so the timers to report are final.
+    /// </summary>
+    public void ReportSavedTimersPaused()
+    {
+        if (_savedTimersReportedPaused)
+        {
+            return;
+        }
+
+        _savedTimersReportedPaused = true;
+
+        foreach (Timer timer in _savedTimers.Where(static t => t is { Disposed: false, State: TimerState.Running }))
+        {
+            TimerEventAppManager.Run(nameof(TimerBase.Paused), timer.UpdateTime(), timer);
+        }
+    }
+
+    private void SettingsSaved(object sender, EventArgs e)
+    {
+        if (_timersToSave is null)
+        {
+            return;
+        }
+
+        _savedTimers = _timersToSave;
+        _timersToSave = null;
     }
 
     /// <summary>

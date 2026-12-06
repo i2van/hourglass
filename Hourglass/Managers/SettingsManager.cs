@@ -35,6 +35,11 @@ public sealed class SettingsManager : Manager
     /// </summary>
     public static bool IsFirstRun { get; private set; }
 
+    /// <summary>
+    /// Occurs when the settings are saved, but not if saving fails, e.g., the ignored error of a read-only settings file.
+    /// </summary>
+    public event EventHandler? Saved;
+
     /// <inheritdoc />
     public override void Initialize()
     {
@@ -54,7 +59,7 @@ public sealed class SettingsManager : Manager
         TrySave();
     }
 
-    private static void TrySave()
+    private void TrySave()
     {
         try
         {
@@ -63,7 +68,10 @@ public sealed class SettingsManager : Manager
         catch (UnauthorizedAccessException) when (Settings.Default.IgnoreSettingsWriteErrors)
         {
             // Ignore errors when the settings file is read-only.
+            return;
         }
+
+        Saved?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
