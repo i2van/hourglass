@@ -423,7 +423,7 @@ If the **Command-line arguments** are not empty, they are passed to the app with
 | `{Iteration}`   | Loop iteration, e.g., `1`                                                       |
 | `{Json}`        | All timer data in the [JSON](#timer-event-app-json) format                      |
 
-Any other **Save timers report...** field can be used too, e.g., `{TimeExpired}`, `{TimerStart}`, `{TimerStartOriginalInput}`, `{TimerStartTitle}`, `{AlwaysOnTop}`, `{LoopTimer}`, `{ThemeIdentifier}`, `{SoundIdentifier}`, `{WindowTitleMode}`, `{Opacity}`, `{RestoreBoundsX}`, `{WindowState}` or `{IsFullScreen}`.
+Any other **Save timers report...** field can be used too, e.g., `{TimeExpired}`, `{TimerStart}`, `{TimerStartOriginalInput}`, `{TimerStartTitle}`, `{AlwaysOnTop}`, `{LoopTimer}`, `{ThemeIdentifier}`, `{ThemeName}`, `{IsDarkTheme}`, `{SoundIdentifier}`, `{WindowTitleMode}`, `{Opacity}`, `{RestoreBoundsX}`, `{WindowState}` or `{IsFullScreen}`.
 
 - Placeholder names are case-insensitive.
 - Values are formatted as in the JSON: dates and times are local `yyyy-MM-ddTHH:mm:ss`, durations are `[d.]hh:mm:ss`, Yes/No values are `true` or `false`, and missing values are empty.

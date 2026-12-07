@@ -550,6 +550,11 @@ public sealed class Theme : INotifyPropertyChanged
     }
 
     /// <summary>
+    /// Gets a value indicating whether this theme is the built-in dark theme or the dark user theme.
+    /// </summary>
+    public bool IsDark => Type == ThemeType.BuiltInDark || IsUserThemeDark;
+
+    /// <summary>
     /// Gets the brush used to paint the color of the button text when the user hovers over the button.
     /// </summary>
     public Brush ButtonHoverBrush => _buttonHoverBrush ??= CreateFrozenBrush(ButtonHoverColor);

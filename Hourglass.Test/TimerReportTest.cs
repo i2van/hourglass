@@ -104,7 +104,7 @@ public sealed class TimerReportTest
                 TotalTime = TimeSpan.FromMinutes(5),
                 Iteration = 2,
                 Options = new TimerOptionsInfo { Title = title, AlwaysOnTop = true, Opacity = 80 }
-            }, "5 minutes left"),
+            }, "5 minutes left", "Dark Red", true),
             new(new TimerInfo(), "Stopped")
         ];
 
@@ -131,6 +131,8 @@ public sealed class TimerReportTest
         Assert.AreEqual("Yes", Field(1, "AlwaysOnTop"));
         Assert.AreEqual("No", Field(1, "LoopTimer"));
         Assert.AreEqual("80", Field(1, "Opacity"));
+        Assert.AreEqual("Dark Red", Field(1, "ThemeName"));
+        Assert.AreEqual("Yes", Field(1, "IsDarkTheme"));
         Assert.AreEqual(string.Empty, Field(1, "RestoreBoundsX"));
 
         Assert.AreEqual(string.Empty, Field(2, "Title"));
@@ -138,6 +140,8 @@ public sealed class TimerReportTest
         Assert.AreEqual("Stopped", Field(2, "State"));
         Assert.AreEqual("1", Field(2, "Iteration"));
         Assert.AreEqual(string.Empty, Field(2, "AlwaysOnTop"));
+        Assert.AreEqual(string.Empty, Field(2, "ThemeName"));
+        Assert.AreEqual(string.Empty, Field(2, "IsDarkTheme"));
 
         string Field(int record, string name) =>
             records[record][Array.IndexOf(header, name)];
@@ -198,7 +202,7 @@ public sealed class TimerReportTest
             TotalTime = TimeSpan.FromMinutes(5),
             Iteration = 2,
             Options = new TimerOptionsInfo { Title = "Tea", AlwaysOnTop = true, Opacity = 80 }
-        }, "5 minutes left");
+        }, "5 minutes left", "Light Red", false);
 
         // Act
         string actual = TimerReport.ToJson("Expired", new DateTime(2024, 3, 13, 10, 3, 0, 500), entry);
@@ -220,6 +224,8 @@ public sealed class TimerReportTest
         Assert.AreEqual(true, json["AlwaysOnTop"]);
         Assert.AreEqual(false, json["LoopTimer"]);
         Assert.AreEqual(80, json["Opacity"]);
+        Assert.AreEqual("Light Red", json["ThemeName"]);
+        Assert.AreEqual(false, json["IsDarkTheme"]);
         Assert.IsNull(json["RestoreBoundsX"]);
     }
 

@@ -55,7 +55,10 @@ public static class TimerReport
     /// </summary>
     /// <param name="TimerInfo">The timer snapshot.</param>
     /// <param name="Status">The timer status as shown in the app.</param>
-    public sealed record Entry(TimerInfo TimerInfo, string Status)
+    /// <param name="ThemeName">The timer theme name, or <see langword="null"/> if the theme is missing.</param>
+    /// <param name="IsDarkTheme">A value indicating whether the timer theme is dark, or <see langword="null"/> if the
+    /// theme is missing.</param>
+    public sealed record Entry(TimerInfo TimerInfo, string Status, string? ThemeName = null, bool? IsDarkTheme = null)
     {
         /// <summary>
         /// Returns an <see cref="Entry"/> for the specified <see cref="Timer"/>.
@@ -63,7 +66,7 @@ public static class TimerReport
         /// <param name="timer">A <see cref="Timer"/>.</param>
         /// <returns>An <see cref="Entry"/> for the specified <see cref="Timer"/>.</returns>
         public static Entry FromTimer(Timer timer) =>
-            new(timer.ToTimerInfo(), timer.ToString());
+            new(timer.ToTimerInfo(), timer.ToString(), timer.Options.Theme?.Name, timer.Options.Theme?.IsDark);
     }
 
     private sealed record Column(string Name, Func<Entry, object?> GetValue);
@@ -101,6 +104,8 @@ public static class TimerReport
         new(nameof(TimerOptionsInfo.MinimizeWhenExpired), static e => e.TimerInfo.Options?.MinimizeWhenExpired),
         new(nameof(TimerOptionsInfo.ShutDownWhenExpired), static e => e.TimerInfo.Options?.ShutDownWhenExpired),
         new(nameof(TimerOptionsInfo.ThemeIdentifier), static e => e.TimerInfo.Options?.ThemeIdentifier),
+        new(nameof(Entry.ThemeName), static e => e.ThemeName),
+        new(nameof(Entry.IsDarkTheme), static e => e.IsDarkTheme),
         new(nameof(TimerOptionsInfo.SoundIdentifier), static e => e.TimerInfo.Options?.SoundIdentifier),
         new(nameof(TimerOptionsInfo.LoopSound), static e => e.TimerInfo.Options?.LoopSound),
         new(nameof(TimerOptionsInfo.WindowTitleMode), static e => e.TimerInfo.Options?.WindowTitleMode),
