@@ -200,12 +200,12 @@
                        Content="{x:Static properties:Resources.TimerEventAppWindowEventsLabel}"
                        Target="{Binding ElementName=EventsComboBox, Mode=OneWay}"
                        Padding="0 0 0 5"/>
-                <Button Name="ClearEventsButton"
+                <Button Name="ResetEventsButton"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
                         Style="{StaticResource LinkButtonStyle}"
-                        Click="ClearEventsButtonClick"
-                        Content="{x:Static properties:Resources.TimerEventAppWindowClearButtonContent}"/>
+                        Click="ResetEventsButtonClick"
+                        Content="{x:Static properties:Resources.TimerEventAppWindowResetEventsButtonContent}"/>
                 <ComboBox Name="EventsComboBox"
                           Grid.Row="1"
                           AutomationProperties.LabeledBy="{Binding ElementName=EventsLabel, Mode=OneWay}"
@@ -213,6 +213,7 @@
                           VerticalContentAlignment="Center"
                           IsTextSearchEnabled="False"
                           PreviewKeyDown="EventsComboBoxPreviewKeyDown"
+                          DropDownOpened="EventsComboBoxDropDownOpened"
                           SelectionChanged="EventsComboBoxSelectionChanged"/>
             </Grid>
             <CheckBox Name="SilentCheckBox"

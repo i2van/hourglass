@@ -1610,6 +1610,10 @@ $</value>
     <value>_ONLY</value>
     <comment>The text for the button selecting only the highlighted timer event in the events combo box of the run app on timer events window</comment>
   </data>
+  <data name="TimerEventAppWindowResetEventsButtonContent" xml:space="preserve">
+    <value>Reset</value>
+    <comment>The text for the button selecting all timer events again in the run app on timer events window</comment>
+  </data>
   <data name="TimerEventAppWindowSilentCheckBoxContent" xml:space="preserve">
     <value>Run _silently (no console window, other apps are started minimized)</value>
     <comment>The text for the run silently check box in the run app on timer events window, where the character following the optional underscore (_) is the access key</comment>

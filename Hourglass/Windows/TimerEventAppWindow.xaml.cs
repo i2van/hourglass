@@ -422,7 +422,7 @@ public sealed partial class TimerEventAppWindow
         UpdateEvents();
     }
 
-    private void ClearEventsButtonClick(object sender, RoutedEventArgs e)
+    private void ResetEventsButtonClick(object sender, RoutedEventArgs e)
     {
         SelectEvents(static _ => true);
         EventsComboBox.Focus();
@@ -488,7 +488,16 @@ public sealed partial class TimerEventAppWindow
             : string.Join(", ", selectedEvents);
 
         // The visibility is used instead of IsEnabled, so the button is shown disabled while the edit panel is disabled.
-        ClearEventsButton.Visibility = allSelected || noneSelected ? Visibility.Hidden : Visibility.Visible;
+        ResetEventsButton.Visibility = allSelected || noneSelected ? Visibility.Hidden : Visibility.Visible;
+    }
+
+    private void EventsComboBoxDropDownOpened(object sender, EventArgs e)
+    {
+        // None of the events selected means all the events, so they are shown selected.
+        if (_eventCheckBoxes.All(static c => c.IsChecked != true))
+        {
+            SelectEvents(static _ => true);
+        }
     }
 
     private void EventsComboBoxPreviewKeyDown(object sender, KeyEventArgs e)

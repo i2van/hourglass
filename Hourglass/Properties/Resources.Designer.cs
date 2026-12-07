@@ -2597,6 +2597,15 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Reset.
+        /// </summary>
+        public static string TimerEventAppWindowResetEventsButtonContent {
+            get {
+                return ResourceManager.GetString("TimerEventAppWindowResetEventsButtonContent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Run _silently (no console window, other apps are started minimized).
         /// </summary>
         public static string TimerEventAppWindowSilentCheckBoxContent {
