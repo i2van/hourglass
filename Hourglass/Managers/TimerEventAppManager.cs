@@ -40,6 +40,13 @@ public static class TimerEventAppManager
     ];
 
     /// <summary>
+    /// Gets the default timer events the app is run on, i.e., the default value of the <see
+    /// cref="Settings.TimerEventAppEvents"/>, in the <see cref="Events"/> order.
+    /// </summary>
+    public static IReadOnlyList<string> DefaultEvents =>
+        ParseEvents(Settings.Default.Properties[nameof(Settings.TimerEventAppEvents)]?.DefaultValue as string);
+
+    /// <summary>
     /// Parses the comma-separated case-insensitive <see cref="Events"/> names, e.g., the <see
     /// cref="Settings.TimerEventAppEvents"/>. Unknown names are ignored.
     /// </summary>
@@ -62,17 +69,16 @@ public static class TimerEventAppManager
     /// cref="Settings.TimerEventAppEvents"/>. Unknown names are ignored.
     /// </summary>
     /// <param name="events">The event names.</param>
-    /// <returns>The comma-separated event names in the <see cref="Events"/> order, or an empty string if all or none of
-    /// the <see cref="Events"/> are specified, as both mean all events.</returns>
+    /// <returns>The comma-separated event names in the <see cref="Events"/> order, or all the <see cref="Events"/> names
+    /// if none of the <see cref="Events"/> are specified, as both mean all events. An empty string is never returned, as
+    /// the empty setting is replaced with its default value, <c>Expired</c>, when loaded.</returns>
     public static string FormatEvents(IEnumerable<string> events)
     {
         HashSet<string> names = new(events, StringComparer.OrdinalIgnoreCase);
 
         string[] formatted = [.. Events.Where(names.Contains)];
 
-        return formatted.Length == 0 || formatted.Length == Events.Count
-            ? string.Empty
-            : string.Join(",", formatted);
+        return string.Join(",", formatted.Length == 0 ? Events : formatted);
     }
 
     /// <summary>

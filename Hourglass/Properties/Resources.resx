@@ -1612,7 +1612,7 @@ $</value>
   </data>
   <data name="TimerEventAppWindowResetEventsButtonContent" xml:space="preserve">
     <value>Reset</value>
-    <comment>The text for the button selecting all timer events again in the run app on timer events window</comment>
+    <comment>The text for the button selecting the default timer events again in the run app on timer events window</comment>
   </data>
   <data name="TimerEventAppWindowSilentCheckBoxContent" xml:space="preserve">
     <value>Run _silently (no console window, other apps are started minimized)</value>

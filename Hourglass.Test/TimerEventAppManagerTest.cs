@@ -45,14 +45,17 @@ public sealed class TimerEventAppManagerTest
 
     /// <summary>
     /// Tests that <see cref="TimerEventAppManager.FormatEvents"/> returns the known events in the <see
-    /// cref="TimerEventAppManager.Events"/> order, or an empty string if all or none of the events are specified.
+    /// cref="TimerEventAppManager.Events"/> order, or all the events if none of the events are specified.
     /// </summary>
     [TestMethod]
-    public void FormatEventsReturnsKnownEventsInOrderOrEmptyForAllOrNone()
+    public void FormatEventsReturnsKnownEventsInOrderOrAllForNone()
     {
+        // Arrange
+        string allEvents = string.Join(",", TimerEventAppManager.Events);
+
         // Act & Assert
         Assert.AreEqual("Started,Expired", TimerEventAppManager.FormatEvents(["expired", "Unknown", "Started"]));
-        Assert.AreEqual(string.Empty, TimerEventAppManager.FormatEvents(TimerEventAppManager.Events));
-        Assert.AreEqual(string.Empty, TimerEventAppManager.FormatEvents(["Unknown"]));
+        Assert.AreEqual(allEvents, TimerEventAppManager.FormatEvents(TimerEventAppManager.Events));
+        Assert.AreEqual(allEvents, TimerEventAppManager.FormatEvents(["Unknown"]));
     }
 }

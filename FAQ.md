@@ -358,9 +358,9 @@ To also hide the timer window from the taskbar, `Right Click` on any empty space
 
 `Right Click` on any empty space in the timer window and select **Run app on timer events...** in the **Advanced options** submenu. Enter the app path or select the app with **Browse...**, optionally enter the **Command-line arguments**, and click **OK**. Use **Clear** above the app path or the command-line arguments to clear them; clearing the app path stops running the app. The setting applies to all timers.
 
-The app is run, without waiting for it to exit, when any timer is `Started`, `Restarted`, `Paused`, `Resumed`, `Adjusted`, `Stopped` or `Expired`, if the event is selected in the **Run on events** list. The app folder is used as the app working directory.
+The app is run, without waiting for it to exit, when any timer is `Started`, `Restarted`, `Paused`, `Resumed`, `Adjusted`, `Stopped` or `Expired`, if the event is selected in the **Run on events** list. By default, only `Expired` is selected. The app folder is used as the app working directory.
 
-Select the events to run the app on in the **Run on events** list, or select **All**, the first item, to select or clear all the events at once. The list shows **All** if all or none of the events are selected, as both run the app on all the events; if none are selected, opening the list selects all of them. Click an event, or press `Space` on it, to select or clear it; the list stays open. Click the **ONLY** button, shown next to the highlighted event, or press `O` to select only this event. Use **Reset** above the list to select all the events again.
+Select the events to run the app on in the **Run on events** list, or select **All**, the first item, to select or clear all the events at once. The list shows **All** if all or none of the events are selected, as both run the app on all the events; if none are selected, opening the list selects all of them. Click an event, or press `Space` on it, to select or clear it; the list stays open. Click the **ONLY** button, shown next to the highlighted event, or press `O` to select only this event. Use **Reset** above the list to select only the default `Expired` event again.
 
 An explicit restart emits one `Restarted` event, not `Stopped` followed by `Started`. Starting paused emits `Started` then `Paused`. A looping timer emits `Expired` then `Started`, followed by `Paused` if configured to pause before the next loop. [Adding or subtracting time](#how-do-i-add-or-subtract-time-from-a-timer) emits `Adjusted`, followed by `Resumed` if the timer was paused. When Hourglass starts, each saved running timer emits `Resumed`, followed by `Expired` if it expired while Hourglass was not running. On exit, each saved running timer emits `Paused` with the timer data at the exit, e.g., `State` is `Running` as the timer keeps running while Hourglass is not running. No `Paused` is emitted if Hourglass is terminated, e.g., on an unexpected error or from the Task Manager.
 
@@ -446,7 +446,7 @@ Expired --title "Morning tea" --left 00:00:00 --at 16:40
 > In batch files, quoting does not prevent the expansion of `%`, so prefer the [JSON](#timer-event-app-json) for titles containing `%`.
 
 > [!NOTE]
-> The settings are stored in the `TimerEventAppPath`, `TimerEventAppArguments`, `TimerEventAppEvents`, `TimerEventAppPaused` and `TimerEventAppSilent` values of the `Hourglass.config` [settings](#how-to-find-the-hourglass-settings) file. `TimerEventAppEvents` is the comma-separated case-insensitive event names, e.g., `Started,Expired`; unknown names are ignored, and empty or no known names mean all events.
+> The settings are stored in the `TimerEventAppPath`, `TimerEventAppArguments`, `TimerEventAppEvents`, `TimerEventAppPaused` and `TimerEventAppSilent` values of the `Hourglass.config` [settings](#how-to-find-the-hourglass-settings) file. `TimerEventAppEvents` is the comma-separated case-insensitive event names, e.g., `Started,Expired`; empty means the default `Expired`, unknown names are ignored, and no known names mean all events.
 
 ### Testing the timer event app command line
 
