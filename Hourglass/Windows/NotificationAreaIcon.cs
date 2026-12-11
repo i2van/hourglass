@@ -839,6 +839,7 @@ public class NotificationAreaIcon : IDisposable
         {
             window.Options.Set(existingWindow.Options);
             window.Options.Title = null;
+            window.Options.LockInterface = false;
         }
 
         window.RestoreFromSibling();
