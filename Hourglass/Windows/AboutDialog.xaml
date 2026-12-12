@@ -29,7 +29,12 @@
             <Setter Property="Background" Value="Transparent"/>
         </Style>
     </Window.Resources>
-    <StackPanel>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
         <TextBlock Background="Gray"
                    TextOptions.TextFormattingMode="Ideal"
                    FontFamily="{StaticResource LightFontFamily}"
@@ -37,7 +42,16 @@
                    Foreground="#F5F5F5"
                    Padding="12 20 80 20"
                    Text="{x:Static properties:Resources.AboutDialogTitle}"/>
-        <StackPanel Margin="12 15">
+        <Grid Grid.Row="1" Margin="12 15">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
             <StackPanel Orientation="Horizontal">
                 <TextBlock>
                     <Run FontWeight="Bold" Text="{x:Static local:AboutDialog.AppName}"/>
@@ -49,10 +63,10 @@
                     </Hyperlink>
                 </TextBlock>
             </StackPanel>
-            <Separator/>
-            <TextBlock Text="{x:Static local:AboutDialog.Copyright}"/>
-            <Separator/>
-            <Border BorderThickness="1" BorderBrush="#DDDDDD">
+            <Separator Grid.Row="1"/>
+            <TextBlock Grid.Row="2" Text="{x:Static local:AboutDialog.Copyright}"/>
+            <Separator Grid.Row="3"/>
+            <Border Grid.Row="4" BorderThickness="1" BorderBrush="#DDDDDD">
                 <TextBox BorderThickness="0"
                          Margin="0"
                          Padding="13 0 13 0"
@@ -64,8 +78,8 @@
                          Width="480"
                          Text="{Binding Source={x:Static local:AboutDialog.License}, Mode=OneTime}"/>
             </Border>
-            <Separator Height="8"/>
-            <StackPanel Orientation="Horizontal">
+            <Separator Grid.Row="5" Height="8"/>
+            <StackPanel Grid.Row="6" Orientation="Horizontal">
                 <TextBlock>
                     <Hyperlink NavigateUri="{x:Static hourglass:Urls.Readme}" RequestNavigate="HyperlinkRequestNavigate">
                         <Run Text="{x:Static properties:Resources.AboutDialogHourglassOnWeb}"/>
@@ -77,8 +91,8 @@
                     </Hyperlink>
                 </TextBlock>
             </StackPanel>
-        </StackPanel>
-        <Border Background="#F9F9F9" BorderBrush="#DDDDDD" BorderThickness="0 1 0 0">
+        </Grid>
+        <Border Grid.Row="2" Background="#F9F9F9" BorderBrush="#DDDDDD" BorderThickness="0 1 0 0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -107,5 +121,5 @@
                 </StackPanel>
             </Grid>
         </Border>
-    </StackPanel>
+    </Grid>
 </Window>
