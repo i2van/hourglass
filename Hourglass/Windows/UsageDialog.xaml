@@ -41,7 +41,7 @@
                  Grid.Row="1"
                  BorderThickness="0"
                  Margin="0"
-                 Padding="10 0 10 0"
+                 Padding="10 10 10 10"
                  FontFamily="{StaticResource MonospaceFontFamily}"
                  IsReadOnly="True"
                  IsReadOnlyCaretVisible="True"

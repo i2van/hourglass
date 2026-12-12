@@ -49,7 +49,7 @@ public sealed partial class AboutDialog
     /// <summary>
     /// The application license.
     /// </summary>
-    public static readonly string License = $"{Environment.NewLine}{Properties.Resources.License}{Environment.NewLine}";
+    public static readonly string License = Properties.Resources.License;
 
     /// <summary>
     /// The application copyright.

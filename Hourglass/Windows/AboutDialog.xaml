@@ -69,7 +69,7 @@
             <Border Grid.Row="4" BorderThickness="1" BorderBrush="#DDDDDD">
                 <TextBox BorderThickness="0"
                          Margin="0"
-                         Padding="13 0 13 0"
+                         Padding="10 10 10 10"
                          IsReadOnly="True"
                          IsReadOnlyCaretVisible="True"
                          HorizontalScrollBarVisibility="Auto"
