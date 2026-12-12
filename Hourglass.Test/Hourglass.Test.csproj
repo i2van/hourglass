@@ -36,5 +36,6 @@
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System.Web.Extensions" />
+    <Reference Include="WindowsBase" />
   </ItemGroup>
 </Project>

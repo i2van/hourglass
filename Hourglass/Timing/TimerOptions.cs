@@ -63,7 +63,37 @@ public enum WindowTitleMode
     /// <summary>
     /// The timer window title is set to show the timer title then the time elapsed.
     /// </summary>
-    TimerTitlePlusTimeElapsed
+    TimerTitlePlusTimeElapsed,
+
+    /// <summary>
+    /// The timer window title is set to show the original timer input.
+    /// </summary>
+    OriginalInput,
+
+    /// <summary>
+    /// The timer window title is set to show the trigger time.
+    /// </summary>
+    TriggerTime,
+
+    /// <summary>
+    /// The timer window title is set to show the original timer input then the timer title.
+    /// </summary>
+    OriginalInputPlusTimerTitle,
+
+    /// <summary>
+    /// The timer window title is set to show the trigger time then the timer title.
+    /// </summary>
+    TriggerTimePlusTimerTitle,
+
+    /// <summary>
+    /// The timer window title is set to show the timer title then the original timer input.
+    /// </summary>
+    TimerTitlePlusOriginalInput,
+
+    /// <summary>
+    /// The timer window title is set to show the timer title then the trigger time.
+    /// </summary>
+    TimerTitlePlusTriggerTime
 }
 
 /// <summary>

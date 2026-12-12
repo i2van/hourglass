@@ -557,6 +557,24 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Origi_nal input · Timer title.
+        /// </summary>
+        public static string ContextMenuOriginalInputPlusTimerTitleWindowTitleMenuItem {
+            get {
+                return ResourceManager.GetString("ContextMenuOriginalInputPlusTimerTitleWindowTitleMenuItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _Original input.
+        /// </summary>
+        public static string ContextMenuOriginalInputWindowTitleMenuItem {
+            get {
+                return ResourceManager.GetString("ContextMenuOriginalInputWindowTitleMenuItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Pause after each _loop.
         /// </summary>
         public static string ContextMenuPauseAfterEachLoopTimerMenuItem {
@@ -854,6 +872,15 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Timer title · Original inp_ut.
+        /// </summary>
+        public static string ContextMenuTimerTitlePlusOriginalInputWindowTitleMenuItem {
+            get {
+                return ResourceManager.GetString("ContextMenuTimerTitlePlusOriginalInputWindowTitleMenuItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to T_imer title · Time left.
         /// </summary>
         public static string ContextMenuTimerTitlePlusTimeLeftWindowTitleMenuItem {
@@ -863,11 +890,38 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Timer title · Trigger time.
+        /// </summary>
+        public static string ContextMenuTimerTitlePlusTriggerTimeWindowTitleMenuItem {
+            get {
+                return ResourceManager.GetString("ContextMenuTimerTitlePlusTriggerTimeWindowTitleMenuItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Timer _title.
         /// </summary>
         public static string ContextMenuTimerTitleWindowTitleMenuItem {
             get {
                 return ResourceManager.GetString("ContextMenuTimerTitleWindowTitleMenuItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tri_gger time · Timer title.
+        /// </summary>
+        public static string ContextMenuTriggerTimePlusTimerTitleWindowTitleMenuItem {
+            get {
+                return ResourceManager.GetString("ContextMenuTriggerTimePlusTimerTitleWindowTitleMenuItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to T_rigger time.
+        /// </summary>
+        public static string ContextMenuTriggerTimeWindowTitleMenuItem {
+            get {
+                return ResourceManager.GetString("ContextMenuTriggerTimeWindowTitleMenuItem", resourceCulture);
             }
         }
         

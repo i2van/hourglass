@@ -1455,6 +1455,16 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
                     : Properties.Resources.TimerWindowTitle);
                 break;
 
+            case WindowTitleMode.OriginalInput:
+                Title = Timer.GetTitleWithIteration(GetOriginalInput());
+                break;
+
+            case WindowTitleMode.TriggerTime:
+                Title = Timer.GetTitleWithIteration(Timer.State != TimerState.Stopped
+                    ? GetTriggerTime()
+                    : Properties.Resources.TimerWindowTitle);
+                break;
+
             case WindowTitleMode.TimeLeftPlusTimerTitle:
                 Title = GetTimeLeftPlusTimerTitle();
                 break;
@@ -1463,12 +1473,28 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
                 Title = GetTimeElapsedPlusTimerTitle();
                 break;
 
+            case WindowTitleMode.OriginalInputPlusTimerTitle:
+                Title = GetOriginalInputPlusTimerTitle();
+                break;
+
+            case WindowTitleMode.TriggerTimePlusTimerTitle:
+                Title = GetTriggerTimePlusTimerTitle();
+                break;
+
             case WindowTitleMode.TimerTitlePlusTimeLeft:
                 Title = GetTimeLeftPlusTimerTitle(true);
                 break;
 
             case WindowTitleMode.TimerTitlePlusTimeElapsed:
                 Title = GetTimeElapsedPlusTimerTitle(true);
+                break;
+
+            case WindowTitleMode.TimerTitlePlusOriginalInput:
+                Title = GetOriginalInputPlusTimerTitle(true);
+                break;
+
+            case WindowTitleMode.TimerTitlePlusTriggerTime:
+                Title = GetTriggerTimePlusTimerTitle(true);
                 break;
         }
 
@@ -1643,9 +1669,9 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
         NotificationAreaIconManager.Instance.NotifyIcon.RefreshIcon();
     }
 
-    private string? GetTimePlusTimerTitle(string? timeAsString, bool titleFirst)
+    private string? GetTimePlusTimerTitle(string? timeAsString, bool titleFirst, bool showWhenStopped = false)
     {
-        if (Timer.State != TimerState.Stopped)
+        if (showWhenStopped || Timer.State != TimerState.Stopped)
         {
             string? title = Timer.GetTitleWithIteration(Options.Title);
             return string.IsNullOrWhiteSpace(Options.Title)
@@ -1665,6 +1691,18 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
 
     private string? GetTimeElapsedPlusTimerTitle(bool titleFirst = false) =>
         GetTimePlusTimerTitle(Timer.TimeElapsedAsString, titleFirst);
+
+    private string? GetOriginalInputPlusTimerTitle(bool titleFirst = false) =>
+        GetTimePlusTimerTitle(GetOriginalInput(), titleFirst, true /* showWhenStopped */);
+
+    private string? GetTriggerTimePlusTimerTitle(bool titleFirst = false) =>
+        GetTimePlusTimerTitle(GetTriggerTime(), titleFirst);
+
+    private string GetOriginalInput() =>
+        Timer.OriginalInputOrTriggerTime ?? LastTimerStart.OriginalInput;
+
+    private string GetTriggerTime() =>
+        Timer.TriggerTimeAsString ?? Properties.Resources.TimerUnknownTriggerTime;
 
     private void NewTimerCommandExecuted(object sender, ExecutedRoutedEventArgs e)
     {

@@ -1362,6 +1362,30 @@ $</value>
     <value>Timer _title</value>
     <comment>The text for the timer title menu item, where the character following the optional underscore (_) is the access key</comment>
   </data>
+  <data name="ContextMenuOriginalInputWindowTitleMenuItem" xml:space="preserve">
+    <value>_Original input</value>
+    <comment>The text for the original input menu item, where the character following the optional underscore (_) is the access key</comment>
+  </data>
+  <data name="ContextMenuTriggerTimeWindowTitleMenuItem" xml:space="preserve">
+    <value>T_rigger time</value>
+    <comment>The text for the trigger time menu item, where the character following the optional underscore (_) is the access key</comment>
+  </data>
+  <data name="ContextMenuOriginalInputPlusTimerTitleWindowTitleMenuItem" xml:space="preserve">
+    <value>Origi_nal input · Timer title</value>
+    <comment>The text for the original input plus timer title menu item, where the character following the optional underscore (_) is the access key</comment>
+  </data>
+  <data name="ContextMenuTriggerTimePlusTimerTitleWindowTitleMenuItem" xml:space="preserve">
+    <value>Tri_gger time · Timer title</value>
+    <comment>The text for the trigger time plus timer title menu item, where the character following the optional underscore (_) is the access key</comment>
+  </data>
+  <data name="ContextMenuTimerTitlePlusOriginalInputWindowTitleMenuItem" xml:space="preserve">
+    <value>Timer title · Original inp_ut</value>
+    <comment>The text for the timer title plus original input menu item, where the character following the optional underscore (_) is the access key</comment>
+  </data>
+  <data name="ContextMenuTimerTitlePlusTriggerTimeWindowTitleMenuItem" xml:space="preserve">
+    <value>Timer title · Trigger time</value>
+    <comment>The text for the timer title plus trigger time menu item, where the character following the optional underscore (_) is the access key</comment>
+  </data>
   <data name="ContextMenuWindowTitleMenuItem" xml:space="preserve">
     <value>Win_dow title</value>
     <comment>The text for the window title menu item, where the character following the optional underscore (_) is the access key</comment>

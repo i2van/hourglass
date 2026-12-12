@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Windows.Threading;
 
 using Hourglass.Extensions;
 using Hourglass.Parsing;
@@ -38,6 +39,17 @@ public sealed class Timer : TimerBase
     /// The timer input including every adjustment made to it, or <see langword="null"/> if the timer has not been adjusted.
     /// </summary>
     private string? _adjustedInput;
+
+    /// <summary>
+    /// The timer that notifies when the displayed <see cref="TriggerTime"/> of a paused timer changes, or <see
+    /// langword="null"/> if it has not been needed yet.
+    /// </summary>
+    private DispatcherTimer? _pausedTriggerTimeTimer;
+
+    /// <summary>
+    /// The <see cref="TriggerTimeAsString"/> of a paused timer last notified about.
+    /// </summary>
+    private string? _pausedTriggerTimeAsString;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Timer"/> class.
@@ -72,6 +84,7 @@ public sealed class Timer : TimerBase
         Options = TimerOptions.FromTimerOptionsInfo(timerInfo.Options) ?? new();
 
         UpdateHourglassTimer();
+        UpdatePausedTriggerTimeTimer();
     }
 
     /// <summary>
@@ -90,6 +103,35 @@ public sealed class Timer : TimerBase
     /// cref="TimerBase.State"/> is <see cref="TimerState.Stopped"/>.
     /// </summary>
     public string? TimerStartInput => _adjustedInput ?? TimerStart?.OriginalInput;
+
+    /// <summary>
+    /// Gets the original timer input, or the trigger time if there is no original input, or <see langword="null"/>
+    /// if neither is available.
+    /// </summary>
+    public string? OriginalInputOrTriggerTime =>
+        TimerStart?.HasOriginalInput == true
+            ? TimerStart.OriginalInput
+            : TriggerTimeAsString;
+
+    /// <summary>
+    /// Gets the time the timer expires at, reflecting every adjustment, pause and resume, or <see langword="null"/>
+    /// if it is unknown, i.e., the timer is stopped, or paused and its trigger time moves while it is paused.
+    /// </summary>
+    public DateTime? TriggerTime =>
+        State switch
+        {
+            TimerState.Running or TimerState.Expired => EndTime,
+            TimerState.Paused when TryGetFixedEndTime(out DateTime fixedEnd) => fixedEnd,
+            _ => null
+        };
+
+    /// <summary>
+    /// Gets the string representation of the <see cref="TriggerTime"/>, or <see langword="null"/> if it is unknown.
+    /// </summary>
+    public string? TriggerTimeAsString =>
+        TriggerTime is { } triggerTime
+            ? FormatTime(triggerTime)
+            : null;
 
     /// <summary>
     /// Gets the iteration of the timer, which starts at 1 and increases each time the timer is restarted or loops.
@@ -197,14 +239,7 @@ public sealed class Timer : TimerBase
     /// <inheritdoc />
     protected override void OnResuming()
     {
-        if (TimerStart?.Type != TimerStartType.DateTime ||
-            !TimerStart.TryGetEndTime(_explicitStart ?? DateTime.Now, out var fixedEnd))
-        {
-            return;
-        }
-
-        fixedEnd += _adjustment;
-        if (fixedEnd <= DateTime.Now)
+        if (!TryGetFixedEndTime(out DateTime fixedEnd))
         {
             return;
         }
@@ -212,6 +247,102 @@ public sealed class Timer : TimerBase
         // Correct EndTime back to the fixed target derived from OriginalInput and adjust TotalTime accordingly.
         EndTime = fixedEnd;
         TotalTime = fixedEnd - (StartTime ?? DateTime.Now);
+    }
+
+    /// <summary>
+    /// Gets the fixed end time of a date-time timer, including every adjustment made to it.
+    /// </summary>
+    /// <param name="fixedEnd">The fixed end time, if it is in the future.</param>
+    /// <returns><see langword="true"/> if the timer is a date-time timer whose fixed end time is in the future, or
+    /// <see langword="false"/> otherwise.</returns>
+    private bool TryGetFixedEndTime(out DateTime fixedEnd)
+    {
+        if (TimerStart?.Type != TimerStartType.DateTime ||
+            !TimerStart.TryGetEndTime(_explicitStart ?? DateTime.Now, out fixedEnd))
+        {
+            fixedEnd = default;
+            return false;
+        }
+
+        fixedEnd += _adjustment;
+        return fixedEnd > DateTime.Now;
+    }
+
+    /// <summary>
+    /// Remembers the displayed <see cref="TriggerTime"/> and schedules a check for the next time it changes while the
+    /// timer is paused, as nothing else updates a paused timer.
+    /// </summary>
+    private void UpdatePausedTriggerTimeTimer()
+    {
+        _pausedTriggerTimeAsString = TriggerTimeAsString;
+        SchedulePausedTriggerTimeCheck();
+    }
+
+    /// <summary>
+    /// Schedules a check for when the trigger time of a paused date-time timer passes or its day label changes, at
+    /// most <see cref="MaxPausedTriggerTimeCheckInterval"/> ahead so daylight saving time and clock changes are picked
+    /// up, as is an unknown trigger time becoming known again, e.g., when a recurring time of day rolls over.
+    /// </summary>
+    private void SchedulePausedTriggerTimeCheck()
+    {
+        _pausedTriggerTimeTimer?.Stop();
+
+        if (Disposed || State != TimerState.Paused || TimerStart?.Type != TimerStartType.DateTime)
+        {
+            return;
+        }
+
+        DateTime now = DateTime.Now;
+        DateTime next = now + MaxPausedTriggerTimeCheckInterval;
+        if (TryGetFixedEndTime(out DateTime fixedEnd))
+        {
+            next = MathExtensions.Min(MathExtensions.Min(next, now.Date.AddDays(1)), fixedEnd);
+            DateTime tomorrow = fixedEnd - OneDay;
+            if (tomorrow > now && tomorrow < next)
+            {
+                next = tomorrow;
+            }
+        }
+
+        if (_pausedTriggerTimeTimer is null)
+        {
+            _pausedTriggerTimeTimer = new();
+            _pausedTriggerTimeTimer.Tick += delegate { CheckPausedTriggerTime(); };
+        }
+
+        // Fire just after the change, so the trigger time is already updated.
+        _pausedTriggerTimeTimer.Interval = MathExtensions.Min(
+            next - now + TimeSpan.FromMilliseconds(100),
+            MaxPausedTriggerTimeCheckInterval);
+        _pausedTriggerTimeTimer.Start();
+    }
+
+    /// <summary>
+    /// Notifies when the displayed <see cref="TriggerTime"/> of a paused timer has changed, and schedules the next check.
+    /// </summary>
+    private void CheckPausedTriggerTime()
+    {
+        string? triggerTime = TriggerTimeAsString;
+        SchedulePausedTriggerTimeCheck();
+
+        if (triggerTime == _pausedTriggerTimeAsString)
+        {
+            return;
+        }
+
+        _pausedTriggerTimeAsString = triggerTime;
+        OnPropertyChanged(nameof(TriggerTime), nameof(TriggerTimeAsString), nameof(OriginalInputOrTriggerTime));
+    }
+
+    /// <inheritdoc />
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+
+        if (disposing)
+        {
+            _pausedTriggerTimeTimer?.Stop();
+        }
     }
 
     /// <summary>
@@ -364,6 +495,7 @@ public sealed class Timer : TimerBase
         ResetLastEndTime();
 
         UpdateHourglassTimer();
+        UpdatePausedTriggerTimeTimer();
         base.OnStarted(e);
     }
 
@@ -373,6 +505,7 @@ public sealed class Timer : TimerBase
         ResetLastEndTime();
 
         UpdateHourglassTimer();
+        UpdatePausedTriggerTimeTimer();
         base.OnRestarted(e);
     }
 
@@ -382,6 +515,7 @@ public sealed class Timer : TimerBase
         ResetLastEndTime();
 
         UpdateHourglassTimer();
+        UpdatePausedTriggerTimeTimer();
         base.OnPaused(e);
     }
 
@@ -391,6 +525,7 @@ public sealed class Timer : TimerBase
         ResetLastEndTime();
 
         UpdateHourglassTimer();
+        UpdatePausedTriggerTimeTimer();
         base.OnResumed(e);
     }
 
@@ -409,6 +544,7 @@ public sealed class Timer : TimerBase
         ResetLastEndTime();
 
         UpdateHourglassTimer();
+        UpdatePausedTriggerTimeTimer();
         base.OnStopped(e);
     }
 
@@ -614,6 +750,11 @@ public sealed class Timer : TimerBase
 
     private static readonly TimeSpan OneDay = TimeSpan.FromDays(1);
 
+    /// <summary>
+    /// The longest time between checks of the trigger time of a paused timer.
+    /// </summary>
+    private static readonly TimeSpan MaxPausedTriggerTimeCheckInterval = TimeSpan.FromMinutes(1);
+
     private EndTimeFormatState _endTimeFormatState;
     private DateTime? _endTimeCached;
     private string _endTimeFormatted = string.Empty;
@@ -657,7 +798,7 @@ public sealed class Timer : TimerBase
         {
             _ when now.Date == endTime.Date =>
                 EndTimeFormatState.Today,
-            _ when (endTime - now).Duration() < OneDay =>
+            _ when endTime > now && endTime - now < OneDay =>
                 EndTimeFormatState.Tomorrow,
             _ =>
                 EndTimeFormatState.Other

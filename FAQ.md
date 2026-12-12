@@ -528,7 +528,11 @@ Click in the time field or press `F4`, enter a time and press `Enter` to accept 
 
 ## How do I change what is displayed in the timer window title?
 
-By default, the timer window title displays the application name **Hourglass**. You can change it to display the time left, the time elapsed or the timer title instead.
+By default, the timer window title displays the application name **Hourglass**. You can change it to display the time left, the time elapsed, the timer title, the original timer input or the trigger time instead, optionally combined with the timer title.
+
+The **Original input** option displays the original timer input, e.g., `5m`. If there is no original input, the timer trigger time is displayed instead, and if there is no trigger time either, e.g., the timer is stopped, the last timer input is displayed. The command-line option is [`--window-title`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--window-title) `input`, `-i`, `/i`
+
+The **Trigger time** option displays the time the timer expires at, reflecting all the timer changes, e.g., adding or subtracting time, pausing and resuming. The trigger time of a paused time span timer is unknown (`???`) because it moves while the timer is paused. The command-line option is [`--window-title`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--window-title) `trigger`, `-i`, `/i`
 
 `Right Click` on any empty space in the timer window and then select the appropriate option from the **Window title** submenu.
 

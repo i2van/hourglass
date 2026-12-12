@@ -416,7 +416,7 @@ Options:
         Default value   last
         Alias           -j, /j
 
-  --window-title app|left|elapsed|title|last
+  --window-title app|left|elapsed|title|input|trigger|last
         Sets the timer window title.
 
         The options are:
@@ -425,13 +425,20 @@ Options:
 
             left            Time remaining
             elapsed         Time elapsed
+            input           Original timer input, or trigger time if there
+                            is no input, or the last timer input otherwise
+            trigger         Trigger time, including all the timer changes
             title           Timer title
 
             left+title      Time remaining · Timer title
             elapsed+title   Timer elapsed · Timer title
+            input+title     Original timer input · Timer title
+            trigger+title   Trigger time · Timer title
 
             title+left      Timer title · Time remaining
             title+elapsed   Timer title · Time elapsed
+            title+input     Timer title · Original timer input
+            title+trigger   Timer title · Trigger time
 
         Required        no
         Default value   last

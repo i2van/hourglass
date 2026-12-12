@@ -807,6 +807,28 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         windowTitleMenuItem.Items.Add(timeElapsedWindowTitleMenuItem);
         _selectableWindowTitleMenuItems.Add(timeElapsedWindowTitleMenuItem);
 
+        // Original input (window title)
+        var originalInputWindowTitleMenuItem = new CheckableMenuItem
+        {
+            Header = Properties.Resources.ContextMenuOriginalInputWindowTitleMenuItem,
+            Tag = WindowTitleMode.OriginalInput
+        };
+        originalInputWindowTitleMenuItem.Click += WindowTitleMenuItemClick;
+        originalInputWindowTitleMenuItem.Click += CheckableMenuItemClick;
+        windowTitleMenuItem.Items.Add(originalInputWindowTitleMenuItem);
+        _selectableWindowTitleMenuItems.Add(originalInputWindowTitleMenuItem);
+
+        // Trigger time (window title)
+        var triggerTimeWindowTitleMenuItem = new CheckableMenuItem
+        {
+            Header = Properties.Resources.ContextMenuTriggerTimeWindowTitleMenuItem,
+            Tag = WindowTitleMode.TriggerTime
+        };
+        triggerTimeWindowTitleMenuItem.Click += WindowTitleMenuItemClick;
+        triggerTimeWindowTitleMenuItem.Click += CheckableMenuItemClick;
+        windowTitleMenuItem.Items.Add(triggerTimeWindowTitleMenuItem);
+        _selectableWindowTitleMenuItems.Add(triggerTimeWindowTitleMenuItem);
+
         // Timer title (window title)
         var timerTitleWindowTitleMenuItem = new CheckableMenuItem
         {
@@ -842,6 +864,28 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         windowTitleMenuItem.Items.Add(timeElapsedPlusTimerTitleWindowTitleMenuItem);
         _selectableWindowTitleMenuItems.Add(timeElapsedPlusTimerTitleWindowTitleMenuItem);
 
+        // Original input + timer title (window title)
+        var originalInputPlusTimerTitleWindowTitleMenuItem = new CheckableMenuItem
+        {
+            Header = Properties.Resources.ContextMenuOriginalInputPlusTimerTitleWindowTitleMenuItem,
+            Tag = WindowTitleMode.OriginalInputPlusTimerTitle
+        };
+        originalInputPlusTimerTitleWindowTitleMenuItem.Click += WindowTitleMenuItemClick;
+        originalInputPlusTimerTitleWindowTitleMenuItem.Click += CheckableMenuItemClick;
+        windowTitleMenuItem.Items.Add(originalInputPlusTimerTitleWindowTitleMenuItem);
+        _selectableWindowTitleMenuItems.Add(originalInputPlusTimerTitleWindowTitleMenuItem);
+
+        // Trigger time + timer title (window title)
+        var triggerTimePlusTimerTitleWindowTitleMenuItem = new CheckableMenuItem
+        {
+            Header = Properties.Resources.ContextMenuTriggerTimePlusTimerTitleWindowTitleMenuItem,
+            Tag = WindowTitleMode.TriggerTimePlusTimerTitle
+        };
+        triggerTimePlusTimerTitleWindowTitleMenuItem.Click += WindowTitleMenuItemClick;
+        triggerTimePlusTimerTitleWindowTitleMenuItem.Click += CheckableMenuItemClick;
+        windowTitleMenuItem.Items.Add(triggerTimePlusTimerTitleWindowTitleMenuItem);
+        _selectableWindowTitleMenuItems.Add(triggerTimePlusTimerTitleWindowTitleMenuItem);
+
         windowTitleMenuItem.Items.Add(new Separator());
 
         // Timer title + time left (window title)
@@ -865,6 +909,28 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         timerTitlePlusTimeElapsedWindowTitleMenuItem.Click += CheckableMenuItemClick;
         windowTitleMenuItem.Items.Add(timerTitlePlusTimeElapsedWindowTitleMenuItem);
         _selectableWindowTitleMenuItems.Add(timerTitlePlusTimeElapsedWindowTitleMenuItem);
+
+        // Timer title + original input (window title)
+        var timerTitlePlusOriginalInputWindowTitleMenuItem = new CheckableMenuItem
+        {
+            Header = Properties.Resources.ContextMenuTimerTitlePlusOriginalInputWindowTitleMenuItem,
+            Tag = WindowTitleMode.TimerTitlePlusOriginalInput
+        };
+        timerTitlePlusOriginalInputWindowTitleMenuItem.Click += WindowTitleMenuItemClick;
+        timerTitlePlusOriginalInputWindowTitleMenuItem.Click += CheckableMenuItemClick;
+        windowTitleMenuItem.Items.Add(timerTitlePlusOriginalInputWindowTitleMenuItem);
+        _selectableWindowTitleMenuItems.Add(timerTitlePlusOriginalInputWindowTitleMenuItem);
+
+        // Timer title + trigger time (window title)
+        var timerTitlePlusTriggerTimeWindowTitleMenuItem = new CheckableMenuItem
+        {
+            Header = Properties.Resources.ContextMenuTimerTitlePlusTriggerTimeWindowTitleMenuItem,
+            Tag = WindowTitleMode.TimerTitlePlusTriggerTime
+        };
+        timerTitlePlusTriggerTimeWindowTitleMenuItem.Click += WindowTitleMenuItemClick;
+        timerTitlePlusTriggerTimeWindowTitleMenuItem.Click += CheckableMenuItemClick;
+        windowTitleMenuItem.Items.Add(timerTitlePlusTriggerTimeWindowTitleMenuItem);
+        _selectableWindowTitleMenuItems.Add(timerTitlePlusTriggerTimeWindowTitleMenuItem);
 
         Items.Add(windowTitleMenuItem);
 

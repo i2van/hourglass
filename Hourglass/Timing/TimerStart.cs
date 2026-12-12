@@ -59,6 +59,11 @@ public sealed class TimerStart
             : _timerStartToken.OriginalInput!;
 
     /// <summary>
+    /// Gets a value indicating whether the original timer input was specified.
+    /// </summary>
+    public bool HasOriginalInput => !string.IsNullOrWhiteSpace(_timerStartToken.OriginalInput);
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="TimerStart"/> class.
     /// </summary>
     /// <param name="timerStartToken">A <see cref="TimerStartToken"/>.</param>

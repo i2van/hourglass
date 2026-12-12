@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Windows.Threading;
 
 using Hourglass.Extensions;
 using Hourglass.Parsing;
@@ -672,5 +673,170 @@ public sealed class TimerTest
         // Assert
         Assert.IsTrue(actual);
         StringAssert.Contains(timer.ToString(), DateTime.Today.AddHours(22).AddMinutes(5).ToLongTimeString());
+    }
+
+    /// <summary>
+    /// Tests that the original input of a started timer is returned as is.
+    /// </summary>
+    [TestMethod]
+    public void OriginalInputOrTriggerTimeReturnsOriginalInput()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+
+        // Act
+        Assert.IsTrue(timer.Start(TimerStart.FromString("1h-10")!));
+
+        // Assert
+        Assert.AreEqual("1h-10", timer.OriginalInputOrTriggerTime);
+    }
+
+    /// <summary>
+    /// Tests that the trigger time is returned when a started timer has no original input.
+    /// </summary>
+    [TestMethod]
+    public void OriginalInputOrTriggerTimeReturnsTriggerTimeWithoutOriginalInput()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+        TimerStartToken token = TimerStartToken.FromString("1h")!;
+        token.OriginalInput = null;
+
+        // Act
+        Assert.IsTrue(timer.Start(TimerStart.FromTimerStartInfo(new TimerStartInfo { TimerStartToken = token })!));
+
+        // Assert
+        Assert.IsNotNull(timer.EndTime);
+        StringAssert.Contains(timer.OriginalInputOrTriggerTime, timer.EndTime.Value.ToLongTimeString());
+    }
+
+    /// <summary>
+    /// Tests that neither the original input nor the trigger time is returned for a stopped timer.
+    /// </summary>
+    [TestMethod]
+    public void OriginalInputOrTriggerTimeReturnsNullWhenStopped()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+        Assert.IsTrue(timer.Start(TimerStart.FromString("1h")!));
+
+        // Act
+        timer.Stop();
+
+        // Assert
+        Assert.IsNull(timer.OriginalInputOrTriggerTime);
+    }
+
+    /// <summary>
+    /// Tests that the trigger time of a running timer reflects an adjustment.
+    /// </summary>
+    [TestMethod]
+    public void TriggerTimeReflectsAdjustment()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+        Assert.IsTrue(timer.Start(TimerStart.FromString("1h")!));
+        DateTime? initial = timer.TriggerTime;
+        Assert.IsTrue(TimerStartToken.TryParseLeadingOffsets("+3m", out IReadOnlyList<Offset> offsets));
+
+        // Act
+        Assert.IsTrue(timer.Adjust(offsets, "+3m"));
+
+        // Assert
+        Assert.AreEqual(initial + TimeSpan.FromMinutes(3), timer.TriggerTime);
+        Assert.AreEqual(timer.EndTime, timer.TriggerTime);
+    }
+
+    /// <summary>
+    /// Tests that the trigger time of a paused date-time timer is its fixed target including the adjustments.
+    /// </summary>
+    [TestMethod]
+    public void TriggerTimeOfPausedDateTimeTimerIsAdjustedFixedTarget()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+        Assert.IsTrue(timer.Start(TimerStart.FromString("2099-01-01T10:00:00")!));
+        Assert.IsTrue(TimerStartToken.TryParseLeadingOffsets("+3m", out IReadOnlyList<Offset> offsets));
+        Assert.IsTrue(timer.Adjust(offsets, "+3m"));
+
+        // Act
+        timer.Pause();
+
+        // Assert
+        Assert.IsNull(timer.EndTime);
+        Assert.AreEqual(new DateTime(2099, 1, 1, 10, 3, 0), timer.TriggerTime);
+    }
+
+    /// <summary>
+    /// Tests that the trigger time of a paused time span timer is unknown.
+    /// </summary>
+    [TestMethod]
+    public void TriggerTimeOfPausedTimeSpanTimerIsUnknown()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+        Assert.IsTrue(timer.Start(TimerStart.FromString("1h")!));
+
+        // Act
+        timer.Pause();
+
+        // Assert
+        Assert.IsNull(timer.TriggerTime);
+        Assert.IsNull(timer.TriggerTimeAsString);
+    }
+
+    /// <summary>
+    /// Tests that the trigger time of a timer expired yesterday within the last day is not shown as tomorrow.
+    /// </summary>
+    [TestMethod]
+    public void TriggerTimeAsStringOfTimerExpiredYesterdayShowsDate()
+    {
+        // Arrange
+        DateTime endTime = DateTime.Today.AddSeconds(-1);
+        using Timer timer = new(new TimerInfo { State = TimerState.Expired, EndTime = endTime });
+
+        // Act
+        string? actual = timer.TriggerTimeAsString;
+
+        // Assert
+        StringAssert.Contains(actual, endTime.ToLongDateString());
+    }
+
+    /// <summary>
+    /// Tests that a paused date-time timer notifies that its trigger time became unknown once it passes.
+    /// </summary>
+    [TestMethod]
+    public void PausedDateTimeTimerNotifiesWhenTriggerTimePasses()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions());
+        string input = DateTime.Now.AddSeconds(2).ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+        Assert.IsTrue(timer.Start(TimerStart.FromString(input)!, startPaused: true));
+        Assert.IsNotNull(timer.TriggerTime);
+
+        DispatcherFrame frame = new();
+        bool notified = false;
+        timer.PropertyChanged += (_, e) =>
+        {
+            // A day label change near midnight is notified too, so wait for the trigger time to pass.
+            if (e.PropertyName == nameof(Timer.TriggerTime) && timer.TriggerTime is null)
+            {
+                notified = true;
+                frame.Continue = false;
+            }
+        };
+
+        DispatcherTimer timeout = new() { Interval = TimeSpan.FromSeconds(10) };
+        timeout.Tick += delegate { frame.Continue = false; };
+        timeout.Start();
+
+        // Act
+        Dispatcher.PushFrame(frame);
+        timeout.Stop();
+
+        // Assert
+        Assert.IsTrue(notified);
+        Assert.AreEqual(TimerState.Paused, timer.State);
+        Assert.IsNull(timer.TriggerTime);
     }
 }

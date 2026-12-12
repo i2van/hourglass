@@ -1418,13 +1418,13 @@ public sealed class CommandLineArguments
     }
 
     /// <summary>
-    /// Returns the next <see cref="WindowTitleMode"/> value in <paramref name="remainingArgs"/>, or throws an exception if <paramref name="remainingArgs"/> is empty or the next argument is not "app", "left", "elapsed", "title", or "last".
+    /// Returns the next <see cref="WindowTitleMode"/> value in <paramref name="remainingArgs"/>, or throws an exception if <paramref name="remainingArgs"/> is empty or the next argument is not "app", "left", "elapsed", "title", "input", "trigger", or "last".
     /// </summary>
     /// <param name="arg">The name of the argument for which the value is to be returned.</param>
     /// <param name="remainingArgs">The unparsed arguments.</param>
     /// <param name="last">The value of the argument returned when the user specifies "last".</param>
     /// <returns>The next <see cref="WindowTitleMode"/> value in <paramref name="remainingArgs"/>.</returns>
-    /// <exception cref="ParseException">If <paramref name="remainingArgs"/> is empty or the next argument is not "app", "left", "elapsed", "title", or "last".</exception>
+    /// <exception cref="ParseException">If <paramref name="remainingArgs"/> is empty or the next argument is not "app", "left", "elapsed", "title", "input", "trigger", or "last".</exception>
     private static WindowTitleMode GetWindowTitleModeValue(string arg, Queue<string> remainingArgs, WindowTitleMode last)
     {
         string value = GetRequiredValue(arg, remainingArgs);
@@ -1446,17 +1446,35 @@ public sealed class CommandLineArguments
             case "title":
                 return WindowTitleMode.TimerTitle;
 
+            case "input":
+                return WindowTitleMode.OriginalInput;
+
+            case "trigger":
+                return WindowTitleMode.TriggerTime;
+
             case "left+title":
                 return WindowTitleMode.TimeLeftPlusTimerTitle;
 
             case "elapsed+title":
                 return WindowTitleMode.TimeElapsedPlusTimerTitle;
 
+            case "input+title":
+                return WindowTitleMode.OriginalInputPlusTimerTitle;
+
+            case "trigger+title":
+                return WindowTitleMode.TriggerTimePlusTimerTitle;
+
             case "title+left":
                 return WindowTitleMode.TimerTitlePlusTimeLeft;
 
             case "title+elapsed":
                 return WindowTitleMode.TimerTitlePlusTimeElapsed;
+
+            case "title+input":
+                return WindowTitleMode.TimerTitlePlusOriginalInput;
+
+            case "title+trigger":
+                return WindowTitleMode.TimerTitlePlusTriggerTime;
 
             case "last":
                 return last;
