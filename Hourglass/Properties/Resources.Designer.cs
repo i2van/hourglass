@@ -70,7 +70,7 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Hourglass on Web.
+        ///   Looks up a localized string similar to Hourglass on the web.
         /// </summary>
         public static string AboutDialogHourglassOnWeb {
             get {
@@ -97,7 +97,7 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Update is available.
+        ///   Looks up a localized string similar to An update is available.
         /// </summary>
         public static string AboutDialogUpdateIsAvailableText {
             get {
@@ -179,7 +179,7 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cannot copy config while Hourglass is running. Close all running timers first.
+        ///   Looks up a localized string similar to Cannot copy config while Hourglass is running. Close all running timers first..
         /// </summary>
         public static string CommandLineArgumentsParseExceptionConfigFileAlreadyRunning {
             get {
@@ -548,7 +548,7 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Order timers by titl_e first then by time left.
+        ///   Looks up a localized string similar to Order timers by titl_e first, then by time left.
         /// </summary>
         public static string ContextMenuOrderByTitleFirstMenuItem {
             get {
@@ -782,7 +782,7 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Show _iteration (current is {0}).
+        ///   Looks up a localized string similar to Show _iteration (current: {0}).
         /// </summary>
         public static string ContextMenuShowIterationMenuItem {
             get {
@@ -1362,7 +1362,7 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The error has been written to the &apos;{0}&apos;..
+        ///   Looks up a localized string similar to The error has been written to &apos;{0}&apos;..
         /// </summary>
         public static string ErrorManagerErrorHasBeenWritten {
             get {
@@ -2282,7 +2282,7 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You are about to delete the selected theme.
+        ///   Looks up a localized string similar to You are about to delete the selected theme..
         /// </summary>
         public static string ThemeManagerWindowDeleteTaskDialogInstruction {
             get {
@@ -2291,7 +2291,7 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Do not save and &amp;close.
+        ///   Looks up a localized string similar to &amp;Close without saving.
         /// </summary>
         public static string ThemeManagerWindowDontSaveTaskDialogCommand {
             get {
@@ -2318,7 +2318,7 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You are about to save the modified theme.
+        ///   Looks up a localized string similar to You are about to save the modified theme..
         /// </summary>
         public static string ThemeManagerWindowSaveTaskDialogInstruction {
             get {
@@ -2372,7 +2372,7 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The app is not found.
+        ///   Looks up a localized string similar to The app could not be found.
         /// </summary>
         public static string TimerEventAppWindowAppNotFoundText {
             get {
@@ -3465,7 +3465,7 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Hourglass command-line usage on Web.
+        ///   Looks up a localized string similar to Hourglass command-line usage on the web.
         /// </summary>
         public static string UsageDialogCommandLineUsageOnWebHyperlinkText {
             get {
@@ -3519,7 +3519,7 @@ namespace Hourglass.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to What would you do?.
+        ///   Looks up a localized string similar to What would you like to do?.
         /// </summary>
         public static string WhatWouldYouDoTaskDialogText {
             get {

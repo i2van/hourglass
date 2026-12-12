@@ -5,7 +5,7 @@
 
 set scriptName=%~nx0
 set command=%~1
-set faq=https://github.com/i2van/hourglass/blob/main/FAQ.md#how-to-speed-up-the-portable-hourglass-startup
+set faq=https://github.com/i2van/hourglass/blob/main/FAQ.md#how-do-i-speed-up-hourglass-portable-startup
 
 :: Check permissions.
 net session >nul 2>&1

@@ -16,8 +16,8 @@ A simple countdown timer for Windows.
         "01/01/2030"*           count down until January 1, 2030
         "January 1, 2030"*      count down until January 1, 2030
         "January 1"*            count down until January 1
-        "2030-01-01T14:30:00"   count down until January 1, 2030 2:30 pm
-        "2030-01-01T14:30:00Z"  count down until January 1, 2030 2:30 pm UTC
+        "2030-01-01T14:30:00"   count down until January 1, 2030, at 2:30 pm
+        "2030-01-01T14:30:00Z"  count down until January 1, 2030, at 2:30 pm UTC
         "2 pm"                  count down until 2 pm
         "2:30 pm"               count down until 2:30 pm
         "noon"                  count down until noon
@@ -31,7 +31,7 @@ A simple countdown timer for Windows.
 
         Variations of some of these formats are also supported.
 
-        An offset adds or subtracts a time from the timer input, using the
+        An offset adds time to or subtracts time from the timer input, using the
         form "<input>+<offset>" or "<input>-<offset>", for example:
         "5 minutes+3 minutes"   count down for 8 minutes
         "until 10:00 - 5m"      count down until 9:55
@@ -46,19 +46,19 @@ A simple countdown timer for Windows.
         surrounded by double quotes, e.g., "+3m -1m".
 
         Adding a unit to the offset is recommended. A bare number followed by a
-        sign, such as "10-10", which is a date October 10, so write
-        "10m-3m" or put a space before the sign when the input is a bare
-        number, e.g., "10 -3m" (count down for 7 minutes).
+        sign and another number, such as "10-10", can be interpreted as a date
+        (October 10), so write "10m-3m" or put a space before the sign when the
+        input is a bare number, e.g., "10 -3m" (count down for 7 minutes).
 
         After an ISO 8601 date and time, a valid time zone offset (up to
         "+14:00" or "-14:00") is a time zone, not an offset. Any other suffix,
         e.g., "+25:00", is an offset, so add a unit to the offset, e.g.,
         "2030-01-01T14:30:00Z-5m" (count down until 5 minutes before
-        January 1, 2030 2:30 pm UTC).
+        January 1, 2030, at 2:30 pm UTC).
 
-        In the timer window an offset on its own ("+3m" or "-3m") adds or
-        subtracts time from the running or paused timer. Offsets can be chained,
-        e.g., "+3m-1m" adds a net 2 minutes.
+        In the timer window, an offset on its own ("+3m" or "-3m") adds time to
+        or subtracts time from the running or paused timer. Offsets can be
+        chained; e.g., "+3m-1m" adds a net 2 minutes.
 
 Commands:
 
@@ -99,14 +99,14 @@ Options:
         Alias           -o, /o
 
   --show-progress-in-taskbar on|off|last
-        Shows progress in taskbar.
+        Shows progress in the taskbar.
 
         Required        no
         Default value   last
         Alias           -y, /y
 
   --do-not-keep-awake on|off|last
-        Do not keep the computer awake while the timer is running.
+        Does not keep the computer awake while the timer is running.
 
         Required        no
         Default value   last
@@ -135,15 +135,15 @@ Options:
         Alias           -g, /g
 
   --activate-next on|off|last
-        Activates the next window when the current one minimized or closed.
+        Activates the next window when the current one is minimized or closed.
 
         Required        no
         Default value   last
         Alias           -an, /an
 
   --cascade-windows on|off|last
-        Opens each new timer window slightly offset from the latest opened
-        one, so that the windows do not overlap completely. When a new timer
+        Opens each new timer window slightly offset from the most recently
+        opened one, so the windows do not overlap completely. When a new timer
         window does not fit on the screen, its position wraps to the top of
         the screen. Applies to the windows opened with the --multi-timers
         option as well.
@@ -157,7 +157,7 @@ Options:
         Alias           -cw, /cw
 
   --order-by-title on|off|last
-        Order the timers by the title first then by the time left.
+        Orders the timers by title first, then by time left.
 
         Required        no
         Default value   last
@@ -211,19 +211,19 @@ Options:
   --multi-timers on|off
         Treats each <input> command-line argument as an individual timer.
 
-        An each timer containing spaces must be surrounded by double quotes.
+        Each timer input containing spaces must be surrounded by double quotes.
 
         Each timer can include its own offset, e.g., "5m+1m". An offset
         given as the last argument, in the form "+<offset>" or "-<offset>", is
         applied to every timer, for example:
-        --multi-timers on 5m 10m +3m    starts a 8 minute timer and a 13 minute
-                                        timer
+        --multi-timers on 5m 10m +3m    starts an 8-minute timer and a
+                                        13-minute timer
         Several offsets can be given as one quoted argument, for example:
-        --multi-timers on 5m 10m "+3m -1m"    starts a 7 minute timer and a 12
-                                              minute timer
+        --multi-timers on 5m 10m "+3m -1m"    starts a 7-minute timer and a
+                                              12-minute timer
         A timer that already has an offset gets the trailing offset added to it,
         for example:
-        --multi-timers on 5m+1m +3m     starts a 9 minute timer
+        --multi-timers on 5m+1m +3m     starts a 9-minute timer
 
         This option is never remembered. It must be specified as a command-line
         argument each time the timer is started.
@@ -291,7 +291,8 @@ Options:
   --close-when-expired on|off|last
         Closes the timer window when the timer expires.
 
-        CloseWhenExpiredSeconds configuration setting specifies close timeout.
+        The CloseWhenExpiredSeconds configuration setting specifies the close
+        timeout.
 
         Required        no
         Default value   last
@@ -300,18 +301,18 @@ Options:
   --minimize-when-expired on|off|last
         Minimizes the timer window when the timer expires.
 
-        MinimizeWhenExpiredSeconds configuration setting specifies minimize
-        timeout.
+        The MinimizeWhenExpiredSeconds configuration setting specifies the
+        minimize timeout.
 
         Required        no
         Default value   last
         Alias           -em, /em
 
   --shut-down-when-expired on|off
-        Shuts down windows when the timer expires.
+        Shuts down Windows when the timer expires.
 
-        ShutDownWhenExpiredSeconds configuration setting specifies shut down
-        timeout.
+        The ShutDownWhenExpiredSeconds configuration setting specifies the
+        shutdown timeout.
 
         Required        no
         Default value   off
@@ -347,7 +348,7 @@ Options:
         Alias           -s, /s
 
         <sound> is the name of one of the built-in sounds or the name of a
-        sound file without extension. The sound name is case-insensitive and
+        sound file without its extension. The sound name is case-insensitive and
         must be surrounded by double quotes if it contains spaces, e.g.,
         --sound "Loud beep".
 
@@ -357,12 +358,12 @@ Options:
             "Normal beep"
             "Quiet beep"
 
-        The sound file should be placed to the application directory or to
+        The sound file should be placed in the application directory or in
         the "%LOCALAPPDATA%\Hourglass" or "%APPDATA%\Hourglass" directory or
-        to the "Sounds" subdirectory, while no Hourglass is being run. It can
-        be the symbolic link created by the "mklink" system command.
+        in the "Sounds" subdirectory while Hourglass is not running. It can
+        be a symbolic link created by the "mklink" system command.
 
-        The sound file supported extensions are:
+        The supported sound file extensions are:
 
             .aac
             .m4a
@@ -373,8 +374,8 @@ Options:
             .wav
             .wma
 
-        If NAudioHourglassPack is used for playing a sound (see FAQ), the sound
-        file supported extensions are:
+        If NAudioHourglassPack is used for playing a sound (see FAQ), the
+        supported sound file extensions are:
 
             .aiff
             .mp3
@@ -389,7 +390,7 @@ Options:
         Alias           -r, /r
 
   --open-saved-timers on|off|last
-        Opens all the saved timers on start up.
+        Opens all the saved timers on startup.
 
         Required        no
         Default value   last
@@ -408,7 +409,7 @@ Options:
         24-hour time rather than the closest 12-hour time to the current time.
 
         For example, if the current time is 3:00 pm (15:00) and the input is
-        "until 05:00" the timer will
+        "until 05:00", the timer will
         - if this setting is on, count down until 5:00 am (05:00); or
         - if this setting is off, count down until 5:00 pm (17:00).
 
@@ -423,21 +424,21 @@ Options:
 
             app             Application name
 
-            left            Time remaining
-            elapsed         Time elapsed
-            input           Original timer input, or trigger time if there
-                            is no input, or the last timer input otherwise
+            left            Time left
+            elapsed         Elapsed time
+            input           Original input, or trigger time if there is no
+                            input, or the last timer input otherwise
             trigger         Trigger time, including all the timer changes
             title           Timer title
 
-            left+title      Time remaining · Timer title
-            elapsed+title   Timer elapsed · Timer title
-            input+title     Original timer input · Timer title
+            left+title      Time left · Timer title
+            elapsed+title   Elapsed time · Timer title
+            input+title     Original input · Timer title
             trigger+title   Trigger time · Timer title
 
-            title+left      Timer title · Time remaining
-            title+elapsed   Timer title · Time elapsed
-            title+input     Timer title · Original timer input
+            title+left      Timer title · Time left
+            title+elapsed   Timer title · Elapsed time
+            title+input     Timer title · Original input
             title+trigger   Timer title · Trigger time
 
         Required        no

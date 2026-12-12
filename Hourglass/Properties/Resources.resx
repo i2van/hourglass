@@ -767,7 +767,7 @@ $</value>
     <comment>The string for the quiet beep sound</comment>
   </data>
   <data name="ErrorManagerErrorHasBeenWritten" xml:space="preserve">
-    <value>The error has been written to the '{0}'.</value>
+    <value>The error has been written to '{0}'.</value>
     <comment>The message displayed to the user when an error dump is written to a file, where {0} is the path to the file (e.g., "The error has been written to '{0}'." is "The error has been written to 'C:\error.txt'.")</comment>
   </data>
   <data name="ErrorManagerFailedToClean" xml:space="preserve">
@@ -803,7 +803,7 @@ $</value>
     <comment>A format string for the error message displayed when the config file specified on the command line is not found, where {0} is the file path (e.g., "Config file not found '{0}'." is "Config file not found 'C:\settings.config'.")</comment>
   </data>
   <data name="CommandLineArgumentsParseExceptionConfigFileAlreadyRunning" xml:space="preserve">
-    <value>Cannot copy config while Hourglass is running. Close all running timers first</value>
+    <value>Cannot copy config while Hourglass is running. Close all running timers first.</value>
     <comment>The error message displayed when the --copy-config option is used while the application is already running</comment>
   </data>
   <data name="ContextMenuAlwaysOnTopMenuItem" xml:space="preserve">
@@ -1160,7 +1160,7 @@ $</value>
     <comment>The instruction displayed when the user exits application via exit menu</comment>
   </data>
   <data name="WhatWouldYouDoTaskDialogText" xml:space="preserve">
-    <value>What would you do?</value>
+    <value>What would you like to do?</value>
     <comment>The message displayed when the user confirms action</comment>
   </data>
   <data name="StopAndExitMenuTaskDialogCommand" xml:space="preserve">
@@ -1199,7 +1199,7 @@ $</value>
     <comment>The text for the show trigger time menu item, where the character following the optional underscore (_) is the access key</comment>
   </data>
   <data name="ContextMenuShowIterationMenuItem" xml:space="preserve">
-    <value>Show _iteration (current is {0})</value>
+    <value>Show _iteration (current: {0})</value>
     <comment>The text for the show iteration menu item, where the character following the optional underscore (_) is the access key</comment>
   </data>
   <data name="ContextMenuResetIterationMenuItem" xml:space="preserve">
@@ -1311,7 +1311,7 @@ $</value>
     <comment>The name of a new theme</comment>
   </data>
   <data name="ThemeManagerWindowSaveTaskDialogInstruction" xml:space="preserve">
-    <value>You are about to save the modified theme</value>
+    <value>You are about to save the modified theme.</value>
     <comment>The instruction displayed when the user tries to close the window or navigate away while there are unsaved changes to a theme</comment>
   </data>
   <data name="ThemeManagerWindowSaveTaskDialogCommand" xml:space="preserve">
@@ -1319,8 +1319,8 @@ $</value>
     <comment>Save theme task dialog command</comment>
   </data>
   <data name="ThemeManagerWindowDontSaveTaskDialogCommand" xml:space="preserve">
-    <value>Do not save and &amp;close</value>
-    <comment>Do not save and close task dialog command</comment>
+    <value>&amp;Close without saving</value>
+    <comment>Close without saving task dialog command</comment>
   </data>
   <data name="ThemeManagerWindowDarkThemesSectionHeader" xml:space="preserve">
     <value>Dark themes</value>
@@ -1335,7 +1335,7 @@ $</value>
     <comment>The section header text for user-provided themes</comment>
   </data>
   <data name="ThemeManagerWindowDeleteTaskDialogInstruction" xml:space="preserve">
-    <value>You are about to delete the selected theme</value>
+    <value>You are about to delete the selected theme.</value>
     <comment>The instruction displayed when the user deletes a theme</comment>
   </data>
   <data name="ThemeManagerWindowDeleteTaskDialogCommand" xml:space="preserve">
@@ -1463,8 +1463,8 @@ $</value>
     <comment>The text for the cascade new timer windows menu item, where the character following the optional underscore (_) is the access key</comment>
   </data>
   <data name="ContextMenuOrderByTitleFirstMenuItem" xml:space="preserve">
-    <value>Order timers by titl_e first then by time left</value>
-    <comment>The text for the order timers by title first then by time left menu item, where the character following the optional underscore (_) is the access key</comment>
+    <value>Order timers by titl_e first, then by time left</value>
+    <comment>The text for the order timers by title first, then by time left menu item, where the character following the optional underscore (_) is the access key</comment>
   </data>
   <data name="ContextMenuPrefer24HourTimeMenuItem" xml:space="preserve">
     <value>Prefer 24-_hour time when parsing</value>
@@ -1647,7 +1647,7 @@ $</value>
     <comment>The hint text in the run app on timer events window</comment>
   </data>
   <data name="TimerEventAppWindowAppNotFoundText" xml:space="preserve">
-    <value>The app is not found</value>
+    <value>The app could not be found</value>
     <comment>The error message displayed in the run app on timer events window when the OK button is pressed and the app path does not point to an existing file</comment>
   </data>
   <data name="TimerEventAppWindowDefaultMessageText" xml:space="preserve">
@@ -1678,12 +1678,12 @@ $</value>
     <comment>The text for the close button in the about dialog, where the character following the optional underscore (_) is the access key</comment>
   </data>
   <data name="AboutDialogUpdateIsAvailableText" xml:space="preserve">
-    <value>Update is available</value>
-    <comment>The text for update is available link in the about dialog</comment>
+    <value>An update is available</value>
+    <comment>The text for the "An update is available" link in the about dialog</comment>
   </data>
   <data name="AboutDialogHourglassOnWeb" xml:space="preserve">
-    <value>Hourglass on Web</value>
-    <comment>The text for Hourglass on Web link in the about dialog</comment>
+    <value>Hourglass on the web</value>
+    <comment>The text for the "Hourglass on the web" link in the about dialog</comment>
   </data>
   <data name="AboutDialogReportBug" xml:space="preserve">
     <value>Report a bug</value>
@@ -1710,8 +1710,8 @@ $</value>
     <comment>The text for the hyperlink that opens the Hourglass FAQ from the usage dialog</comment>
   </data>
   <data name="UsageDialogCommandLineUsageOnWebHyperlinkText" xml:space="preserve">
-    <value>Hourglass command-line usage on Web</value>
-    <comment>The text for the hyperlink that opens the Hourglass command-line usage on Web from the usage dialog</comment>
+    <value>Hourglass command-line usage on the web</value>
+    <comment>The text for the hyperlink that opens the Hourglass command-line usage on the web from the usage dialog</comment>
   </data>
   <data name="NoTimersNotificationAreaText" xml:space="preserve">
     <value>There are currently no timers</value>
