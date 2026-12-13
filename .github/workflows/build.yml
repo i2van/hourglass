@@ -101,6 +101,8 @@ jobs:
         path: |
           Tools/ShowCommandLine/bin/${{env.CONFIG}}/${{env.FW}}/ShowCommandLine.exe
           Tools/ShowCommandLine/bin/${{env.CONFIG}}/${{env.FW}}/ShowCommandLine.exe.config
+          Tools/ShowCommandLine/bin/${{env.CONFIG}}/${{env.FW}}/ShowCommandLineConsole.exe
+          Tools/ShowCommandLine/bin/${{env.CONFIG}}/${{env.FW}}/ShowCommandLineConsole.exe.config
         compression-level: ${{env.COMPRESSION_LEVEL}}
         retention-days: ${{env.RETENTION_DAYS}}
 

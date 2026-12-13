@@ -36,27 +36,10 @@ internal static class Program
     {
         Application.EnableVisualStyles();
 
-        string commandLine = Environment.CommandLine;
-        string[]? arguments = CommandLineToArgs(commandLine, out string? error)?.Skip(1).ToArray();
-        string argumentsHeader = arguments is null ? "Arguments" : $"Arguments ({arguments.Length})";
-        string argumentLines = arguments is null
-            ? $"Error: {error}"
-            : arguments.Length == 0
-                ? "(none)"
-                : string.Join(Environment.NewLine, arguments.Select(static (argument, index) => $"{index + 1}: [{argument}]"));
+        var text = CommandLineText.Get();
 
-        string text = $"""
-            Command line
-
-            {commandLine}
-
-            {argumentsHeader}
-
-            {argumentLines}
-            """;
-
-        using Icon? icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        TaskDialogPage page = new()
+        using var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        var page = new TaskDialogPage
         {
             Title = "Show Command Line",
             Instruction = "Command line and arguments",
@@ -67,8 +50,8 @@ internal static class Program
             CheckBox = new("Co&py to clipboard on close")
         };
 
-        TaskDialogCustomButton closeAllButton = page.CustomButtons.Add("Close &all instances");
-        TaskDialogCustomButton closeOthersButton = page.CustomButtons.Add("Close &other instances");
+        var closeAllButton = page.CustomButtons.Add("Close &all instances");
+        var closeOthersButton = page.CustomButtons.Add("Close &other instances");
         page.CustomButtons.Add("&Close").DefaultButton = true;
 
         closeAllButton.Click += static delegate
@@ -82,10 +65,10 @@ internal static class Program
             e.CancelClose = true;
         };
 
-        bool startedWithoutActivation = IsStartedWithoutActivation();
-        IntPtr previousForegroundWindow = startedWithoutActivation ? GetForegroundWindow() : IntPtr.Zero;
+        var startedWithoutActivation = IsStartedWithoutActivation();
+        var previousForegroundWindow = startedWithoutActivation ? GetForegroundWindow() : IntPtr.Zero;
 
-        TaskDialog dialog = new(page)
+        var dialog = new TaskDialog(page)
         {
             StartupLocation = TaskDialogStartupLocation.CenterScreen,
             DoNotSetForeground = startedWithoutActivation
@@ -154,14 +137,14 @@ internal static class Program
 
     private static void CloseOtherInstances()
     {
-        using Process current = Process.GetCurrentProcess();
-        foreach (Process process in Process.GetProcessesByName(current.ProcessName).Where(process => process.Id != current.Id))
+        using var current = Process.GetCurrentProcess();
+        foreach (var process in Process.GetProcessesByName(current.ProcessName).Where(process => process.Id != current.Id))
         {
             using (process)
             {
                 try
                 {
-                    IntPtr mainWindowHandle = process.MainWindowHandle;
+                    var mainWindowHandle = process.MainWindowHandle;
                     if (mainWindowHandle != IntPtr.Zero)
                     {
                         PostMessage(mainWindowHandle, WM_CLOSE_BY_OTHER_INSTANCE, IntPtr.Zero, IntPtr.Zero);
@@ -181,44 +164,11 @@ internal static class Program
     /// </summary>
     private static bool IsStartedWithoutActivation()
     {
-        GetStartupInfo(out STARTUPINFO startupInfo);
+        GetStartupInfo(out var startupInfo);
 
         return (startupInfo.dwFlags & STARTF_USESHOWWINDOW) != 0 &&
                startupInfo.wShowWindow is SW_SHOWNOACTIVATE or SW_SHOWMINNOACTIVE or SW_SHOWNA;
     }
-
-    private static string[]? CommandLineToArgs(string commandLine, out string? error)
-    {
-        IntPtr argv = CommandLineToArgvW(commandLine, out int argc);
-        if (argv == IntPtr.Zero)
-        {
-            error = new Win32Exception().Message;
-            return null;
-        }
-
-        error = null;
-
-        try
-        {
-            string[] args = new string[argc];
-            for (int i = 0; i < argc; i++)
-            {
-                args[i] = Marshal.PtrToStringUni(Marshal.ReadIntPtr(argv, i * IntPtr.Size))!;
-            }
-
-            return args;
-        }
-        finally
-        {
-            LocalFree(argv);
-        }
-    }
-
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern IntPtr CommandLineToArgvW(string lpCmdLine, out int pNumArgs);
-
-    [DllImport("kernel32.dll", ExactSpelling = true)]
-    private static extern IntPtr LocalFree(IntPtr hMem);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr SendMessage(IntPtr hWnd, uint message, IntPtr wParam, IntPtr lParam);

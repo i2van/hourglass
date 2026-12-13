@@ -1,0 +1,73 @@
+using System;
+using System.ComponentModel;
+using System.Linq;
+using System.Runtime.InteropServices;
+
+namespace ShowCommandLine;
+
+/// <summary>
+/// Formats the raw command line and the arguments as parsed by <c>CommandLineToArgvW</c>. Shared by the
+/// <c>ShowCommandLine</c> and <c>ShowCommandLineConsole</c> apps.
+/// </summary>
+internal static class CommandLineText
+{
+    /// <summary>
+    /// Returns the raw command line of the current process followed by each argument in brackets, so leading and
+    /// trailing spaces are visible.
+    /// </summary>
+    /// <returns>The command line and the arguments text.</returns>
+    public static string Get()
+    {
+        var commandLine = Environment.CommandLine;
+        var arguments = CommandLineToArgs(commandLine, out var error)?.Skip(1).ToArray();
+        var argumentsHeader = arguments is null ? "Arguments" : $"Arguments ({arguments.Length})";
+        var argumentLines = arguments is null
+            ? $"Error: {error}"
+            : arguments.Length == 0
+                ? "(none)"
+                : string.Join(Environment.NewLine, arguments.Select(static (argument, index) => $"{index + 1}: [{argument}]"));
+
+        return $"""
+            Command line
+
+            {commandLine}
+
+            {argumentsHeader}
+
+            {argumentLines}
+            """;
+    }
+
+    private static string[]? CommandLineToArgs(string commandLine, out string? error)
+    {
+        var argv = CommandLineToArgvW(commandLine, out var argc);
+        if (argv == IntPtr.Zero)
+        {
+            error = new Win32Exception().Message;
+            return null;
+        }
+
+        error = null;
+
+        try
+        {
+            var args = new string[argc];
+            for (var i = 0; i < argc; i++)
+            {
+                args[i] = Marshal.PtrToStringUni(Marshal.ReadIntPtr(argv, i * IntPtr.Size))!;
+            }
+
+            return args;
+        }
+        finally
+        {
+            LocalFree(argv);
+        }
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CommandLineToArgvW(string lpCmdLine, out int pNumArgs);
+
+    [DllImport("kernel32.dll", ExactSpelling = true)]
+    private static extern IntPtr LocalFree(IntPtr hMem);
+}

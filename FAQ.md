@@ -450,12 +450,12 @@ Expired --title "Morning tea" --left 00:00:00 --at 16:40
 
 ### Testing the timer event app command line
 
-`ShowCommandLine.exe` shows the command line and the arguments exactly as the app receives them, so it is handy to check the [JSON](#timer-event-app-json) or the [placeholders](#timer-event-app-placeholders) before using a real app:
+`ShowCommandLine.exe` shows the command line and the arguments exactly as the app receives them, so it is handy to check the [JSON](#timer-event-app-json) or the [placeholders](#timer-event-app-placeholders) before using a real app. `ShowCommandLineConsole.exe` shows the same in a console window, e.g., to check them for a console app:
 
 1. Download the [ShowCommandLine](https://github.com/i2van/hourglass/releases/latest) and unzip its content to the **Hourglass** folder.
-2. Open **Run app on timer events...**, enter `ShowCommandLine.exe` as the app path, enter the **Command-line arguments** to test, or leave them empty for the JSON, and click **OK**. Make sure **Run silently** and **Pause app** are cleared; otherwise, the window is shown minimized or is not shown. Check that **Run on events** shows **All** or includes the events to test.
+2. Open **Run app on timer events...**, enter `ShowCommandLine.exe` or `ShowCommandLineConsole.exe` as the app path, enter the **Command-line arguments** to test, or leave them empty for the JSON, and click **OK**. Make sure **Run silently** and **Pause app** are cleared; otherwise, the window is shown minimized or is not shown. Check that **Run on events** shows **All** or includes the events to test.
 3. Start, pause, resume, restart or stop a timer, or let it expire. Each selected timer event opens a window showing the raw command line and each argument in brackets, so leading and trailing spaces are visible.
-4. Click **Close** or press `Esc` to close the window. Check **Copy to clipboard on close** to copy the command line and the arguments when the active window is closed. As each timer event opens a new window, click **Close all instances** or **Close other instances** to close them at once.
+4. Click **Close** or press `Esc` to close the window. Check **Copy to clipboard on close** to copy the command line and the arguments when the active window is closed. As each timer event opens a new window, click **Close all instances** or **Close other instances** to close them at once. For `ShowCommandLineConsole.exe`, press any key to close the console window; when run from a command prompt, it writes the text and exits.
 5. When done, select the real app, or select **Pause app**, e.g., by clicking the **Run app on timer events...** menu item check mark.
 
 For example, the arguments `{Event} --title {Title} --at {StartTime:HH:mm}` are shown as:
