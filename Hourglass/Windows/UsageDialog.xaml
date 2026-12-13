@@ -14,13 +14,11 @@
         WindowStartupLocation="CenterScreen"
         FocusManager.FocusedElement="{Binding ElementName=CloseButton, Mode=OneWay}">
     <Window.Resources>
-        <FontFamily x:Key="MonospaceFontFamily">Consolas, Courier New, Courier</FontFamily>
-        <FontFamily x:Key="LightFontFamily">Segoe UI Light, Segoe UI</FontFamily>
-        <Style x:Key="HyperlinkStyle" TargetType="{x:Type TextBlock}">
-            <Setter Property="Margin" Value="12 0 0 0"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="CommonResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
@@ -31,25 +29,15 @@
         </Grid.RowDefinitions>
         <TextBlock x:Name="MessageTextBlock"
                    Focusable="False"
-                   TextOptions.TextFormattingMode="Ideal"
                    Background="Gray"
-                   FontFamily="{StaticResource LightFontFamily}"
-                   FontSize="20"
-                   Foreground="#F5F5F5"
-                   Padding="12 20 80 20"/>
+                   Style="{StaticResource HeaderTextBlockStyle}"/>
         <TextBox x:Name="UsageTextBox"
                  Grid.Row="1"
-                 BorderThickness="0"
-                 Margin="0"
-                 Padding="10 10 10 10"
+                 Style="{StaticResource ReadOnlyTextBoxStyle}"
                  FontFamily="{StaticResource MonospaceFontFamily}"
-                 IsReadOnly="True"
-                 IsReadOnlyCaretVisible="True"
                  IsInactiveSelectionHighlightEnabled="True"
                  SelectionBrush="{x:Static SystemColors.HighlightBrush}"
                  SelectionTextBrush="{x:Static SystemColors.HighlightTextBrush}"
-                 HorizontalScrollBarVisibility="Auto"
-                 VerticalScrollBarVisibility="Auto"
                  Text="{Binding Source={x:Static local:CommandLineArguments.Usage}, Mode=OneTime}">
         </TextBox>
         <Border x:Name="SearchBar"
@@ -76,7 +64,7 @@
                            FontSize="11"/>
             </Grid>
         </Border>
-        <Border Grid.Row="3" Background="#F9F9F9" BorderBrush="#DDDDDD" BorderThickness="0 1 0 0">
+        <Border Grid.Row="3" Style="{StaticResource FooterBorderStyle}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>

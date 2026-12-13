@@ -13,96 +13,97 @@
         WindowStartupLocation="CenterScreen"
         FocusManager.FocusedElement="{Binding ElementName=PathTextBox, Mode=OneWay}">
     <Window.Resources>
-        <FontFamily x:Key="LightFontFamily">Segoe UI Light, Segoe UI</FontFamily>
-        <Style x:Key="CheckBoxFocusVisualStyle">
-            <Setter Property="Control.Template">
-                <Setter.Value>
-                    <ControlTemplate>
-                        <Rectangle Margin="-2"
-                                   SnapsToDevicePixels="True"
-                                   Stroke="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"
-                                   StrokeThickness="1"
-                                   StrokeDashArray="1 2"/>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource {x:Type CheckBox}}">
-            <Setter Property="FocusVisualStyle" Value="{StaticResource CheckBoxFocusVisualStyle}"/>
-            <Setter Property="VerticalContentAlignment" Value="Bottom"/>
-            <Style.Triggers>
-                <Trigger Property="HasContent" Value="True">
-                    <Setter Property="FocusVisualStyle" Value="{StaticResource CheckBoxFocusVisualStyle}"/>
-                </Trigger>
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-        <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource {x:Type ComboBox}}">
-            <Style.Triggers>
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="EventOnlyButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Focusable" Value="False"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Margin" Value="8 0 0 0"/>
-            <Setter Property="FontSize" Value="10"/>
-            <Setter Property="Height" Value="13"/>
-            <Setter Property="Padding" Value="5 -3 5 -1"/>
-            <!-- The small font content height is fractional, so it is rounded to be drawn the same in all the items. -->
-            <Setter Property="UseLayoutRounding" Value="True"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Visibility" Value="Hidden"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsHighlighted, RelativeSource={RelativeSource AncestorType={x:Type ComboBoxItem}}}" Value="True">
-                    <Setter Property="Visibility" Value="Visible"/>
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="LinkButtonStyle" TargetType="{x:Type Button}">
-            <Setter Property="Foreground" Value="#0066CC"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type Button}">
-                        <TextBlock>
-                            <ContentPresenter RecognizesAccessKey="True"/>
-                        </TextBlock>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
-                                <Setter Property="Cursor" Value="Arrow"/>
-                            </Trigger>
-                            <MultiTrigger>
-                                <MultiTrigger.Conditions>
-                                    <Condition Property="IsMouseOver" Value="True"/>
-                                    <Condition Property="IsEnabled" Value="True"/>
-                                </MultiTrigger.Conditions>
-                                <Setter Property="Foreground" Value="#FF0000"/>
-                            </MultiTrigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="CommonResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style x:Key="CheckBoxFocusVisualStyle">
+                <Setter Property="Control.Template">
+                    <Setter.Value>
+                        <ControlTemplate>
+                            <Rectangle Margin="-2"
+                                       SnapsToDevicePixels="True"
+                                       Stroke="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"
+                                       StrokeThickness="1"
+                                       StrokeDashArray="1 2"/>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource {x:Type CheckBox}}">
+                <Setter Property="FocusVisualStyle" Value="{StaticResource CheckBoxFocusVisualStyle}"/>
+                <Setter Property="VerticalContentAlignment" Value="Bottom"/>
+                <Style.Triggers>
+                    <Trigger Property="HasContent" Value="True">
+                        <Setter Property="FocusVisualStyle" Value="{StaticResource CheckBoxFocusVisualStyle}"/>
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource {x:Type ComboBox}}">
+                <Style.Triggers>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="EventOnlyButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Margin" Value="8 0 0 0"/>
+                <Setter Property="FontSize" Value="10"/>
+                <Setter Property="Height" Value="13"/>
+                <Setter Property="Padding" Value="5 -3 5 -1"/>
+                <!-- The small font content height is fractional, so it is rounded to be drawn the same in all the items. -->
+                <Setter Property="UseLayoutRounding" Value="True"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Visibility" Value="Hidden"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsHighlighted, RelativeSource={RelativeSource AncestorType={x:Type ComboBoxItem}}}" Value="True">
+                        <Setter Property="Visibility" Value="Visible"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="LinkButtonStyle" TargetType="{x:Type Button}">
+                <Setter Property="Foreground" Value="#0066CC"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <TextBlock>
+                                <ContentPresenter RecognizesAccessKey="True"/>
+                            </TextBlock>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                                    <Setter Property="Cursor" Value="Arrow"/>
+                                </Trigger>
+                                <MultiTrigger>
+                                    <MultiTrigger.Conditions>
+                                        <Condition Property="IsMouseOver" Value="True"/>
+                                        <Condition Property="IsEnabled" Value="True"/>
+                                    </MultiTrigger.Conditions>
+                                    <Setter Property="Foreground" Value="#FF0000"/>
+                                </MultiTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
     </Window.Resources>
     <DockPanel Name="RootPanel" Width="550">
         <DockPanel Name="MessagePanel" DockPanel.Dock="Top" Background="Gray">
             <TextBlock Name="MessageTextBlock"
                        Focusable="False"
-                       TextOptions.TextFormattingMode="Ideal"
-                       FontFamily="{StaticResource LightFontFamily}"
-                       FontSize="20"
-                       Foreground="#F5F5F5"
-                       Padding="12 20 80 20"
+                       Style="{StaticResource HeaderTextBlockStyle}"
                        Text="{x:Static properties:Resources.TimerEventAppWindowDefaultMessageText}"
                        TextTrimming="CharacterEllipsis"/>
         </DockPanel>
-        <Border DockPanel.Dock="Bottom" Background="#F9F9F9" BorderBrush="#DDDDDD" BorderThickness="0 1 0 0" Padding="8 6">
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource FooterBorderStyle}" Padding="8 6">
             <DockPanel>
                 <CheckBox Name="PausedCheckBox"
                           DockPanel.Dock="Left"

@@ -46,207 +46,212 @@
         <KeyBinding Command="local:TimerWindow.FullScreenCommand" Gesture="{x:Static local:TimerWindow.FullScreenKeyGesture}"/>
     </Window.InputBindings>
     <Window.Resources>
-        <!-- ReSharper disable Xaml.RedundantResource -->
-        <BitmapImage x:Key="StartThumbImage" UriSource="/Resources/StartIcon.ico"/>
-        <BitmapImage x:Key="StartThumbImageGrayed" UriSource="/Resources/StartIconGrayed.ico"/>
-        <BitmapImage x:Key="PauseThumbImage" UriSource="/Resources/PauseIcon.ico"/>
-        <BitmapImage x:Key="PauseThumbImageGrayed" UriSource="/Resources/PauseIconGrayed.ico"/>
-        <BitmapImage x:Key="ResumeThumbImage" UriSource="/Resources/ResumeIcon.ico"/>
-        <BitmapImage x:Key="ResumeThumbImageGrayed" UriSource="/Resources/ResumeIconGrayed.ico"/>
-        <BitmapImage x:Key="StopThumbImage" UriSource="/Resources/StopIcon.ico"/>
-        <BitmapImage x:Key="StopThumbImageGrayed" UriSource="/Resources/StopIconGrayed.ico"/>
-        <BitmapImage x:Key="RestartThumbImage" UriSource="/Resources/RestartIcon.ico"/>
-        <BitmapImage x:Key="RestartThumbImageGrayed" UriSource="/Resources/RestartIconGrayed.ico"/>
-        <!-- ReSharper restore Xaml.RedundantResource -->
-        <FontFamily x:Key="PrimaryFontFamily">Segoe UI</FontFamily>
-        <FontFamily x:Key="TimerFontFamily">Segoe UI Light, Segoe UI</FontFamily>
-        <local:RegexMatchConverter x:Key="RegexMatchConverter"/>
-        <Style TargetType="{x:Type ProgressBar}">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type ProgressBar}">
-                        <Grid x:Name="Root">
-                            <Border Name="PART_Track" Background="{TemplateBinding Background}"/>
-                            <Border Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left"/>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="Orientation" Value="Vertical">
-                                <!-- http://stackoverflow.com/a/6849237/7532 -->
-                                <Setter TargetName="Root" Property="LayoutTransform">
-                                    <Setter.Value>
-                                        <RotateTransform Angle="270"/>
-                                    </Setter.Value>
-                                </Setter>
-                                <Setter TargetName="Root" Property="Width"  Value="{Binding Height, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"/>
-                                <Setter TargetName="Root" Property="Height" Value="{Binding Width,  RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style x:Key="TitleTextBoxStyle" TargetType="TextBox">
-            <Style.Triggers>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding ElementName=TitleTextBox, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=TimerTextBox, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=StartButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=PauseButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=ResumeButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=StopButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=RestartButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=CloseButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=CancelButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=UpdateButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=InnerGrid, Path=IsMouseOver, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType=local:TimerWindow}, Path=ContextMenu.IsOpen, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType=local:TimerWindow}, Path=Mode, Mode=OneWay}" Value="Status"/>
-                        <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=Text, Mode=OneWay}" Value=""/>
-                    </MultiDataTrigger.Conditions>
-                    <MultiDataTrigger.EnterActions>
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.0" Duration="0:0:0.3">
-                                    <DoubleAnimation.EasingFunction>
-                                        <ExponentialEase EasingMode="EaseOut"/>
-                                    </DoubleAnimation.EasingFunction>
-                                </DoubleAnimation>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </MultiDataTrigger.EnterActions>
-                    <MultiDataTrigger.ExitActions>
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1.0" Duration="0:0:0.3">
-                                    <DoubleAnimation.EasingFunction>
-                                        <ExponentialEase EasingMode="EaseOut"/>
-                                    </DoubleAnimation.EasingFunction>
-                                </DoubleAnimation>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </MultiDataTrigger.ExitActions>
-                </MultiDataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="ButtonPanelStyle" TargetType="StackPanel">
-            <Style.Triggers>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding ElementName=TitleTextBox, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=TimerTextBox, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=StartButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=PauseButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=ResumeButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=StopButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=RestartButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=CloseButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=CancelButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=UpdateButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=InnerGrid, Path=IsMouseOver, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType=local:TimerWindow}, Path=ContextMenu.IsOpen, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType=local:TimerWindow}, Path=Timer.State, Mode=OneWay, Converter={StaticResource RegexMatchConverter}, ConverterParameter=^(Running|Expired)$}" Value="True"/>
-                    </MultiDataTrigger.Conditions>
-                    <MultiDataTrigger.EnterActions>
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.0" Duration="0:0:0.3">
-                                    <DoubleAnimation.EasingFunction>
-                                        <ExponentialEase EasingMode="EaseOut"/>
-                                    </DoubleAnimation.EasingFunction>
-                                </DoubleAnimation>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </MultiDataTrigger.EnterActions>
-                    <MultiDataTrigger.ExitActions>
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1.0" Duration="0:0:0.3">
-                                    <DoubleAnimation.EasingFunction>
-                                        <ExponentialEase EasingMode="EaseOut"/>
-                                    </DoubleAnimation.EasingFunction>
-                                </DoubleAnimation>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </MultiDataTrigger.ExitActions>
-                </MultiDataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style TargetType="{x:Type Button}">
-            <Setter Property="FontFamily" Value="{StaticResource PrimaryFontFamily}"/>
-            <Setter Property="Margin" Value="7 0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type Button}">
-                        <TextBlock>
-                            <ContentPresenter RecognizesAccessKey="True"/>
-                        </TextBlock>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Cursor" Value="Hand"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style x:Key="TimeExpiredLabelStyle" TargetType="{x:Type Label}">
-            <Setter Property="FontFamily" Value="{StaticResource PrimaryFontFamily}"/>
-            <Setter Property="Margin" Value="7 0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type Label}">
-                        <TextBlock>
-                            <ContentPresenter/>
-                        </TextBlock>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding ElementName=TitleTextBox, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=TimerTextBox, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=StartButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=PauseButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=ResumeButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=StopButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=RestartButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=CloseButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=CancelButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=UpdateButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding ElementName=InnerGrid, Path=IsMouseOver, Mode=OneWay}" Value="False"/>
-                        <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType=local:TimerWindow}, Path=ContextMenu.IsOpen, Mode=OneWay}" Value="False"/>
-                    </MultiDataTrigger.Conditions>
-                    <MultiDataTrigger.EnterActions>
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1.0" Duration="0:0:0.3">
-                                    <DoubleAnimation.EasingFunction>
-                                        <ExponentialEase EasingMode="EaseOut"/>
-                                    </DoubleAnimation.EasingFunction>
-                                </DoubleAnimation>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </MultiDataTrigger.EnterActions>
-                    <MultiDataTrigger.ExitActions>
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.0" Duration="0:0:0.3">
-                                    <DoubleAnimation.EasingFunction>
-                                        <ExponentialEase EasingMode="EaseOut"/>
-                                    </DoubleAnimation.EasingFunction>
-                                </DoubleAnimation>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </MultiDataTrigger.ExitActions>
-                </MultiDataTrigger>
-            </Style.Triggers>
-        </Style>
-        <local:VisibilityToBooleanConverter x:Key="VisibilityToBooleanConverter"/>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="CommonResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- ReSharper disable Xaml.RedundantResource -->
+            <BitmapImage x:Key="StartThumbImage" UriSource="/Resources/StartIcon.ico"/>
+            <BitmapImage x:Key="StartThumbImageGrayed" UriSource="/Resources/StartIconGrayed.ico"/>
+            <BitmapImage x:Key="PauseThumbImage" UriSource="/Resources/PauseIcon.ico"/>
+            <BitmapImage x:Key="PauseThumbImageGrayed" UriSource="/Resources/PauseIconGrayed.ico"/>
+            <BitmapImage x:Key="ResumeThumbImage" UriSource="/Resources/ResumeIcon.ico"/>
+            <BitmapImage x:Key="ResumeThumbImageGrayed" UriSource="/Resources/ResumeIconGrayed.ico"/>
+            <BitmapImage x:Key="StopThumbImage" UriSource="/Resources/StopIcon.ico"/>
+            <BitmapImage x:Key="StopThumbImageGrayed" UriSource="/Resources/StopIconGrayed.ico"/>
+            <BitmapImage x:Key="RestartThumbImage" UriSource="/Resources/RestartIcon.ico"/>
+            <BitmapImage x:Key="RestartThumbImageGrayed" UriSource="/Resources/RestartIconGrayed.ico"/>
+            <!-- ReSharper restore Xaml.RedundantResource -->
+            <FontFamily x:Key="TimerFontFamily">Segoe UI Light, Segoe UI</FontFamily>
+            <local:RegexMatchConverter x:Key="RegexMatchConverter"/>
+            <Style TargetType="{x:Type ProgressBar}">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ProgressBar}">
+                            <Grid x:Name="Root">
+                                <Border Name="PART_Track" Background="{TemplateBinding Background}"/>
+                                <Border Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left"/>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="Orientation" Value="Vertical">
+                                    <!-- http://stackoverflow.com/a/6849237/7532 -->
+                                    <Setter TargetName="Root" Property="LayoutTransform">
+                                        <Setter.Value>
+                                            <RotateTransform Angle="270"/>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Setter TargetName="Root" Property="Width"  Value="{Binding Height, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"/>
+                                    <Setter TargetName="Root" Property="Height" Value="{Binding Width,  RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="TitleTextBoxStyle" TargetType="TextBox">
+                <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding ElementName=TitleTextBox, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=TimerTextBox, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=StartButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=PauseButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=ResumeButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=StopButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=RestartButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=CloseButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=CancelButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=UpdateButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=InnerGrid, Path=IsMouseOver, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType=local:TimerWindow}, Path=ContextMenu.IsOpen, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType=local:TimerWindow}, Path=Mode, Mode=OneWay}" Value="Status"/>
+                            <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=Text, Mode=OneWay}" Value=""/>
+                        </MultiDataTrigger.Conditions>
+                        <MultiDataTrigger.EnterActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.0" Duration="0:0:0.3">
+                                        <DoubleAnimation.EasingFunction>
+                                            <ExponentialEase EasingMode="EaseOut"/>
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </MultiDataTrigger.EnterActions>
+                        <MultiDataTrigger.ExitActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1.0" Duration="0:0:0.3">
+                                        <DoubleAnimation.EasingFunction>
+                                            <ExponentialEase EasingMode="EaseOut"/>
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </MultiDataTrigger.ExitActions>
+                    </MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="ButtonPanelStyle" TargetType="StackPanel">
+                <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding ElementName=TitleTextBox, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=TimerTextBox, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=StartButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=PauseButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=ResumeButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=StopButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=RestartButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=CloseButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=CancelButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=UpdateButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=InnerGrid, Path=IsMouseOver, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType=local:TimerWindow}, Path=ContextMenu.IsOpen, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType=local:TimerWindow}, Path=Timer.State, Mode=OneWay, Converter={StaticResource RegexMatchConverter}, ConverterParameter=^(Running|Expired)$}" Value="True"/>
+                        </MultiDataTrigger.Conditions>
+                        <MultiDataTrigger.EnterActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.0" Duration="0:0:0.3">
+                                        <DoubleAnimation.EasingFunction>
+                                            <ExponentialEase EasingMode="EaseOut"/>
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </MultiDataTrigger.EnterActions>
+                        <MultiDataTrigger.ExitActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1.0" Duration="0:0:0.3">
+                                        <DoubleAnimation.EasingFunction>
+                                            <ExponentialEase EasingMode="EaseOut"/>
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </MultiDataTrigger.ExitActions>
+                    </MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style TargetType="{x:Type Button}">
+                <Setter Property="FontFamily" Value="{StaticResource PrimaryFontFamily}"/>
+                <Setter Property="Margin" Value="7 0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <TextBlock>
+                                <ContentPresenter RecognizesAccessKey="True"/>
+                            </TextBlock>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Cursor" Value="Hand"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="TimeExpiredLabelStyle" TargetType="{x:Type Label}">
+                <Setter Property="FontFamily" Value="{StaticResource PrimaryFontFamily}"/>
+                <Setter Property="Margin" Value="7 0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Label}">
+                            <TextBlock>
+                                <ContentPresenter/>
+                            </TextBlock>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding ElementName=TitleTextBox, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=TimerTextBox, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=StartButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=PauseButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=ResumeButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=StopButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=RestartButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=CloseButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=CancelButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=UpdateButton, Path=IsFocused, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding ElementName=InnerGrid, Path=IsMouseOver, Mode=OneWay}" Value="False"/>
+                            <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType=local:TimerWindow}, Path=ContextMenu.IsOpen, Mode=OneWay}" Value="False"/>
+                        </MultiDataTrigger.Conditions>
+                        <MultiDataTrigger.EnterActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1.0" Duration="0:0:0.3">
+                                        <DoubleAnimation.EasingFunction>
+                                            <ExponentialEase EasingMode="EaseOut"/>
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </MultiDataTrigger.EnterActions>
+                        <MultiDataTrigger.ExitActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.0" Duration="0:0:0.3">
+                                        <DoubleAnimation.EasingFunction>
+                                            <ExponentialEase EasingMode="EaseOut"/>
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </MultiDataTrigger.ExitActions>
+                    </MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
+            <local:VisibilityToBooleanConverter x:Key="VisibilityToBooleanConverter"/>
+        </ResourceDictionary>
     </Window.Resources>
     <Window.TaskbarItemInfo>
         <TaskbarItemInfo x:Name="TaskbarThumbButtons">

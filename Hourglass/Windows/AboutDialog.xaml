@@ -15,19 +15,18 @@
         WindowStartupLocation="CenterScreen"
         FocusManager.FocusedElement="{Binding ElementName=CloseButton, Mode=OneWay}">
     <Window.Resources>
-        <FontFamily x:Key="LightFontFamily">Segoe UI Light, Segoe UI</FontFamily>
-        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="CommonResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
 
-        <Style x:Key="HyperlinkStyle" TargetType="{x:Type TextBlock}">
-            <Setter Property="Margin" Value="12 0 0 0"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-        </Style>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
 
-        <Style TargetType="{x:Type Separator}">
-            <Setter Property="Height" Value="10"/>
-            <Setter Property="Background" Value="Transparent"/>
-        </Style>
+            <Style TargetType="{x:Type Separator}">
+                <Setter Property="Height" Value="10"/>
+                <Setter Property="Background" Value="Transparent"/>
+            </Style>
+        </ResourceDictionary>
     </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
@@ -36,11 +35,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <TextBlock Background="Gray"
-                   TextOptions.TextFormattingMode="Ideal"
-                   FontFamily="{StaticResource LightFontFamily}"
-                   FontSize="20"
-                   Foreground="#F5F5F5"
-                   Padding="12 20 80 20"
+                   Style="{StaticResource HeaderTextBlockStyle}"
                    Text="{x:Static properties:Resources.AboutDialogTitle}"/>
         <Grid Grid.Row="1" Margin="12 15">
             <Grid.RowDefinitions>
@@ -67,13 +62,7 @@
             <TextBlock Grid.Row="2" Text="{x:Static local:AboutDialog.Copyright}"/>
             <Separator Grid.Row="3"/>
             <Border Grid.Row="4" BorderThickness="1" BorderBrush="#DDDDDD">
-                <TextBox BorderThickness="0"
-                         Margin="0"
-                         Padding="10 10 10 10"
-                         IsReadOnly="True"
-                         IsReadOnlyCaretVisible="True"
-                         HorizontalScrollBarVisibility="Auto"
-                         VerticalScrollBarVisibility="Auto"
+                <TextBox Style="{StaticResource ReadOnlyTextBoxStyle}"
                          TextWrapping="Wrap"
                          Width="480"
                          Text="{Binding Source={x:Static local:AboutDialog.License}, Mode=OneTime}"/>
@@ -92,7 +81,7 @@
                 </TextBlock>
             </StackPanel>
         </Grid>
-        <Border Grid.Row="2" Background="#F9F9F9" BorderBrush="#DDDDDD" BorderThickness="0 1 0 0">
+        <Border Grid.Row="2" Style="{StaticResource FooterBorderStyle}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
