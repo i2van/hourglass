@@ -376,7 +376,7 @@ Timers restored on startup also emit `Expired` if they expired while Hourglass w
 - A relative path is relative to the **Hourglass** folder, and a path within the **Hourglass** folder is saved as relative. The full path is resolved each time the app is run.
 - Environment variables, e.g., `%USERPROFILE%`, are expanded.
 - If the path is empty or the app does not exist, nothing is run.
-- **Run silently** runs a console app without a console window, and other apps minimized and not activated.
+- **Run silently** runs a console app without a console window, and other apps minimized and not activated. Windows only passes this request to the app, so an app may still activate its minimized window on start, e.g., when it shows a dialog, and take the keyboard focus from the active window. A console app run silently does not take the focus.
 - **Pause app** keeps the app settings, but does not run the app. The app settings cannot be edited while the app is paused.
 
 The **Run app on timer events...** menu item is checked if the app can be run, i.e., the app path is set and **Pause app** is not selected. Click the check mark area to the left of the menu item to toggle **Pause app** without opening the window; the menu stays open. If the app path is empty, it opens the window instead.

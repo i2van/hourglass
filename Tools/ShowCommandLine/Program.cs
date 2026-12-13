@@ -18,6 +18,13 @@ internal static class Program
 {
     private const uint WM_SETICON = 0x0080;
     private const int WM_CLOSE = 0x0010;
+    private const int WM_RESTORE_FOREGROUND = 0x8000; // WM_APP
+
+    private const int STARTF_USESHOWWINDOW = 0x00000001;
+
+    private const short SW_SHOWNOACTIVATE = 4;
+    private const short SW_SHOWMINNOACTIVE = 7;
+    private const short SW_SHOWNA = 8;
 
     private const int ClipboardRetryTimes = 20;
     private const int ClipboardRetryDelayMilliseconds = 100;
@@ -75,25 +82,35 @@ internal static class Program
             e.CancelClose = true;
         };
 
+        bool startedWithoutActivation = IsStartedWithoutActivation();
+        IntPtr previousForegroundWindow = startedWithoutActivation ? GetForegroundWindow() : IntPtr.Zero;
+
         TaskDialog dialog = new(page)
         {
-            StartupLocation = TaskDialogStartupLocation.CenterScreen
+            StartupLocation = TaskDialogStartupLocation.CenterScreen,
+            DoNotSetForeground = startedWithoutActivation
         };
 
-        CloseByOtherInstanceHandler? closeByOtherInstanceHandler = null;
+        DialogSubclassHandler? subclassHandler = null;
 
         // The subclass is added after and removed before the task dialog subclass, keeping the subclass chain intact.
         dialog.Opened += delegate
         {
-            closeByOtherInstanceHandler = new(dialog.Handle);
-            closeByOtherInstanceHandler.Open();
+            subclassHandler = new(dialog.Handle);
+            subclassHandler.Open();
+
+            // The task dialog activates its window even when shown minimized, so the focus is given back once shown.
+            if (previousForegroundWindow != IntPtr.Zero)
+            {
+                PostMessage(dialog.Handle, WM_RESTORE_FOREGROUND, IntPtr.Zero, previousForegroundWindow);
+            }
         };
 
         dialog.Closed += delegate
         {
             try
             {
-                closeByOtherInstanceHandler?.Dispose();
+                subclassHandler?.Dispose();
             }
             catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
             {
@@ -105,7 +122,7 @@ internal static class Program
         dialog.Closing += (_, e) =>
         {
             if (!page.CheckBox.Checked ||
-                closeByOtherInstanceHandler?.ClosedByOtherInstance == true ||
+                subclassHandler?.ClosedByOtherInstance == true ||
                 GetForegroundWindow() != dialog.Handle)
             {
                 return;
@@ -158,6 +175,18 @@ internal static class Program
         }
     }
 
+    /// <summary>
+    /// Returns a value indicating whether the app was started to be shown without activation, e.g., by Hourglass
+    /// running the app silently, so the task dialog does not steal the focus.
+    /// </summary>
+    private static bool IsStartedWithoutActivation()
+    {
+        GetStartupInfo(out STARTUPINFO startupInfo);
+
+        return (startupInfo.dwFlags & STARTF_USESHOWWINDOW) != 0 &&
+               startupInfo.wShowWindow is SW_SHOWNOACTIVATE or SW_SHOWMINNOACTIVE or SW_SHOWNA;
+    }
+
     private static string[]? CommandLineToArgs(string commandLine, out string? error)
     {
         IntPtr argv = CommandLineToArgvW(commandLine, out int argc);
@@ -204,15 +233,63 @@ internal static class Program
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern uint RegisterWindowMessage(string lpString);
 
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern void GetStartupInfo(out STARTUPINFO lpStartupInfo);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
+    [DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
+
+    // The strings are pointers, as they point to the process memory that must not be freed by the marshaler.
+    [StructLayout(LayoutKind.Sequential)]
+    private struct STARTUPINFO
+    {
+        public int cb;
+        public IntPtr lpReserved;
+        public IntPtr lpDesktop;
+        public IntPtr lpTitle;
+        public int dwX;
+        public int dwY;
+        public int dwXSize;
+        public int dwYSize;
+        public int dwXCountChars;
+        public int dwYCountChars;
+        public int dwFillAttribute;
+        public int dwFlags;
+        public short wShowWindow;
+        public short cbReserved2;
+        public IntPtr lpReserved2;
+        public IntPtr hStdInput;
+        public IntPtr hStdOutput;
+        public IntPtr hStdError;
+    }
+
     /// <summary>
-    /// Closes the task dialog like <c>WM_CLOSE</c> on the message posted by another instance and records it.
+    /// Closes the task dialog like <c>WM_CLOSE</c> on the message posted by another instance and records it, and gives
+    /// the focus back to the window posted with <see cref="WM_RESTORE_FOREGROUND"/> if the task dialog has it.
     /// </summary>
-    private sealed class CloseByOtherInstanceHandler(IntPtr handle) : WindowSubclassHandler(handle)
+    private sealed class DialogSubclassHandler(IntPtr handle) : WindowSubclassHandler(handle)
     {
         public bool ClosedByOtherInstance { get; private set; }
 
         protected override IntPtr WndProc(int msg, IntPtr wParam, IntPtr lParam)
         {
+            if (msg == WM_RESTORE_FOREGROUND)
+            {
+                if (GetWindowThreadProcessId(GetForegroundWindow(), out _) == GetCurrentThreadId())
+                {
+                    SetForegroundWindow(lParam);
+                }
+
+                return IntPtr.Zero;
+            }
+
             if (msg != WM_CLOSE_BY_OTHER_INSTANCE || WM_CLOSE_BY_OTHER_INSTANCE == 0)
             {
                 return base.WndProc(msg, wParam, lParam);
