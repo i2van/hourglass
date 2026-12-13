@@ -1441,8 +1441,11 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
     {
         foreach (var menuItem in _savedTimersMenuItem.Items.OfType<MenuItem>())
         {
-            if (menuItem.Tag is Timer timer)
+            if (menuItem.Tag is Timer { Disposed: false } timer)
             {
+                // Expired saved timers do not tick, so refresh them.
+                timer.Update();
+
                 menuItem.Header = GetHeaderForTimer(timer);
                 menuItem.Icon = GetIconForTimer(timer);
             }

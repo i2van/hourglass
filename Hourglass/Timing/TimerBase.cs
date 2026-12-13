@@ -60,6 +60,11 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
     private DateTime _stateTime;
 
     /// <summary>
+    /// The <see cref="Tick"/> event handlers.
+    /// </summary>
+    private EventHandler? _tick;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="TimerBase"/> class.
     /// </summary>
     protected TimerBase()
@@ -130,7 +135,28 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
     /// <summary>
     /// Raised when the timer ticks.
     /// </summary>
-    public event EventHandler? Tick;
+    /// <remarks>
+    /// An expired timer ticks only while this event has subscribers, e.g., a bound window, as nothing else observes the
+    /// time expired.
+    /// </remarks>
+    public event EventHandler? Tick
+    {
+        add
+        {
+            _tick += value;
+
+            if (State == TimerState.Expired && !Disposed)
+            {
+                _dispatcherTimer.Start();
+            }
+        }
+
+        remove
+        {
+            _tick -= value;
+            StopTickingIfExpiredAndUnobserved();
+        }
+    }
 
     /// <summary>
     /// Raised when a property value changes.
@@ -498,7 +524,21 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
             nameof(TimeExpired));
         OnTick();
 
+        StopTickingIfExpiredAndUnobserved();
+
         return _stateTime;
+    }
+
+    /// <summary>
+    /// Stops ticking an expired timer without <see cref="Tick"/> subscribers, e.g., a saved timer not bound to any
+    /// window, which is refreshed by <see cref="Update"/> on demand instead.
+    /// </summary>
+    private void StopTickingIfExpiredAndUnobserved()
+    {
+        if (State == TimerState.Expired && _tick is null)
+        {
+            _dispatcherTimer.Stop();
+        }
     }
 
     /// <summary>
@@ -613,7 +653,7 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
     /// </summary>
     protected virtual void OnTick()
     {
-        Tick?.Invoke(this, EventArgs.Empty);
+        _tick?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>

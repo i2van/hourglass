@@ -839,4 +839,56 @@ public sealed class TimerTest
         Assert.AreEqual(TimerState.Paused, timer.State);
         Assert.IsNull(timer.TriggerTime);
     }
+
+    /// <summary>
+    /// Tests that an expired timer ticks only while its <see cref="TimerBase.Tick"/> event is observed.
+    /// </summary>
+    [TestMethod]
+    public void ExpiredTimerTicksOnlyWhileObserved()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions()) { Interval = TimeSpan.FromMilliseconds(50) };
+        DispatcherFrame expiredFrame = new();
+        timer.Expired += delegate { expiredFrame.Continue = false; };
+        Assert.IsTrue(timer.Start(TimerStart.FromString("1 second")!));
+        Pump(expiredFrame, TimeSpan.FromSeconds(5));
+        Assert.AreEqual(TimerState.Expired, timer.State);
+
+        int updates = 0;
+        timer.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(Timer.TimeExpired))
+            {
+                updates++;
+            }
+        };
+
+        // Act
+        Pump(new DispatcherFrame(), TimeSpan.FromMilliseconds(500));
+        int unobservedUpdates = updates;
+
+        bool ticked = false;
+        EventHandler tickHandler = delegate { ticked = true; };
+        timer.Tick += tickHandler;
+        Pump(new DispatcherFrame(), TimeSpan.FromMilliseconds(500));
+
+        timer.Tick -= tickHandler;
+        updates = 0;
+        Pump(new DispatcherFrame(), TimeSpan.FromMilliseconds(500));
+
+        // Assert
+        Assert.AreEqual(TimerState.Expired, timer.State);
+        Assert.AreEqual(0, unobservedUpdates);
+        Assert.IsTrue(ticked);
+        Assert.AreEqual(0, updates);
+
+        static void Pump(DispatcherFrame frame, TimeSpan timeout)
+        {
+            DispatcherTimer timeoutTimer = new() { Interval = timeout };
+            timeoutTimer.Tick += delegate { frame.Continue = false; };
+            timeoutTimer.Start();
+            Dispatcher.PushFrame(frame);
+            timeoutTimer.Stop();
+        }
+    }
 }
