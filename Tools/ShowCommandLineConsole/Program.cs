@@ -12,16 +12,27 @@ internal static class Program
 {
     private static void Main()
     {
+        // The console may be shared, e.g., with a command prompt, so restore its encoding on exit.
+        var outputEncoding = Console.OutputEncoding;
         Console.OutputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
-        Console.WriteLine(CommandLineText.Get());
 
-        // Keep the console window open if it was created for the app, e.g., when it is run by Hourglass, but not when
-        // it has no window, e.g., when it is run silently, or is shared, e.g., when it is run from a command prompt.
-        if (GetConsoleWindow() != IntPtr.Zero && GetConsoleProcessList(new uint[1], 1) == 1 && !Console.IsInputRedirected)
+        try
         {
-            Console.WriteLine();
-            Console.Write("Press any key to close...");
-            Console.ReadKey(intercept: true);
+            Console.WriteLine(CommandLineText.Get());
+
+            // Keep the console window open if it was created for the app, e.g., when it is run by Hourglass, but not
+            // when it has no window, e.g., when it is run silently, or is shared, e.g., when it is run from a command
+            // prompt.
+            if (GetConsoleWindow() != IntPtr.Zero && GetConsoleProcessList(new uint[1], 1) == 1 && !Console.IsInputRedirected)
+            {
+                Console.WriteLine();
+                Console.Write("Press any key to close...");
+                Console.ReadKey(intercept: true);
+            }
+        }
+        finally
+        {
+            Console.OutputEncoding = outputEncoding;
         }
     }
 

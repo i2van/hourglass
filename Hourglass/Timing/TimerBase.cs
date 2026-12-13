@@ -281,8 +281,10 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
             OnStarted(new(now, previousState));
         }
 
-        Update();
+        // Start ticking first, so Update can stop it if the timer expires unobserved.
         _dispatcherTimer.Start();
+
+        Update();
     }
 
     /// <summary>
@@ -352,8 +354,10 @@ public abstract class TimerBase : IDisposable, INotifyPropertyChanged
             nameof(TimeLeft));
         OnResumed(new(now, TimerState.Paused));
 
-        Update();
+        // Start ticking first, so Update can stop it if the timer expires unobserved.
         _dispatcherTimer.Start();
+
+        Update();
     }
 
     /// <summary>

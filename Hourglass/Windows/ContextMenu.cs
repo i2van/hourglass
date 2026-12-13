@@ -2107,6 +2107,15 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
                 return;
             }
 
+            // Expired saved timers do not tick, so refresh them.
+            foreach (Timer timer in TimerManager.Instance.Timers.ToArray())
+            {
+                if (!timer.Disposed)
+                {
+                    timer.Update();
+                }
+            }
+
             // Snapshot the timers on the UI thread, then write the report in the background to keep the UI responsive.
             TimerReport.Entry[] entries = [..TimerManager.Instance.Timers.Select(TimerReport.Entry.FromTimer)];
 

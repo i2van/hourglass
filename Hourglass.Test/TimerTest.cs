@@ -881,14 +881,43 @@ public sealed class TimerTest
         Assert.AreEqual(0, unobservedUpdates);
         Assert.IsTrue(ticked);
         Assert.AreEqual(0, updates);
+    }
 
-        static void Pump(DispatcherFrame frame, TimeSpan timeout)
+    /// <summary>
+    /// Tests that a timer expiring immediately on start does not tick while its <see cref="TimerBase.Tick"/> event is
+    /// not observed.
+    /// </summary>
+    [TestMethod]
+    public void ImmediatelyExpiredTimerDoesNotTickWhileUnobserved()
+    {
+        // Arrange
+        using Timer timer = new(new TimerOptions()) { Interval = TimeSpan.FromMilliseconds(50) };
+        int updates = 0;
+        timer.PropertyChanged += (_, e) =>
         {
-            DispatcherTimer timeoutTimer = new() { Interval = timeout };
-            timeoutTimer.Tick += delegate { frame.Continue = false; };
-            timeoutTimer.Start();
-            Dispatcher.PushFrame(frame);
-            timeoutTimer.Stop();
-        }
+            if (e.PropertyName == nameof(Timer.TimeExpired))
+            {
+                updates++;
+            }
+        };
+
+        // Act
+        Assert.IsTrue(timer.Start(TimerStart.Zero));
+        Assert.AreEqual(TimerState.Expired, timer.State);
+        updates = 0;
+        Pump(new DispatcherFrame(), TimeSpan.FromMilliseconds(500));
+
+        // Assert
+        Assert.AreEqual(TimerState.Expired, timer.State);
+        Assert.AreEqual(0, updates);
+    }
+
+    private static void Pump(DispatcherFrame frame, TimeSpan timeout)
+    {
+        DispatcherTimer timeoutTimer = new() { Interval = timeout };
+        timeoutTimer.Tick += delegate { frame.Continue = false; };
+        timeoutTimer.Start();
+        Dispatcher.PushFrame(frame);
+        timeoutTimer.Stop();
     }
 }
