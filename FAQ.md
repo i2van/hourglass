@@ -18,6 +18,7 @@ The original **Hourglass** FAQ can be found [here](https://chris.dziemborowicz.c
 - [How do I automatically close the timer window when the timer expires?](#how-do-i-automatically-close-the-timer-window-when-the-timer-expires)
 - [How do I automatically shut down Windows when the timer expires?](#how-do-i-automatically-shut-down-windows-when-the-timer-expires)
 - [How do I run an app on timer events?](#how-do-i-run-an-app-on-timer-events)
+- [How do I use Hourglass as a Pomodoro timer?](#how-do-i-use-hourglass-as-a-pomodoro-timer)
 - [How do I reset the expired timer by clicking on it?](#how-do-i-reset-the-expired-timer-by-clicking-on-it)
 - [How do I start a timer for a duration or until a date and time that I recently entered?](#how-do-i-start-a-timer-for-a-duration-or-until-a-date-and-time-that-i-recently-entered)
 - [How do I clear recently entered durations and dates and times?](#how-do-i-clear-recently-entered-durations-and-dates-and-times)
@@ -50,6 +51,7 @@ The original **Hourglass** FAQ can be found [here](https://chris.dziemborowicz.c
 - [How do I enable editing of the timer start time instead of time left?](#how-do-i-enable-editing-of-the-timer-start-time-instead-of-time-left)
 - [How do I enable the Hourglass Jump List?](#how-do-i-enable-the-hourglass-jump-list)
 - [How do I disable the Hourglass thumbnail toolbar?](#how-do-i-disable-the-hourglass-thumbnail-toolbar)
+- [How do I hide the menu icons?](#how-do-i-hide-the-menu-icons)
 - [How do I always open the Hourglass timer windows centered?](#how-do-i-always-open-the-hourglass-timer-windows-centered)
 - [How do I allow the Hourglass timer windows to be placed off-screen?](#how-do-i-allow-the-hourglass-timer-windows-to-be-placed-off-screen)
 - [How do I configure delays before automatically closing, minimizing or shutting down when a timer expires?](#how-do-i-configure-delays-before-automatically-closing-minimizing-or-shutting-down-when-a-timer-expires)
@@ -474,6 +476,50 @@ Arguments (5)
 5: [16:40]
 ```
 
+## How do I use Hourglass as a Pomodoro timer?
+
+A [loop timer](#how-do-i-repeat-the-timer-automatically-when-it-expires) repeats a single duration, so use the [timer event app](#how-do-i-run-an-app-on-timer-events) to start the next Pomodoro phase when the current one expires. When **Hourglass** is already running, `Hourglass.exe` started with arguments opens the new timer in the running **Hourglass**.
+
+1. Put `pomodoro.cmd` in the **Hourglass** folder:
+   ```bat
+   @echo off
+   set "title=%~1"
+   call :next "Work 1"     25m "Long break"
+   call :next "Break 1"    5m  "Work 1"
+   call :next "Work 2"     25m "Break 1"
+   call :next "Break 2"    5m  "Work 2"
+   call :next "Work 3"     25m "Break 2"
+   call :next "Break 3"    5m  "Work 3"
+   call :next "Work 4"     25m "Break 3"
+   call :next "Long break" 15m "Work 4"
+   exit /b 0
+
+   rem Starts the given phase timer if the expired timer is the previous phase.
+   :next
+   if "%title%"=="%~3" "%~dp0Hourglass.exe" -e on -l off -r off -t %1 %2
+   exit /b
+   ```
+2. Open **Run app on timer events...**, enter `pomodoro.cmd` as the app path and `{Title}` as the **Command-line arguments**, keep the default `Expired` in **Run on events**, check **Run silently**, and click **OK**.
+3. Start the first phase, e.g., with `Hourglass.exe -e on -l off -r off -t "Work 1" 25m`.
+
+The next phase starts when the current one expires. The expired phase window closes when its notification sound has finished playing, as [`--close-when-expired`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--close-when-expired) `on` (`-e on`) is set. If **Silent mode** is on in the notification area menu, expired phase windows stay open until it is turned off, while the cycle continues.
+
+A new timer takes the options not set on the command line from the timer window whose context menu was used most recently, which can be a timer used before the Pomodoro cycle, so the phase timers set explicitly:
+
+- [`--loop-timer`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--loop-timer) `off` (`-l off`), as a phase timer taking the options of a loop timer would loop and start the next phase on each loop.
+- [`--loop-sound`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--loop-sound) `off` (`-r off`), as the window of a phase timer taking the options of a timer with the looped sound would not close when expired, and its sound could keep playing into the next phase.
+
+[`--use-factory-defaults`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--use-factory-defaults) (`-d`) is not used, as it would also reset the app-wide settings, e.g., **Show in notification area**, on each phase.
+
+Other timers can be used during the Pomodoro cycle, as `pomodoro.cmd` ignores timers with other titles. Do not use the phase titles, e.g., `Work 1`, for other timers. Other timers take the options from the timer window whose context menu was used most recently too, which can be a phase timer, so set the options that differ explicitly, e.g., `--close-when-expired off`.
+
+- To wait for a confirmation before each phase, add [`--start-paused`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--start-paused) `on` (`-sp on`) before `%2` on the `Hourglass.exe` line in `:next`, as the timer input must come last, and the next phase starts paused until resumed.
+- To stop after a single round, remove the `call :next "Work 1"` line.
+- To stop the Pomodoro cycle, close the current phase timer without saving it, e.g., uncheck **Save this timer on close** in the close confirmation. **Stop**, and closing with the **Save timer on closing** option ([`--save-timer-on-closing`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--save-timer-on-closing), `-sc`) on (default), keep the running phase timer as a [saved](#how-do-i-save-a-timer) timer, which still expires and starts the next phase, so clear it then with **Clear saved timers** in the **Saved timers** submenu, which clears all the saved timers. Alternatively, pause the app until the phase expires, e.g., by clicking the **Run app on timer events...** menu item check mark, as only `Expired` runs the app.
+
+> [!NOTE]
+> A saved phase timer that expired while **Hourglass** was not running emits `Expired` when **Hourglass** starts, so the cycle continues with the next phase.
+
 ## How do I reset the expired timer by clicking on it?
 
 `Click` on any empty space in the expired timer window or press `Esc`.
@@ -751,6 +797,38 @@ The **Hourglass** settings file location can be opened directly from the timer w
 > ```xml
 > <setting name="ShowTaskbarThumbButtons" serializeAs="String">
 >   <value>False</value>
+> </setting>
+> ```
+
+## How do I hide the menu icons?
+
+1. Exit **Hourglass**.
+2. Open the `Hourglass.config` [settings](#how-do-i-find-the-hourglass-settings) file.
+3. Set `HideMenuIcons` to one or more of the following comma-separated values (default is `None`):
+   - `None` - shows all the menu icons
+   - `ContextMenu` - hides the icons in the timer window context menu
+   - `NotificationAreaMenu` - hides the icons in the notification area icon context menu, including the timer icons
+   - `NotificationAreaMenuTimers` - hides the icons next to the timers in the notification area icon context menu
+   - `All` - hides all the menu icons
+4. Launch **Hourglass**.
+
+Examples:
+
+| `HideMenuIcons` value                     | Timer window context menu | Notification area icon context menu | Notification area icon context menu timers |
+| ----------------------------------------- | :-----------------------: | :---------------------------------: | :----------------------------------------: |
+| `None`                                    |            👁️             |                 👁️                  |                     👁️                     |
+| `ContextMenu`                             |            ➖             |                 👁️                  |                     👁️                     |
+| `NotificationAreaMenu`                    |            👁️             |                 ➖                  |                     ➖                     |
+| `NotificationAreaMenuTimers`              |            👁️             |                 👁️                  |                     ➖                     |
+| `ContextMenu,NotificationAreaMenuTimers`  |            ➖             |                 👁️                  |                     ➖                     |
+| `ContextMenu,NotificationAreaMenu`        |            ➖             |                 ➖                  |                     ➖                     |
+| `All`                                     |            ➖             |                 ➖                  |                     ➖                     |
+
+> [!NOTE]
+> If `HideMenuIcons` is missing, add it under the `<Hourglass.Properties.Settings>` tag:
+> ```xml
+> <setting name="HideMenuIcons" serializeAs="String">
+>   <value>All</value>
 > </setting>
 > ```
 

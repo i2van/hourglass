@@ -51,7 +51,7 @@ public sealed class TimerCommand
 
     public Button Button { get; }
 
-    public TimerCommand(Button button, KeyGesture? keyGesture = null)
+    public TimerCommand(Button button, KeyGesture? keyGesture = null, object? icon = null)
     {
         Button = button;
 
@@ -59,7 +59,8 @@ public sealed class TimerCommand
 
         _menuItem = new()
         {
-            Header = (string)button.Content
+            Header = (string)button.Content,
+            Icon = icon
         };
 
         if (keyGesture is not null)
@@ -907,13 +908,13 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
 
         Commands =
         [
-            new(StartButton,   StartKeyGesture),
-            new(PauseButton,   PauseKeyGesture),
-            new(ResumeButton,  ResumeKeyGesture),
-            new(StopButton,    StopKeyGesture),
-            new(RestartButton, RestartKeyGesture),
-            new(CloseButton),
-            new(CancelButton),
+            new(StartButton,   StartKeyGesture,   MenuItemGlyph.Start),
+            new(PauseButton,   PauseKeyGesture,   MenuItemGlyph.Pause),
+            new(ResumeButton,  ResumeKeyGesture,  MenuItemGlyph.Resume),
+            new(StopButton,    StopKeyGesture,    MenuItemGlyph.Stop),
+            new(RestartButton, RestartKeyGesture, MenuItemGlyph.Restart),
+            new(CloseButton,   icon: MenuItemGlyph.Close),
+            new(CancelButton,  icon: MenuItemGlyph.Cancel),
             new(UpdateButton)
         ];
 

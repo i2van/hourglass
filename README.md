@@ -118,7 +118,7 @@ See [command-line usage](https://github.com/i2van/hourglass/blob/main/Hourglass/
 - A [bare unit](https://github.com/i2van/hourglass/blob/main/FAQ.md#what-formats-are-supported-when-entering-a-duration-or-date-and-time) (e.g., `hour`, `day`, `week`) starts a 1-unit timer without a leading number.
 - An [offset](https://github.com/i2van/hourglass/blob/main/FAQ.md#how-do-i-add-or-subtract-time-from-a-timer) can be added to a timer input (e.g., `5m+3m`) or entered on its own (e.g., `+3m`, `-3m`, `+3m-1m`) to add or subtract time from the running or paused timer.
 - An [ISO 8601 date and time](https://github.com/i2van/hourglass/blob/main/FAQ.md#what-formats-are-supported-when-entering-a-duration-or-date-and-time) (e.g., `2030-01-01T14:30:15`) is supported as a timer input.
-- The **Advanced options** / **Run app on timer events...** dialog sets an [app to run](https://github.com/i2van/hourglass/blob/main/FAQ.md#how-do-i-run-an-app-on-timer-events) on the selected timer events.
+- The **Advanced options** / **Run app on timer events...** dialog sets an [app to run](https://github.com/i2van/hourglass/blob/main/FAQ.md#how-do-i-run-an-app-on-timer-events) on the selected timer events, e.g., to use **Hourglass** as a [Pomodoro timer](https://github.com/i2van/hourglass/blob/main/FAQ.md#how-do-i-use-hourglass-as-a-pomodoro-timer).
 - The [Jump List](https://learn.microsoft.com/en-us/windows/win32/shell/taskbar-extensions#jump-lists) support (disabled by default, see [FAQ](https://github.com/i2van/hourglass/blob/main/FAQ.md#how-do-i-enable-the-hourglass-jump-list)).
 - Settings write errors can be [ignored](https://github.com/i2van/hourglass/blob/main/FAQ.md#how-do-i-ignore-settings-write-errors) when the settings file is read-only.
 - The [thumbnail toolbar](https://learn.microsoft.com/en-us/windows/win32/shell/taskbar-extensions#thumbnail-toolbars) support (enabled by default, see [FAQ](https://github.com/i2van/hourglass/blob/main/FAQ.md#how-do-i-disable-the-hourglass-thumbnail-toolbar)).
@@ -140,6 +140,7 @@ See [command-line usage](https://github.com/i2van/hourglass/blob/main/Hourglass/
 - **Silent mode** disables notifications for all timer windows. It is not preserved between runs.
 - The **Exit** menu command asks for confirmation before closing all the running timer windows if the **Prompt on close** option is set.
 - The ⏺⏸⏹⏏🔁 symbols represent the **New**, **Paused**, **Stopped**, **Expired** and **Looped** states.
+- The notification area icon context menu items display icons, which can be [hidden](https://github.com/i2van/hourglass/blob/main/FAQ.md#how-do-i-hide-the-menu-icons).
 
 ### Timer Windows
 
@@ -158,6 +159,7 @@ See [command-line usage](https://github.com/i2van/hourglass/blob/main/Hourglass/
 
 - All the timer window commands are available in the timer window context menu.
 - The shortcuts are displayed in the timer window context menu.
+- The timer window context menu items display icons, which can be [hidden](https://github.com/i2van/hourglass/blob/main/FAQ.md#how-do-i-hide-the-menu-icons).
 - The **Window title** submenu is available directly from the timer window context menu. The **Hide** option hides the timer window title bar without changing the timer window title itself. The command-line option is [`--hide-window-title`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--hide-window-title), `-ht`, `/ht`. The **Original input** option shows the [original timer input](https://github.com/i2van/hourglass/blob/main/FAQ.md#how-do-i-change-what-is-displayed-in-the-timer-window-title) in the timer window title. The command-line option is [`--window-title`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--window-title) `input`, `-i`, `/i`. The **Trigger time** option shows the [trigger time](https://github.com/i2van/hourglass/blob/main/FAQ.md#how-do-i-change-what-is-displayed-in-the-timer-window-title), reflecting all the timer changes, in the timer window title. The command-line option is [`--window-title`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--window-title) `trigger`, `-i`, `/i`. Both can be combined with the timer title, e.g., `input+title`, `title+trigger`.
 - The **Opacity** submenu sets the whole timer window opacity. The command-line option is [`--opacity`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--opacity), `-op`, `/op`.
 - The **Reset position and size** menu command sets the timer window default position and size.

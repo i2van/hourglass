@@ -25,6 +25,7 @@ using Hourglass.Timing;
 
 using Application = System.Windows.Application;
 using MouseEventArgs = System.Windows.Forms.MouseEventArgs;
+using Path = System.Windows.Shapes.Path;
 
 namespace Hourglass.Windows;
 
@@ -33,7 +34,7 @@ namespace Hourglass.Windows;
 /// <summary>
 /// Displays an icon for the app in the notification area of the taskbar.
 /// </summary>
-public class NotificationAreaIcon : IDisposable
+public partial class NotificationAreaIcon : IDisposable
 {
     /// <summary>
     /// The timeout in milliseconds for the balloon tip that is shown when a timer has expired.
@@ -265,8 +266,14 @@ public class NotificationAreaIcon : IDisposable
 
         _dispatcherTimer.Stop();
 
+        // The notify icon does not dispose its context menu, which must be destroyed before its bitmaps are deleted.
+        System.Windows.Forms.ContextMenu contextMenu = _notifyIcon.ContextMenu;
+
         _notifyIcon.Dispose();
         _normalIcon.Dispose();
+
+        contextMenu?.Dispose();
+        DeleteMenuItemBitmaps();
 
         DisposeIcon(_silentIcon);
         DisposeIcon(_pausedIcon);
@@ -520,9 +527,20 @@ public class NotificationAreaIcon : IDisposable
     /// <param name="e">The event data.</param>
     private void ContextMenuPopup(object sender, EventArgs e)
     {
+        MenuItem[] oldMenuItems = [.. _notifyIcon.ContextMenu.MenuItems.Cast<MenuItem>()];
+
         _notifyIcon.ContextMenu.MenuItems.Clear();
 
+        // The cleared menu items stay registered in WinForms until disposed.
+        foreach (MenuItem menuItem in oldMenuItems)
+        {
+            menuItem.Dispose();
+        }
+
+        DeleteMenuItemBitmaps();
+
         TimerWindow[] windows = ArrangedWindows.ToArray();
+        Dictionary<MenuItem, Path> icons = [];
 
         bool hasApplication = Application.Current is not null;
 
@@ -540,6 +558,8 @@ public class NotificationAreaIcon : IDisposable
         exitMenuItem.Click += ExitMenuItemClick;
         _notifyIcon.ContextMenu.MenuItems.Add(exitMenuItem);
 
+        SetMenuItemIcons(icons);
+
         if (hasApplication)
         {
             _dispatcherTimer.Start();
@@ -549,6 +569,7 @@ public class NotificationAreaIcon : IDisposable
         {
             MenuItem menuItem = new(Resources.NotificationAreaIconNewTimerMenuItem);
             menuItem.Click += NewTimerMenuItemClick;
+            icons[menuItem] = MenuItemGlyph.NewTimer;
             yield return menuItem;
 
             yield return NewSeparatorMenuItem();
@@ -556,6 +577,7 @@ public class NotificationAreaIcon : IDisposable
             Lazy<Func<TimerWindow, string>> timerMenuItemTextGenerator = CreateTimerMenuItemTextGenerator();
 
             bool shouldAddSeparator = false;
+            bool showTimerIcons = (Settings.Default.HideMenuIcons & MenuIcons.NotificationAreaMenuTimers) == 0;
 
             foreach (TimerWindow window in windows)
             {
@@ -566,6 +588,10 @@ public class NotificationAreaIcon : IDisposable
                     Tag = new WeakReference<TimerWindow>(window)
                 };
                 menuItem.Click += WindowMenuItemClick;
+                if (showTimerIcons)
+                {
+                    icons[menuItem] = MenuItemGlyph.RecentInput;
+                }
                 yield return menuItem;
             }
 
@@ -580,6 +606,7 @@ public class NotificationAreaIcon : IDisposable
                     shouldAddSeparator = true;
                     menuItem = new(Resources.NotificationAreaIconPauseAllMenuItem);
                     menuItem.Click += static delegate { TimerManager.PauseAll(); };
+                    icons[menuItem] = MenuItemGlyph.Pause;
                     yield return menuItem;
                 }
 
@@ -588,6 +615,7 @@ public class NotificationAreaIcon : IDisposable
                     shouldAddSeparator = true;
                     menuItem = new(Resources.NotificationAreaIconResumeAllMenuItem);
                     menuItem.Click += static delegate { TimerManager.ResumeAll(); };
+                    icons[menuItem] = MenuItemGlyph.Resume;
                     yield return menuItem;
                 }
             }
@@ -601,6 +629,7 @@ public class NotificationAreaIcon : IDisposable
             {
                 menuItem = new(Resources.NotificationAreaOptionsMenuItem);
                 menuItem.Click += OpenOptionsMenuItemEventHandler;
+                icons[menuItem] = MenuItemGlyph.AdvancedOptions;
                 yield return menuItem;
 
                 menuItem = new(Resources.NotificationAreaIconSilentModeMenuItem)
@@ -624,6 +653,7 @@ public class NotificationAreaIcon : IDisposable
 
             menuItem = new(Resources.NotificationAreaIconAboutMenuItem);
             menuItem.Click += static delegate { AboutDialog.ShowOrActivate(); };
+            icons[menuItem] = MenuItemGlyph.About;
             yield return menuItem;
 
             yield return NewSeparatorMenuItem();
@@ -656,6 +686,7 @@ public class NotificationAreaIcon : IDisposable
             }
 
             menuItem.Text = timerMenuItemTextGenerator.Value(window);
+            RestoreMenuItemIcon(menuItem);
         }
     }
 

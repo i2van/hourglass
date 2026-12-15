@@ -312,6 +312,7 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         }
 
         SetValue(TextOptions.TextFormattingModeProperty, TextFormattingMode.Display);
+        MenuItemGlyph.SetShowIcons(this, (Settings.Default.HideMenuIcons & MenuIcons.ContextMenu) == 0);
 
         // Initialize members
         _timerWindow = window ?? throw new ArgumentNullException(nameof(window));
@@ -706,6 +707,7 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         MenuItem newTimerMenuItem = new()
         {
             Header = Properties.Resources.ContextMenuNewTimerMenuItem,
+            Icon = MenuItemGlyph.NewTimer,
             InputGestureText = TimerWindow.NewTimerKeyGesture.ToInputGestureText()
         };
         newTimerMenuItem.Click += NewTimerMenuItemClick;
@@ -723,14 +725,16 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
 
         _pauseAllMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuPauseAllMenuItem
+            Header = Properties.Resources.ContextMenuPauseAllMenuItem,
+            Icon = MenuItemGlyph.Pause
         };
         _pauseAllMenuItem.Click += static delegate { TimerManager.PauseAll(); };
         Items.Add(_pauseAllMenuItem);
 
         _resumeAllMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuResumeAllMenuItem
+            Header = Properties.Resources.ContextMenuResumeAllMenuItem,
+            Icon = MenuItemGlyph.Resume
         };
         _resumeAllMenuItem.Click += static delegate { TimerManager.ResumeAll(); };
         Items.Add(_resumeAllMenuItem);
@@ -759,7 +763,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         // Window title
         MenuItem windowTitleMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuWindowTitleMenuItem
+            Header = Properties.Resources.ContextMenuWindowTitleMenuItem,
+            Icon = MenuItemGlyph.WindowTitle
         };
 
         // Hide window title bar
@@ -937,7 +942,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         // Opacity
         MenuItem opacityMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuOpacityMenuItem
+            Header = Properties.Resources.ContextMenuOpacityMenuItem,
+            Icon = MenuItemGlyph.Opacity
         };
 
         for (int opacity = TimerOptions.MinOpacity; opacity <= TimerOptions.MaxOpacity; opacity += TimerOptions.OpacityStep)
@@ -1040,14 +1046,16 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         // Recent inputs
         _recentInputsMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuRecentInputsMenuItem
+            Header = Properties.Resources.ContextMenuRecentInputsMenuItem,
+            Icon = MenuItemGlyph.RecentInputs
         };
         Items.Add(_recentInputsMenuItem);
 
         // Saved timers
         _savedTimersMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuSavedTimersMenuItem
+            Header = Properties.Resources.ContextMenuSavedTimersMenuItem,
+            Icon = MenuItemGlyph.SavedTimers
         };
         Items.Add(_savedTimersMenuItem);
 
@@ -1056,14 +1064,16 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         // Theme
         _themeMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuThemeMenuItem
+            Header = Properties.Resources.ContextMenuThemeMenuItem,
+            Icon = MenuItemGlyph.Theme
         };
         Items.Add(_themeMenuItem);
 
         // Sound
         _soundMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuSoundMenuItem
+            Header = Properties.Resources.ContextMenuSoundMenuItem,
+            Icon = MenuItemGlyph.Sound
         };
         Items.Add(_soundMenuItem);
 
@@ -1072,7 +1082,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         // Advanced options
         MenuItem advancedOptionsMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuAdvancedOptionsMenuItem
+            Header = Properties.Resources.ContextMenuAdvancedOptionsMenuItem,
+            Icon = MenuItemGlyph.AdvancedOptions
         };
         Items.Add(advancedOptionsMenuItem);
 
@@ -1111,7 +1122,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         // Reset iteration
         _resetIterationMenuItem = new MenuItem
         {
-            Header = Properties.Resources.ContextMenuResetIterationMenuItem
+            Header = Properties.Resources.ContextMenuResetIterationMenuItem,
+            Icon = MenuItemGlyph.ResetIteration
         };
         _resetIterationMenuItem.Click += ResetIterationMenuItemClick;
         advancedOptionsMenuItem.Items.Add(_resetIterationMenuItem);
@@ -1215,7 +1227,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         // Save timers report
         MenuItem saveReportMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuSaveReportMenuItem
+            Header = Properties.Resources.ContextMenuSaveReportMenuItem,
+            Icon = MenuItemGlyph.SaveReport
         };
         saveReportMenuItem.Click += SaveReportMenuItemClick;
         advancedOptionsMenuItem.Items.Add(saveReportMenuItem);
@@ -1223,7 +1236,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         // Open settings
         MenuItem openSettingsFileLocationMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuOpenSettingsFileLocationMenuItem
+            Header = Properties.Resources.ContextMenuOpenSettingsFileLocationMenuItem,
+            Icon = MenuItemGlyph.OpenSettingsFileLocation
         };
         openSettingsFileLocationMenuItem.Click += OpenSettingsFileLocationMenuItemClick;
         advancedOptionsMenuItem.Items.Add(openSettingsFileLocationMenuItem);
@@ -1233,7 +1247,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         // About
         MenuItem aboutMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuAboutMenuItem
+            Header = Properties.Resources.ContextMenuAboutMenuItem,
+            Icon = MenuItemGlyph.About
         };
         aboutMenuItem.Click += AboutMenuItemClick;
         Items.Add(aboutMenuItem);
@@ -1243,7 +1258,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         // Reset
         MenuItem resetMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuResetPositionAndSizeMenuItem
+            Header = Properties.Resources.ContextMenuResetPositionAndSizeMenuItem,
+            Icon = MenuItemGlyph.ResetPositionAndSize
         };
         resetMenuItem.Click += ResetMenuItemClick;
         Items.Add(resetMenuItem);
@@ -1251,7 +1267,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         // Restore
         _restoreMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuRestoreMenuItem
+            Header = Properties.Resources.ContextMenuRestoreMenuItem,
+            Icon = MenuItemGlyph.Restore
         };
         _restoreMenuItem.Click += RestoreMenuItemClick;
         Items.Add(_restoreMenuItem);
@@ -1259,7 +1276,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         // Minimize
         _minimizeMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuMinimizeMenuItem
+            Header = Properties.Resources.ContextMenuMinimizeMenuItem,
+            Icon = MenuItemGlyph.Minimize
         };
         _minimizeMenuItem.Click += MinimizeMenuItemClick;
         Items.Add(_minimizeMenuItem);
@@ -1267,7 +1285,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         // Maximize
         _maximizeMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuMaximizeMenuItem
+            Header = Properties.Resources.ContextMenuMaximizeMenuItem,
+            Icon = MenuItemGlyph.Maximize
         };
         _maximizeMenuItem.Click += MaximizeMenuItemClick;
         Items.Add(_maximizeMenuItem);
@@ -1277,7 +1296,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         // Close
         MenuItem closeMenuItem = new()
         {
-            Header = Properties.Resources.ContextMenuCloseMenuItem
+            Header = Properties.Resources.ContextMenuCloseMenuItem,
+            Icon = MenuItemGlyph.Close
         };
         closeMenuItem.Click += CloseMenuItemClick;
         Items.Add(closeMenuItem);
@@ -1317,6 +1337,7 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
             MenuItem timerMenuItem = new()
             {
                 Header = header.MakeFirstCharHotkey(),
+                Icon = MenuItemGlyph.RecentInput,
                 Tag = timerStart
             };
             timerMenuItem.Click += RecentInputMenuItemClick;
@@ -1330,7 +1351,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         {
             _clearRecentInputsMenuItem = new()
             {
-                Header = Properties.Resources.ContextMenuClearRecentInputsMenuItem
+                Header = Properties.Resources.ContextMenuClearRecentInputsMenuItem,
+                Icon = MenuItemGlyph.Clear
             };
             _clearRecentInputsMenuItem.Click += ClearRecentInputsMenuItemClick;
         }
@@ -1415,7 +1437,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         {
             _openAllSavedTimersMenuItem = new()
             {
-                Header = Properties.Resources.ContextMenuOpenAllSavedTimersMenuItem
+                Header = Properties.Resources.ContextMenuOpenAllSavedTimersMenuItem,
+                Icon = MenuItemGlyph.OpenAllSavedTimers
             };
             _openAllSavedTimersMenuItem.Click += OpenAllSavedTimersMenuItemClick;
         }
@@ -1426,7 +1449,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         {
             _clearSavedTimersMenuItem = new()
             {
-                Header = Properties.Resources.ContextMenuClearSavedTimersMenuItem
+                Header = Properties.Resources.ContextMenuClearSavedTimersMenuItem,
+                Icon = MenuItemGlyph.Clear
             };
             _clearSavedTimersMenuItem.Click += ClearSavedTimersMenuItemClick;
         }
@@ -1737,7 +1761,8 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
         {
             _manageThemesMenuItem = new()
             {
-                Header = Properties.Resources.ContextMenuManageThemesMenuItem
+                Header = Properties.Resources.ContextMenuManageThemesMenuItem,
+                Icon = MenuItemGlyph.ManageThemes
             };
             _manageThemesMenuItem.Click += ManageThemesMenuItemClick;
         }

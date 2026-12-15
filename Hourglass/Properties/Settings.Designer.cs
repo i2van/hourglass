@@ -260,6 +260,18 @@ namespace Hourglass.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("None")]
+        public global::Hourglass.Windows.MenuIcons HideMenuIcons {
+            get {
+                return ((global::Hourglass.Windows.MenuIcons)(this["HideMenuIcons"]));
+            }
+            set {
+                this["HideMenuIcons"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
         public bool AlwaysCenterWindow {
             get {

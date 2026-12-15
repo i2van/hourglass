@@ -62,6 +62,9 @@
     <Setting Name="ShowTaskbarThumbButtons" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">True</Value>
     </Setting>
+    <Setting Name="HideMenuIcons" Type="Hourglass.Windows.MenuIcons" Scope="User">
+      <Value Profile="(Default)">None</Value>
+    </Setting>
     <Setting Name="AlwaysCenterWindow" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>

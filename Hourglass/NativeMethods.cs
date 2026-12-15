@@ -517,6 +517,27 @@ internal static class NativeMethods
     public static extern IntPtr MonitorFromRect(ref RECT lprc, uint dwFlags);
 
     /// <summary>
+    /// Retrieves a handle to the display monitor that contains a specified point.
+    /// </summary>
+    /// <param name="pt">The point of interest in virtual-screen coordinates.</param>
+    /// <param name="dwFlags">Determines the function's return value if the point is not contained within any display
+    /// monitor.</param>
+    /// <returns>A handle to the display monitor, or <see cref="IntPtr.Zero"/> if none is found.</returns>
+    [DllImport("user32.dll", ExactSpelling = true)]
+    public static extern IntPtr MonitorFromPoint(POINT pt, uint dwFlags);
+
+    /// <summary>
+    /// Retrieves the specified system metric or system configuration setting taking into account a provided DPI.
+    /// Available on Windows 10, version 1607, or later.
+    /// </summary>
+    /// <param name="nIndex">The system metric or configuration setting to be retrieved, such as
+    /// <c>SM_CXSMICON</c>.</param>
+    /// <param name="dpi">The DPI to use for scaling the metric.</param>
+    /// <returns>The requested system metric, or 0 if the call fails.</returns>
+    [DllImport("user32.dll", ExactSpelling = true)]
+    public static extern int GetSystemMetricsForDpi(int nIndex, uint dpi);
+
+    /// <summary>
     /// Calculates the required size of the window rectangle, based on the desired size of the client rectangle and
     /// the provided DPI. Available on Windows 10, version 1607, or later.
     /// </summary>

@@ -569,6 +569,9 @@ public sealed partial class TimerEventAppWindow
             Placement = PlacementMode.Bottom
         };
 
+        // The menu is not a logical child of the window, so it does not inherit the window text formatting mode.
+        TextOptions.SetTextFormattingMode(menu, TextFormattingMode.Display);
+
         foreach (PlaceholderInfo placeholder in Placeholders)
         {
             MenuItem menuItem = new()

@@ -21,6 +21,9 @@ namespace Hourglass.Windows;
 /// </summary>
 public sealed partial class UsageDialog
 {
+    // The height-to-width ratio of the AboutDialog window (522 x 618.6).
+    private const double HeightToWidthRatio = 618.6 / 522;
+
     private static UsageDialog? _instance;
 
     /// <summary>
@@ -44,6 +47,22 @@ public sealed partial class UsageDialog
     {
         MaxWidth = 0.75 * SystemParameters.WorkArea.Width;
         MaxHeight = 0.75 * SystemParameters.WorkArea.Height;
+    }
+
+    /// <summary>
+    /// Measures the window keeping the same aspect ratio as the <see cref="AboutDialog"/>.
+    /// </summary>
+    /// <param name="availableSize">The available size that this element can give to child elements.</param>
+    /// <returns>The size that this element determines it needs during layout.</returns>
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        Size size = base.MeasureOverride(availableSize);
+
+        double maxHeight = size.Width * HeightToWidthRatio;
+
+        return size.Height > maxHeight
+            ? base.MeasureOverride(new(availableSize.Width, maxHeight))
+            : size;
     }
 
     public static void ShowOrActivate(string? errorMessage = null)
