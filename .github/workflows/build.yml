@@ -21,23 +21,22 @@ jobs:
 
     steps:
 
+    # Check out
+
+    - name: Check out ${{env.NAME}}
+      uses: actions/checkout@v7.0.1
+
     # Set up
 
     - name: Setup .NET
       uses: actions/setup-dotnet@v6.1.0
       with:
-        dotnet-version: |
-          10.0.x
+        global-json-file: global.json
 
     # Set up msbuild
 
     - name: Setup msbuild
       uses: microsoft/setup-msbuild@v3
-
-    # Check out
-
-    - name: Check out ${{env.NAME}}
-      uses: actions/checkout@v7.0.1
 
     # Restore
 
