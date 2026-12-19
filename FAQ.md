@@ -483,7 +483,11 @@ A [loop timer](#how-do-i-repeat-the-timer-automatically-when-it-expires) repeats
 1. Put `pomodoro.cmd` in the **Hourglass** folder:
    ```bat
    @echo off
-   set "title=%~1"
+   rem pomodoro.cmd Expired "Work 1" starts the phase after the expired one, i.e., "Break 1".
+   rem pomodoro.cmd "Break 2" starts the given phase, and pomodoro.cmd starts "Work 1".
+   set "expired="
+   set "phase="
+   if /i "%~1"=="Expired" (set "expired=%~2") else if "%~1"=="" (set "phase=Work 1") else set "phase=%~1"
    call :next "Work 1"     25m "Long break"
    call :next "Break 1"    5m  "Work 1"
    call :next "Work 2"     25m "Break 1"
@@ -494,15 +498,23 @@ A [loop timer](#how-do-i-repeat-the-timer-automatically-when-it-expires) repeats
    call :next "Long break" 15m "Work 4"
    exit /b 0
 
-   rem Starts the given phase timer if the expired timer is the previous phase.
+   rem Starts the given phase timer if it is the phase to start, or the expired timer is the previous phase.
    :next
-   if "%title%"=="%~3" "%~dp0Hourglass.exe" -e on -l off -r off -t %1 %2
+   if "%phase%"=="%~1" goto run
+   if defined expired if "%expired%"=="%~3" goto run
+   exit /b
+   :run
+   start %1 "%~dp0Hourglass.exe" -e on -l off -r off -i title+left -t %1 %2
    exit /b
    ```
-2. Open **Run app on timer events...**, enter `pomodoro.cmd` as the app path and `{Title}` as the **Command-line arguments**, keep the default `Expired` in **Run on events**, check **Run silently**, and click **OK**.
-3. Start the first phase, e.g., with `Hourglass.exe -e on -l off -r off -t "Work 1" 25m`.
+2. Open **Run app on timer events...**, enter `pomodoro.cmd` as the app path and `{Event} {Title}` as the **Command-line arguments**, keep the default `Expired` in **Run on events**, check **Run silently**, and click **OK**.
+3. Run `pomodoro.cmd` without arguments, e.g., by double-clicking it, to start the cycle with `Work 1`. To start with any other phase, pass its title, e.g., `pomodoro.cmd "Break 2"`, or create a shortcut to `pomodoro.cmd` with the phase title as its argument.
 
-The next phase starts when the current one expires. The expired phase window closes when its notification sound has finished playing, as [`--close-when-expired`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--close-when-expired) `on` (`-e on`) is set. If **Silent mode** is on in the notification area menu, expired phase windows stay open until it is turned off, while the cycle continues.
+`pomodoro.cmd` starts `Hourglass.exe` with [`start`](https://learn.microsoft.com/windows-server/administration/windows-commands/start), so it does not wait for `Hourglass.exe` to exit. The first quoted argument of `start` is the window title, so the phase title, e.g., `"Work 1"`, is set there too.
+
+The event app gets `{Event}` before `{Title}`, so `pomodoro.cmd` tells an expired phase timer, e.g., `Expired "Work 1"`, from a phase to start, e.g., `"Work 1"`. An unknown phase title starts nothing.
+
+The next phase starts when the current one expires. The expired phase window closes when its notification sound has finished playing, as [`--close-when-expired`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--close-when-expired) `on` (`-e on`) is set. The timer window title shows the current phase, e.g., `Work 1`, followed by its time left, as [`--window-title`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--window-title) `title+left` (`-i title+left`) is set. If **Silent mode** is on in the notification area menu, expired phase windows stay open until it is turned off, while the cycle continues.
 
 A new timer takes the options not set on the command line from the timer window whose context menu was used most recently, which can be a timer used before the Pomodoro cycle, so the phase timers set explicitly:
 
@@ -513,8 +525,8 @@ A new timer takes the options not set on the command line from the timer window 
 
 Other timers can be used during the Pomodoro cycle, as `pomodoro.cmd` ignores timers with other titles. Do not use the phase titles, e.g., `Work 1`, for other timers. Other timers take the options from the timer window whose context menu was used most recently too, which can be a phase timer, so set the options that differ explicitly, e.g., `--close-when-expired off`.
 
-- To wait for a confirmation before each phase, add [`--start-paused`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--start-paused) `on` (`-sp on`) before `%2` on the `Hourglass.exe` line in `:next`, as the timer input must come last, and the next phase starts paused until resumed.
-- To stop after a single round, remove the `call :next "Work 1"` line.
+- To wait for a confirmation before each phase, add [`--start-paused`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--start-paused) `on` (`-sp on`) before `%2` on the `Hourglass.exe` line in `:run`, as the timer input must come last, and the next phase starts paused until resumed.
+- To stop after a single round, replace `"Long break"` at the end of the `call :next "Work 1"` line with `""`, so no expired phase timer starts `Work 1`, while `pomodoro.cmd` still starts it.
 - To stop the Pomodoro cycle, close the current phase timer without saving it, e.g., uncheck **Save this timer on close** in the close confirmation. **Stop**, and closing with the **Save timer on closing** option ([`--save-timer-on-closing`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--save-timer-on-closing), `-sc`) on (default), keep the running phase timer as a [saved](#how-do-i-save-a-timer) timer, which still expires and starts the next phase, so clear it then with **Clear saved timers** in the **Saved timers** submenu, which clears all the saved timers. Alternatively, pause the app until the phase expires, e.g., by clicking the **Run app on timer events...** menu item check mark, as only `Expired` runs the app.
 
 > [!NOTE]
