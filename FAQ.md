@@ -485,17 +485,26 @@ A [loop timer](#how-do-i-repeat-the-timer-automatically-when-it-expires) repeats
    @echo off
    rem pomodoro.cmd Expired "Work 1" starts the phase after the expired one, i.e., "Break 1".
    rem pomodoro.cmd "Break 2" starts the given phase, and pomodoro.cmd starts "Work 1".
+   setlocal
+   set     "WORK_1=Work 1"
+   set    "BREAK_1=Break 1"
+   set     "WORK_2=Work 2"
+   set    "BREAK_2=Break 2"
+   set     "WORK_3=Work 3"
+   set    "BREAK_3=Break 3"
+   set     "WORK_4=Work 4"
+   set "LONG_BREAK=Long break"
    set "expired="
    set "phase="
-   if /i "%~1"=="Expired" (set "expired=%~2") else if "%~1"=="" (set "phase=Work 1") else set "phase=%~1"
-   call :next "Work 1"     25m "Long break"
-   call :next "Break 1"    5m  "Work 1"
-   call :next "Work 2"     25m "Break 1"
-   call :next "Break 2"    5m  "Work 2"
-   call :next "Work 3"     25m "Break 2"
-   call :next "Break 3"    5m  "Work 3"
-   call :next "Work 4"     25m "Break 3"
-   call :next "Long break" 15m "Work 4"
+   if /i "%~1"=="Expired" (set "expired=%~2") else if "%~1"=="" (set "phase=%WORK_1%") else set "phase=%~1"
+   call :next "%WORK_1%"     25m "%LONG_BREAK%"
+   call :next "%BREAK_1%"    5m  "%WORK_1%"
+   call :next "%WORK_2%"     25m "%BREAK_1%"
+   call :next "%BREAK_2%"    5m  "%WORK_2%"
+   call :next "%WORK_3%"     25m "%BREAK_2%"
+   call :next "%BREAK_3%"    5m  "%WORK_3%"
+   call :next "%WORK_4%"     25m "%BREAK_3%"
+   call :next "%LONG_BREAK%" 15m "%WORK_4%"
    exit /b 0
 
    rem Starts the given phase timer if it is the phase to start, or the expired timer is the previous phase.
@@ -526,7 +535,8 @@ A new timer takes the options not set on the command line from the timer window 
 Other timers can be used during the Pomodoro cycle, as `pomodoro.cmd` ignores timers with other titles. Do not use the phase titles, e.g., `Work 1`, for other timers. Other timers take the options from the timer window whose context menu was used most recently too, which can be a phase timer, so set the options that differ explicitly, e.g., `--close-when-expired off`.
 
 - To wait for a confirmation before each phase, add [`--start-paused`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--start-paused) `on` (`-sp on`) before `%2` on the `Hourglass.exe` line in `:run`, as the timer input must come last, and the next phase starts paused until resumed.
-- To stop after a single round, replace `"Long break"` at the end of the `call :next "Work 1"` line with `""`, so no expired phase timer starts `Work 1`, while `pomodoro.cmd` still starts it.
+- To rename a phase, change its title in its `set` line at the top, e.g., `set "WORK_1=Focus 1"`. Keep all phase titles unique, as an expired phase starts every phase that follows a phase with its title.
+- To stop after a single round, replace `"%LONG_BREAK%"` at the end of the `call :next "%WORK_1%"` line with `""`, so no expired phase timer starts `Work 1`, while `pomodoro.cmd` still starts it.
 - To stop the Pomodoro cycle, close the current phase timer without saving it, e.g., uncheck **Save this timer on close** in the close confirmation. **Stop**, and closing with the **Save timer on closing** option ([`--save-timer-on-closing`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--save-timer-on-closing), `-sc`) on (default), keep the running phase timer as a [saved](#how-do-i-save-a-timer) timer, which still expires and starts the next phase, so clear it then with **Clear saved timers** in the **Saved timers** submenu, which clears all the saved timers. Alternatively, pause the app until the phase expires, e.g., by clicking the **Run app on timer events...** menu item check mark, as only `Expired` runs the app.
 
 > [!NOTE]
