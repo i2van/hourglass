@@ -10,7 +10,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Windows;
 
 using Hourglass.Extensions;
 using Hourglass.Properties;
@@ -89,7 +88,15 @@ public sealed class ErrorManager : Manager
         }
         finally
         {
-            Application.Current?.Shutdown(1);
+            // The dispatcher does not run after an unhandled exception, so the app shutdown would never be processed.
+            try
+            {
+                NotificationAreaIconManager.Instance.Dispose();
+            }
+            finally
+            {
+                Environment.Exit(1);
+            }
         }
     }
 
