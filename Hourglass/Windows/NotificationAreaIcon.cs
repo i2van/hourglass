@@ -685,6 +685,13 @@ public partial class NotificationAreaIcon : IDisposable
                 window.Timer.Update();
             }
 
+            // The update can process window messages, e.g., when the timer expires, so the menu could have been
+            // displayed again or disposed, which disposes the menu items being enumerated.
+            if (menuItem.Parent is null)
+            {
+                return;
+            }
+
             menuItem.Text = timerMenuItemTextGenerator.Value(window);
             RestoreMenuItemIcon(menuItem);
         }
