@@ -1,9 +1,11 @@
 ﻿<Project Sdk="WixToolset.Sdk">
   <PropertyGroup>
     <AcceptEula>wix7</AcceptEula>
-    <OutputName>HourglassInstaller</OutputName>
+    <OutputName>HourglassInstaller-$(PublishArch)-$(DisplayVersion)</OutputName>
     <OutputType>Bundle</OutputType>
     <InstallerPlatform>$(PublishArch)</InstallerPlatform>
+    <OutputPath>bin\$(PublishArch)\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>obj\$(PublishArch)\$(Configuration)\</IntermediateOutputPath>
     <DefineConstants>HourglassDir=$(MSBuildThisFileDirectory)..\Hourglass\;CurrentYear=$(CurrentYear);DisplayVersion=$(DisplayVersion);Version=$(Version)</DefineConstants>
   </PropertyGroup>
   <PropertyGroup>

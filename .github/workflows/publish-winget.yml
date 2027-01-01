@@ -30,11 +30,15 @@ jobs:
             $tag = $release.tag_name
           }
 
-          $asset = $release.assets | Where-Object { $_.name -eq 'HourglassInstaller.exe' }
-          if (-not $asset) { Write-Error 'HourglassInstaller.exe not found in release assets'; exit 1 }
+          $urls = foreach ($arch in 'x86', 'x64', 'arm64') {
+            $name = "HourglassInstaller-$arch-$tag.exe"
+            $asset = $release.assets | Where-Object { $_.name -eq $name }
+            if (-not $asset) { Write-Error "$name not found in release assets"; exit 1 }
+            $asset.browser_download_url
+          }
 
-          "version=$tag"             >> $env:GITHUB_OUTPUT
-          "url=$($asset.browser_download_url)" >> $env:GITHUB_OUTPUT
+          "version=$tag" >> $env:GITHUB_OUTPUT
+          "urls=$urls"   >> $env:GITHUB_OUTPUT
 
       - name: Install komac
         shell: pwsh
@@ -45,7 +49,7 @@ jobs:
           gh release download --repo russellbanks/Komac --pattern 'komac-[0-9]*-x86_64-pc-windows-msvc.exe' --output (Join-Path $dir 'komac.exe')
           $dir >> $env:GITHUB_PATH
 
-      # HourglassInstaller.exe installs per-machine, but komac (up to 2.17.2) doesn't read the WiX 7 bundle scope and emits Scope: user,
+      # Hourglass installers install per-machine, but komac (up to 2.17.2) doesn't read the WiX 7 bundle scope and emits Scope: user,
       # which makes winget upgrade fail with "Installer scope does not match currently installed scope: User != Machine".
       # See https://github.com/i2van/hourglass/issues/163, fixed in https://github.com/russellbanks/Komac/pull/1999 (unreleased as of komac 2.17.2).
       - name: Publish ${{ steps.release.outputs.version }} to winget
@@ -60,9 +64,10 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
 
           $output = Join-Path $env:RUNNER_TEMP 'manifests'
+          $urls = '${{ steps.release.outputs.urls }}' -split ' '
 
           komac sync-fork
-          komac update i2van.hourglass --version '${{ steps.release.outputs.version }}' --urls '${{ steps.release.outputs.url }}' --exit --output $output
+          komac update i2van.hourglass --version '${{ steps.release.outputs.version }}' --urls $urls --exit --output $output
 
           $manifest = Get-ChildItem $output -Recurse -Filter '*.installer.yaml' | Select-Object -First 1 -ExpandProperty FullName
           if (-not $manifest) { Write-Error 'Installer manifest not found'; exit 1 }

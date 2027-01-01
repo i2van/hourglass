@@ -4,6 +4,8 @@
     <OutputName>Hourglass</OutputName>
     <SuppressValidation>true</SuppressValidation>
     <InstallerPlatform>$(PublishArch)</InstallerPlatform>
+    <OutputPath>bin\$(PublishArch)\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>obj\$(PublishArch)\$(Configuration)\</IntermediateOutputPath>
     <HourglassDir>$(MSBuildThisFileDirectory)..\Hourglass\</HourglassDir>
     <HourglassPublishDir>$(HourglassDir)bin\$(Configuration)\publish\$(PublishArch)\</HourglassPublishDir>
     <DefineConstants>Version=$(Version);HourglassDir=$(HourglassDir);HourglassPublishDir=$(HourglassPublishDir)</DefineConstants>

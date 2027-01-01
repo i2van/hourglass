@@ -11,17 +11,15 @@
     <!-- Specify a "sensible default" install location -->
     <Variable Name="InstallFolder" Type="formatted" Value="[ProgramFiles6432Folder]Hourglass" />
     <Variable Name="HourglassInstalled" Type="numeric" Value="0" />
-    <Variable Name="HourglassExePath" Type="formatted" Value="[InstallFolder]\Hourglass.exe" />
     <Variable Name="DisplayVersion" Type="string" Value="$(var.DisplayVersion)" />
 
     <util:RegistrySearch Id="HourglassInstallSearch" Root="HKLM" Key="$(var.AppPathsKey)" Variable="HourglassInstalled" Result="exists" />
-    <util:RegistrySearch Id="HourglassExePathSearch" Root="HKLM" Key="$(var.AppPathsKey)" Variable="HourglassExePath" Result="value" />
     <util:RegistrySearch Id="HourglassInstallFolderSearch" Root="HKLM" Key="$(var.AppPathsKey)" Value="Path" Variable="InstallFolder" Result="value" />
 
     <bal:Condition Condition="VersionNT >= v10.0" Message="[WixBundleName] requires Windows 10 or later." />
 
     <BootstrapperApplication>
-      <bal:WixStandardBootstrapperApplication LicenseFile="MIT.rtf" LogoFile="Logo.png" Theme="rtfLicense" ThemeFile="Theme.xml" LocalizationFile="Theme.wxl" LaunchTarget="explorer.exe" LaunchArguments="&quot;[HourglassExePath]&quot;" />
+      <bal:WixStandardBootstrapperApplication LicenseFile="MIT.rtf" LogoFile="Logo.png" Theme="rtfLicense" ThemeFile="Theme.xml" LocalizationFile="Theme.wxl" LaunchTarget="explorer.exe" LaunchArguments="Hourglass.exe" LaunchWorkingFolder="[InstallFolder]" />
     </BootstrapperApplication>
     <Chain>
       <MsiPackage Id="HourglassSetup" SourceFile="$(var.Hourglass.Setup.TargetPath)">

@@ -1,0 +1,91 @@
+name: release
+
+# Publishes the version from Directory.Build.props. Run it manually from the Actions tab.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+env:
+  NAME: Hourglass
+  GH_TOKEN: ${{github.token}}
+  GH_REPO: ${{github.repository}}
+
+jobs:
+  version:
+    runs-on: windows-latest
+
+    outputs:
+      version: ${{steps.version.outputs.version}}
+
+    steps:
+
+    - name: Check out ${{env.NAME}}
+      uses: actions/checkout@v7.0.1
+
+    # The release version has no trailing .0, see DisplayVersion in Directory.Build.props
+    - name: Get ${{env.NAME}} version
+      id: version
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        $fullVersion = ([xml](Get-Content Directory.Build.props -Raw)).SelectSingleNode('/Project/PropertyGroup/Version').InnerText.Trim()
+        if ($fullVersion -notmatch '^(\d+\.\d+\.\d+)\.0$') { throw "Version '$fullVersion' is not valid." }
+        $version = $Matches[1]
+        $latestVersion = ([xml](Get-Content latest.xml -Raw)).UpdateInfo.LatestVersion
+        if ($latestVersion -ne $fullVersion) { throw "Version $fullVersion differs from $latestVersion in latest.xml. Run Update-Version.ps1." }
+        $tags = @(gh api "repos/$env:GH_REPO/git/matching-refs/tags/$version" --jq '.[].ref')
+        if ($tags -contains "refs/tags/$version") { throw "Version $version is already released. Change it in latest.xml and run Update-Version.ps1." }
+        "version=$version" >> $env:GITHUB_OUTPUT
+
+  build:
+    needs: version
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+      pull-requests: write
+
+  release:
+    needs: [version, build]
+    runs-on: windows-latest
+
+    # Creates the tag and the release.
+    permissions:
+      contents: write
+
+    env:
+      VERSION: ${{needs.version.outputs.version}}
+
+    steps:
+
+    - name: Check out ${{env.NAME}}
+      uses: actions/checkout@v7.0.1
+
+    - name: Download ${{env.NAME}} ${{env.VERSION}}
+      uses: actions/download-artifact@v8.0.2
+      with:
+        pattern: '*-${{env.VERSION}}*'
+        path: artifacts
+        merge-multiple: true
+        skip-decompress: true
+
+    # publish-winget.yml looks for the installers by their names.
+    - name: Release ${{env.NAME}} ${{env.VERSION}}
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        $assets = foreach ($arch in 'x86', 'x64', 'arm64') {
+          "artifacts/${env:NAME}Installer-$arch-$env:VERSION.exe"
+          foreach ($name in "${env:NAME}Portable", 'ShowCommandLine') {
+            "artifacts/$name-$arch-$env:VERSION.7z"
+            "artifacts/$name-$arch-$env:VERSION.zip"
+          }
+        }
+        $missing = @($assets | Where-Object { -not (Test-Path $_ -PathType Leaf) })
+        if ($missing) { throw "Not found: $($missing -join ', ')" }
+
+        # The release notes are the changes from README.md followed by the link to all the commits since the previous release.
+        $notes = [regex]::Match((Get-Content README.md -Raw), '(?ms)^## Hourglass Changes.*').Value.Trim()
+        if (-not $notes) { throw 'Hourglass changes are not found in README.md.' }
+        $previousVersion = gh release view --json tagName --jq .tagName
+        Set-Content notes.md "$notes`n`n**Full Changelog**: $env:GITHUB_SERVER_URL/$env:GH_REPO/compare/$previousVersion...$env:VERSION"
+
+        gh release create $env:VERSION $assets --target $env:GITHUB_SHA --title $env:VERSION --notes-file notes.md

@@ -4,21 +4,88 @@ permissions:
   contents: read
   pull-requests: write
 
-on: [push, pull_request, workflow_dispatch]
+# release.yml calls the workflow.
+on: [push, pull_request, workflow_dispatch, workflow_call]
 
 env:
   NAME: Hourglass
-  NAUDIO_ARTIFACT: NAudioHourglassPack
   CONFIG: Release
   CONFIG_PORTABLE: Release Portable
-  FW: net11.0-windows
-  ARCH: x64
   COMPRESSION_LEVEL: 9
   RETENTION_DAYS: 30
 
 jobs:
+  test:
+    name: test (${{matrix.arch}})
+    runs-on: ${{matrix.runner}}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86
+            runner: windows-latest
+          - arch: x64
+            runner: windows-latest
+          - arch: arm64
+            runner: windows-11-arm
+
+    steps:
+
+    # Check out
+
+    - name: Check out ${{env.NAME}}
+      uses: actions/checkout@v7.0.1
+
+    # Set up
+
+    # Tests run on the architecture of the SDK.
+    - name: Setup .NET ${{matrix.arch}}
+      uses: actions/setup-dotnet@v6.1.0
+      with:
+        global-json-file: global.json
+        architecture: ${{matrix.arch}}
+
+    # Restore
+
+    - name: Restore ${{env.NAME}}.slnx
+      run: dotnet restore ${{env.NAME}}.slnx
+
+    # Build
+
+    - name: Build ${{env.NAME}} ${{env.CONFIG_PORTABLE}}
+      run: dotnet build ${{env.NAME}}.slnx --configuration "${{env.CONFIG_PORTABLE}}"
+
+    # Test
+
+    # The runner is UTC; time zone out-of-range tests are skipped without a nonzero UTC offset.
+    - name: Set non-UTC time zone
+      run: tzutil /s "Tokyo Standard Time"
+
+    - name: Test ${{env.NAME}} ${{env.CONFIG_PORTABLE}}
+      timeout-minutes: 15
+      run: dotnet test --solution ${{env.NAME}}.slnx --configuration "${{env.CONFIG_PORTABLE}}" --no-build --report-trx --results-directory "TestResults/${{env.CONFIG_PORTABLE}}"
+
+    - name: Create ${{env.NAME}} ${{env.CONFIG_PORTABLE}} test report
+      uses: dorny/test-reporter@v3.3.3
+      if: ${{success() || failure()}}
+      with:
+        name: tests (${{matrix.arch}})
+        path: '**/*.trx'
+        reporter: dotnet-trx
+
   build:
+    name: build (${{matrix.arch}})
+    needs: test
     runs-on: windows-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86, x64, arm64]
+
+    env:
+      ARCH: ${{matrix.arch}}
 
     steps:
 
@@ -34,96 +101,86 @@ jobs:
       with:
         global-json-file: global.json
 
-    # Restore
+    # Version for the artifact names
 
-    - name: Restore ${{env.NAME}}.slnx
-      run: dotnet restore ${{env.NAME}}.slnx
-
-    # Build
-
-    - name: Build ${{env.NAME}} ${{env.CONFIG_PORTABLE}}
-      run: dotnet build ${{env.NAME}}.slnx --configuration "${{env.CONFIG_PORTABLE}}"
-
-    # Builds the installer too.
-    - name: Build ${{env.NAME}} ${{env.CONFIG}}
-      run: dotnet build ${{env.NAME}}.slnx --configuration "${{env.CONFIG}}" -p:PublishArch=${{env.ARCH}}
-
-    # Test
-
-    # The runner is UTC; time zone out-of-range tests are skipped without a nonzero UTC offset.
-    - name: Set non-UTC time zone
-      run: tzutil /s "Tokyo Standard Time"
-
-    - name: Test ${{env.NAME}} ${{env.CONFIG_PORTABLE}}
-      run: dotnet test --solution ${{env.NAME}}.slnx --configuration "${{env.CONFIG_PORTABLE}}" --no-build --report-trx --results-directory "TestResults/${{env.CONFIG_PORTABLE}}"
-
-    - name: Create ${{env.NAME}} ${{env.CONFIG_PORTABLE}} test report
-      uses: dorny/test-reporter@v3.3.3
-      if: ${{success() || failure()}}
-      with:
-        name: tests
-        path: '**/*.trx'
-        reporter: dotnet-trx
-
-    # Restore the runner time zone, so the artifact zip entry times are UTC.
-    - name: Restore UTC time zone
-      run: tzutil /s "UTC"
+    - name: Get ${{env.NAME}} version
+      run: |
+        $version = dotnet msbuild ${{env.NAME}}/${{env.NAME}}.csproj -getProperty:DisplayVersion -nologo
+        if ($LASTEXITCODE -or -not $version) { throw 'Getting version failed.' }
+        "VERSION=$version" >> $env:GITHUB_ENV
 
     # Publish single-file executables to bin/<Config>/publish/<Arch>
     # The Hourglass folder also gets DLLs which can't be bundled, see KeepMixedModeAssembliesOutOfBundle in Directory.Build.targets
 
-    - name: Publish ${{env.NAME}} ${{env.CONFIG_PORTABLE}} executable
+    - name: Publish ${{env.NAME}} ${{env.CONFIG_PORTABLE}}
       run: dotnet publish ${{env.NAME}}/${{env.NAME}}.csproj --configuration "${{env.CONFIG_PORTABLE}}" -p:PublishArch=${{env.ARCH}}
 
-    - name: Publish ShowCommandLine ${{env.CONFIG}} executables
+    - name: Publish ShowCommandLine ${{env.CONFIG}}
       run: |
         $PSNativeCommandUseErrorActionPreference = $true
         dotnet publish Tools/ShowCommandLine/ShowCommandLine.csproj --configuration ${{env.CONFIG}} -p:PublishArch=${{env.ARCH}}
         dotnet publish Tools/ShowCommandLineConsole/ShowCommandLineConsole.csproj --configuration ${{env.CONFIG}} -p:PublishArch=${{env.ARCH}}
 
+    # Publishes the installed Hourglass too.
+    - name: Build ${{env.NAME}} ${{env.CONFIG}} installer
+      run: dotnet build ${{env.NAME}}.Bundle/${{env.NAME}}.Bundle.wixproj --configuration ${{env.CONFIG}} -p:PublishArch=${{env.ARCH}}
+
+    # The archives are solid and the dictionary is larger than all the files of any of them (up to 216 MB), so the runtime bundled into both ShowCommandLine executables is stored once.
+    # LZMA without BCJ/BCJ2 filters compresses best: the bundles are mostly managed code.
+    - name: Compress
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        $dictionarySize = 256MB
+        $folders = [ordered]@{
+          '${{env.NAME}}Portable' = '${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/publish/${{env.ARCH}}'
+          'ShowCommandLine'       = 'Tools/ShowCommandLine/bin/${{env.CONFIG}}/publish/${{env.ARCH}}'
+        }
+        foreach ($name in $folders.Keys) {
+          $size = (Get-ChildItem $folders[$name] -File -Recurse | Measure-Object Length -Sum).Sum
+          if ($size -gt $dictionarySize) { throw "$name files ($size bytes) do not fit the 7z dictionary ($dictionarySize bytes). Increase it." }
+          7z a -t7z "artifacts/$name-${{env.ARCH}}-${{env.VERSION}}.7z" "./$($folders[$name])/*" -mx=9 -m0=LZMA "-md=${dictionarySize}b" -mfb=273 -mmc=1000000 -ms=on -mf=off -bsp0
+        }
+
     # Upload artifacts
 
-    - name: Publish ${{env.NAME}} ${{env.CONFIG}} Installer
+    - name: Upload ${{env.NAME}} ${{env.CONFIG}} installer
       uses: actions/upload-artifact@v7.0.2
       with:
-        path: |
-          ${{env.NAME}}.Bundle/bin/${{env.ARCH}}/${{env.CONFIG}}/${{env.NAME}}Installer.exe
+        path: ${{env.NAME}}.Bundle/bin/${{env.ARCH}}/${{env.CONFIG}}/${{env.NAME}}Installer-${{env.ARCH}}-${{env.VERSION}}.exe
         archive: false
+        if-no-files-found: error
         retention-days: ${{env.RETENTION_DAYS}}
 
-    - name: Publish ${{env.NAME}} ${{env.CONFIG_PORTABLE}}
+    - name: Upload ${{env.NAME}} ${{env.CONFIG_PORTABLE}} 7z
       uses: actions/upload-artifact@v7.0.2
       with:
-        name: ${{env.NAME}}Portable
+        path: artifacts/${{env.NAME}}Portable-${{env.ARCH}}-${{env.VERSION}}.7z
+        archive: false
+        if-no-files-found: error
+        retention-days: ${{env.RETENTION_DAYS}}
+
+    - name: Upload ${{env.NAME}} ${{env.CONFIG_PORTABLE}} zip
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: ${{env.NAME}}Portable-${{env.ARCH}}-${{env.VERSION}}
         path: ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/publish/${{env.ARCH}}/*
         compression-level: ${{env.COMPRESSION_LEVEL}}
+        if-no-files-found: error
         retention-days: ${{env.RETENTION_DAYS}}
 
-    - name: Publish ShowCommandLine ${{env.CONFIG}}
+    - name: Upload ShowCommandLine ${{env.CONFIG}} 7z
       uses: actions/upload-artifact@v7.0.2
       with:
-        name: ShowCommandLine
+        path: artifacts/ShowCommandLine-${{env.ARCH}}-${{env.VERSION}}.7z
+        archive: false
+        if-no-files-found: error
+        retention-days: ${{env.RETENTION_DAYS}}
+
+    - name: Upload ShowCommandLine ${{env.CONFIG}} zip
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: ShowCommandLine-${{env.ARCH}}-${{env.VERSION}}
         path: Tools/ShowCommandLine/bin/${{env.CONFIG}}/publish/${{env.ARCH}}/*
         compression-level: ${{env.COMPRESSION_LEVEL}}
-        retention-days: ${{env.RETENTION_DAYS}}
-
-    - name: Publish ${{env.NAUDIO_ARTIFACT}}
-      uses: actions/upload-artifact@v7.0.2
-      with:
-        name: ${{env.NAUDIO_ARTIFACT}}
-        path: |
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/Hourglass.NAudio.dll
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/Microsoft.Win32.Registry.dll
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/NAudio.dll
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/NAudio.Core.dll
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/NAudio.Vorbis.dll
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/NAudio.Wasapi.dll
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/NAudio.WinMM.dll
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/NVorbis.dll
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/System.Buffers.dll
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/System.Memory.dll
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/System.Numerics.Vectors.dll
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/System.Runtime.CompilerServices.Unsafe.dll
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/System.ValueTuple.dll
-        compression-level: ${{env.COMPRESSION_LEVEL}}
+        if-no-files-found: error
         retention-days: ${{env.RETENTION_DAYS}}

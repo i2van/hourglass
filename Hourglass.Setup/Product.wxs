@@ -1,7 +1,8 @@
 ﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-    <Package Name="Hourglass" Language="1033" Version="$(var.Version)" Manufacturer="Chris Dziemborowicz, Ivan Ivon" UpgradeCode="172d3713-8820-4374-8195-3e2374e7724f" InstallerVersion="200" Compressed="yes" Scope="perMachine">
+    <Package Name="Hourglass" Language="1033" Version="$(var.Version)" Manufacturer="Chris Dziemborowicz, Ivan Ivon" UpgradeCode="172d3713-8820-4374-8195-3e2374e7724f" InstallerVersion="500" Compressed="yes" Scope="perMachine">
         <Icon Id="AppIcon.exe" SourceFile="$(var.HourglassDir)Resources\AppIcon.ico" />
-        <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+        <!-- The same version upgrade replaces the installation of the other architecture. -->
+        <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
         <MediaTemplate EmbedCab="yes" />
         <Property Id="ARPPRODUCTICON" Value="AppIcon.exe" />
         <Property Id="ApplicationFolderName" Value="Hourglass" />

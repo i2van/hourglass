@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows;
 using System.Windows.Interop;
 
@@ -28,6 +29,8 @@ public sealed partial class DialogZOrderManager : Manager
 
     private static readonly IntPtr HwndTopmost = new(-1);
     private static readonly IntPtr HwndNoTopmost = new(-2);
+
+    private readonly Lock _dialogsLock = new();
 
     /// <summary>
     /// The handles of the dialogs, which may be shown on different threads, mapped to the handles of their logical
@@ -94,7 +97,7 @@ public sealed partial class DialogZOrderManager : Manager
     /// while the dialog is in the foreground.</param>
     public void Register(IntPtr handle, IntPtr logicalOwner = default)
     {
-        lock (_dialogs)
+        lock (_dialogsLock)
         {
             _dialogs[handle] = logicalOwner;
         }
@@ -106,7 +109,7 @@ public sealed partial class DialogZOrderManager : Manager
     /// <param name="handle">The handle of the dialog or the owner of the dialog.</param>
     public void Unregister(IntPtr handle)
     {
-        lock (_dialogs)
+        lock (_dialogsLock)
         {
             _dialogs.Remove(handle);
         }
@@ -133,7 +136,7 @@ public sealed partial class DialogZOrderManager : Manager
     {
         Dictionary<IntPtr, IntPtr> dialogs;
 
-        lock (_dialogs)
+        lock (_dialogsLock)
         {
             if (_dialogs.Count == 0)
             {

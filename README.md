@@ -32,7 +32,18 @@ Run `hourglass` [`-h`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhour
 
 ## Prerequisites
 
-- [.NET Framework 4.8.1](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net481) (click [here](https://dotnet.microsoft.com/en-us/download/dotnet-framework/thank-you/net481-web-installer) to download the runtime Web Installer)
+- Windows 10 or later, x86, x64 or ARM64.
+- No .NET installation is required: **Hourglass** is self-contained.
+
+## Downloads
+
+Every [release](https://github.com/i2van/hourglass/releases/latest) contains the following files, where `<arch>` is `x64`, `x86` or `arm64`. Use `x64` if unsure.
+
+| File                                              | Description                                                                                                                                   |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HourglassInstaller-<arch>-<version>.exe`         | **Hourglass** installer                                                                                                                       |
+| `HourglassPortable-<arch>-<version>.7z` or `.zip` | **Hourglass Portable**. Both archives have the same content; `.7z` is smaller                                                                 |
+| `ShowCommandLine-<arch>-<version>.7z` or `.zip`   | Apps to [test the timer event app command line](https://github.com/i2van/hourglass/blob/main/FAQ.md#testing-the-timer-event-app-command-line) |
 
 ## Hourglass Changes
 
@@ -66,23 +77,7 @@ winget uninstall -e --id i2van.hourglass
 
 ### Portable
 
-#### Ngen Support
-
-Processing **Hourglass** with the [Native Image Generator (Ngen.exe)](https://learn.microsoft.com/en-us/dotnet/framework/tools/ngen-exe-native-image-generator) speeds up **Hourglass** startup.
-
-To run the script as an **administrator**, press `Win`+`X` and select **Windows PowerShell (Admin)** or **Command Prompt (Admin)**. Paste the script's full path into the open console and execute one of the following:
-
-- Generate native images for **Hourglass** and its dependencies and install them in the native image cache:
-
-```shell
-ngen-Hourglass.bat install
-```
-
-- Delete the native images of **Hourglass** and its dependencies from the native image cache:
-
-```shell
-ngen-Hourglass.bat uninstall
-```
+- Keep the DLL files next to `Hourglass.exe`.
 
 ### Command-line
 
@@ -110,7 +105,7 @@ See [command-line usage](https://github.com/i2van/hourglass/blob/main/Hourglass/
 
 ### UI
 
-- Uses a [Windows Task Dialog](https://learn.microsoft.com/en-us/windows/win32/controls/task-dialogs-overview) instead of a message box ([GitHub](https://github.com/kpreisser/TaskDialog)).
+- Uses a [Windows Task Dialog](https://learn.microsoft.com/en-us/windows/win32/controls/task-dialogs-overview) instead of a message box.
 - The **Command-line usage** dialog can be accessed from the **About** dialog and vice versa.
 - The **Command-line usage** dialog supports [incremental search](https://github.com/i2van/hourglass/blob/main/FAQ.md#how-do-i-search-in-the-command-line-usage-dialog) with match highlighting: press `/`, `Ctrl`+`F` or `F3` to open the search bar, `Enter`/`F3` and `Shift`+`Enter`/`Shift`+`F3` to navigate matches, `Escape` to close.
 - The new **Accent** theme uses the [Windows accent color](https://support.microsoft.com/en-us/windows/personalize-your-colors-in-windows-3290d30f-d064-5cfe-6470-2fe9c6533e37) and updates automatically when the accent color changes. This is the default theme.
@@ -192,8 +187,8 @@ See [command-line usage](https://github.com/i2van/hourglass/blob/main/Hourglass/
 - The timer window pops up on the current virtual desktop.
 - A double-click on the progress border toggles full screen.
 - The sound file can be placed in the `%LOCALAPPDATA%\Hourglass`, `%LOCALAPPDATA%\Hourglass\Sounds`, `%APPDATA%\Hourglass` or `%APPDATA%\Hourglass\Sounds` directories. It can be a symbolic link created by the `mklink` system command.
-- [NAudioHourglassPack](https://github.com/i2van/hourglass/blob/main/FAQ.md#what-should-i-do-if-there-is-no-notification-sound) can be used for playing sounds on Windows with no [Windows Media Player](https://en.wikipedia.org/wiki/Windows_Media_Player) installed.
-- The `.ogg` sound file format is supported.
+- The included [NAudio](https://github.com/naudio/NAudio) player can be [enabled](https://github.com/i2van/hourglass/blob/main/FAQ.md#what-should-i-do-if-there-is-no-notification-sound) for playing sounds on Windows with no [Windows Media Player](https://en.wikipedia.org/wiki/Windows_Media_Player) installed.
+- The `.aif`, `.aiff` and `.ogg` sound file formats are supported.
 
 ### Misc
 
