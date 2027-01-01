@@ -11,7 +11,6 @@ env:
   NAME: Hourglass
   CONFIG: Release
   CONFIG_PORTABLE: Release Portable
-  COMPRESSION_LEVEL: 9
   RETENTION_DAYS: 30
 
 jobs:
@@ -125,8 +124,9 @@ jobs:
     - name: Build ${{env.NAME}} ${{env.CONFIG}} installer
       run: dotnet build ${{env.NAME}}.Bundle/${{env.NAME}}.Bundle.wixproj --configuration ${{env.CONFIG}} -p:PublishArch=${{env.ARCH}}
 
-    # The archives are solid and the dictionary is larger than all the files of any of them (up to 216 MB), so the runtime bundled into both ShowCommandLine executables is stored once.
+    # The 7z archives are solid and the dictionary is larger than all the files of any of them (up to 216 MB), so the runtime bundled into both ShowCommandLine executables is stored once.
     # LZMA without BCJ/BCJ2 filters compresses best: the bundles are mostly managed code.
+    # 7-Zip makes smaller zip archives than upload-artifact does.
     - name: Compress
       run: |
         $PSNativeCommandUseErrorActionPreference = $true
@@ -139,6 +139,7 @@ jobs:
           $size = (Get-ChildItem $folders[$name] -File -Recurse | Measure-Object Length -Sum).Sum
           if ($size -gt $dictionarySize) { throw "$name files ($size bytes) do not fit the 7z dictionary ($dictionarySize bytes). Increase it." }
           7z a -t7z "artifacts/$name-${{env.ARCH}}-${{env.VERSION}}.7z" "./$($folders[$name])/*" -mx=9 -m0=LZMA "-md=${dictionarySize}b" -mfb=273 -mmc=1000000 -ms=on -mf=off -bsp0
+          7z a -tzip "artifacts/$name-${{env.ARCH}}-${{env.VERSION}}.zip" "./$($folders[$name])/*" -mx=9 -mm=Deflate -bsp0
         }
 
     # Upload artifacts
@@ -162,9 +163,8 @@ jobs:
     - name: Upload ${{env.NAME}} ${{env.CONFIG_PORTABLE}} zip
       uses: actions/upload-artifact@v7.0.2
       with:
-        name: ${{env.NAME}}Portable-${{env.ARCH}}-${{env.VERSION}}
-        path: ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/publish/${{env.ARCH}}/*
-        compression-level: ${{env.COMPRESSION_LEVEL}}
+        path: artifacts/${{env.NAME}}Portable-${{env.ARCH}}-${{env.VERSION}}.zip
+        archive: false
         if-no-files-found: error
         retention-days: ${{env.RETENTION_DAYS}}
 
@@ -179,8 +179,7 @@ jobs:
     - name: Upload ShowCommandLine ${{env.CONFIG}} zip
       uses: actions/upload-artifact@v7.0.2
       with:
-        name: ShowCommandLine-${{env.ARCH}}-${{env.VERSION}}
-        path: Tools/ShowCommandLine/bin/${{env.CONFIG}}/publish/${{env.ARCH}}/*
-        compression-level: ${{env.COMPRESSION_LEVEL}}
+        path: artifacts/ShowCommandLine-${{env.ARCH}}-${{env.VERSION}}.zip
+        archive: false
         if-no-files-found: error
         retention-days: ${{env.RETENTION_DAYS}}
