@@ -11,7 +11,7 @@ Visit the [original Hourglass site](https://chris.dziemborowicz.com/apps/hourgla
 ## Hourglass Command-line Example
 
 ```shell
-hourglass -n on -a on -g on -c on -st on -v on -w minimized -i left+title -t "Timer 1" 1h23
+start hourglass -n on -a on -g on -c on -st on -v on -w minimized -i left+title -t "Timer 1" 1h23
 ```
 
 creates
@@ -28,7 +28,7 @@ creates
   - initially minimized: [`-w`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--window-state) `minimized`
   - has the time left and the timer name displayed in the title: [`-i`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--window-title) `left+title`
 
-Run `hourglass` [`-h`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--help) to display the **Hourglass** [command-line reference](https://github.com/i2van/hourglass/blob/main/Hourglass/Resources/Usage.txt) or click **Hourglass command-line usage** in the **About Hourglass** dialog.
+Run `start hourglass` [`-h`](https://github.com/search?type=code&q=repo%3Ai2van%2Fhourglass+path%3AHourglass%2FResources%2FUsage.txt+--help) to display the **Hourglass** [command-line reference](https://github.com/i2van/hourglass/blob/main/Hourglass/Resources/Usage.txt) or click **Hourglass command-line usage** in the **About Hourglass** dialog.
 
 ## Prerequisites
 
@@ -49,7 +49,10 @@ Every [release](https://github.com/i2van/hourglass/releases/latest) contains the
 
 ### Installer
 
-- Adds the **Hourglass** executable path to the [Windows App Paths](https://learn.microsoft.com/en-us/windows/win32/shell/app-registration#using-the-app-paths-subkey), so the **Hourglass** [command line](https://github.com/i2van/hourglass/blob/main/Hourglass/Resources/Usage.txt) is available out of the box.
+- Adds the **Hourglass** executable path to the [Windows App Paths](https://learn.microsoft.com/en-us/windows/win32/shell/app-registration#using-the-app-paths-subkey), so the **Hourglass** [command line](https://github.com/i2van/hourglass/blob/main/Hourglass/Resources/Usage.txt) is available out of the box:
+  - **Run** dialog (`Win+R`): `hourglass -t "Timer 1" 5m`
+  - Command Prompt: `start hourglass -t "Timer 1" 5m`
+  - PowerShell, with the arguments in single quotes: `start hourglass '-t "Timer 1" 5m'`
 
 ### WinGet
 
