@@ -3,7 +3,7 @@
         <Icon Id="AppIcon.exe" SourceFile="$(var.HourglassDir)Resources\AppIcon.ico" />
         <!-- The same version upgrade replaces the installation of the other architecture. -->
         <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
-        <MediaTemplate EmbedCab="yes" />
+        <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
         <Property Id="ARPPRODUCTICON" Value="AppIcon.exe" />
         <Property Id="ApplicationFolderName" Value="Hourglass" />
         <Property Id="ApplicationExe" Value="Hourglass.exe" />
