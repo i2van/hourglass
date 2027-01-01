@@ -12,18 +12,19 @@
     <BuildDependency Project="Hourglass.Setup/Hourglass.Setup.wixproj" />
     <BuildType Solution="Debug Portable|*" Project="Debug" />
     <BuildType Solution="Release Portable|*" Project="Release" />
-    <Platform Project="x86" />
+    <Platform Project="x64" />
     <Build Solution="Debug|*" />
     <Build Solution="Release|*" />
   </Project>
   <Project Path="Hourglass.Setup/Hourglass.Setup.wixproj">
+    <BuildDependency Project="Hourglass/Hourglass.csproj" />
     <BuildType Solution="Debug Portable|*" Project="Debug" />
     <BuildType Solution="Release Portable|*" Project="Release" />
-    <Platform Project="x86" />
+    <Platform Project="x64" />
     <Build Solution="Debug|*" />
     <Build Solution="Release|*" />
   </Project>
-  <Project Path="Hourglass.Test/Hourglass.Test.csproj">
+  <Project Path="Hourglass.Tests/Hourglass.Tests.csproj">
     <BuildType Solution="Debug Portable|*" Project="Debug" />
     <BuildType Solution="Release Portable|*" Project="Release" />
     <Build Solution="Debug|x86" Project="false" />

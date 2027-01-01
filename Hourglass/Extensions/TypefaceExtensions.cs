@@ -65,9 +65,16 @@ internal static class TypefaceExtensions
 
     private static IDWriteFactory CreateFactory()
     {
-        Guid iid = typeof(IDWriteFactory).GUID;
-        NativeMethods.DWriteCreateFactory(DWRITE_FACTORY_TYPE.DWRITE_FACTORY_TYPE_SHARED, ref iid, out object factory);
-        return (IDWriteFactory)factory;
+        Marshal.ThrowExceptionForHR(NativeMethods.DWriteCreateFactory(DWRITE_FACTORY_TYPE.DWRITE_FACTORY_TYPE_SHARED, typeof(IDWriteFactory).GUID, out IntPtr factory));
+
+        try
+        {
+            return (IDWriteFactory)Marshal.GetObjectForIUnknown(factory);
+        }
+        finally
+        {
+            Marshal.Release(factory);
+        }
     }
 
     /// <summary>

@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageVersion Include="NAudio" Version="3.4.0" />
+    <PackageVersion Include="NAudio.Vorbis.Latest" Version="3.4.0" />
+    <PackageVersion Include="System.Management" Version="11.0.1" />
+    <PackageVersion Include="TUnit" Version="1.95.10" />
+    <!-- The same version as WixToolset.Sdk in global.json. -->
+    <PackageVersion Include="WixToolset.Bal.wixext" Version="7.0.1" />
+    <PackageVersion Include="WixToolset.Util.wixext" Version="7.0.1" />
+  </ItemGroup>
+</Project>

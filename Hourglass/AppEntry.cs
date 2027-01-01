@@ -30,6 +30,11 @@ namespace Hourglass;
 /// </summary>
 public sealed class AppEntry : WindowsFormsApplicationBase
 {
+    /// <summary>
+    /// The UI thread <see cref="Dispatcher"/>.
+    /// </summary>
+    private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
+
     static AppEntry()
     {
         Timeline.DesiredFrameRateProperty.OverrideMetadata(
@@ -127,15 +132,13 @@ public sealed class AppEntry : WindowsFormsApplicationBase
     /// <inheritdoc />
     protected override void OnStartupNextInstance(StartupNextInstanceEventArgs eventArgs)
     {
-        // This method runs under the execution context of the remoting call that forwarded the command line, which
-        // impersonates the caller and carries its principal. Anything started from here, e.g. the DispatcherTimer of
-        // a timer, keeps capturing that context and retains the caller's WindowsIdentity, including its token
-        // handle, for as long as it runs. Dispatch the work so that it runs under the UI thread's own context.
+        // This method runs on the thread pool thread that received the command line from the named pipe, so dispatch the
+        // work to the UI thread, and do not let it capture the execution context of the pipe.
         IList<string> commandLine = eventArgs.CommandLine;
 
         using (System.Threading.ExecutionContext.SuppressFlow())
         {
-            Dispatcher.CurrentDispatcher.BeginInvoke(() => HandleNextInstanceCommandLine(commandLine));
+            _dispatcher.BeginInvoke(() => HandleNextInstanceCommandLine(commandLine));
         }
     }
 

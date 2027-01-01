@@ -7,7 +7,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,10 +14,18 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-using KPreisser.UI;
-
 using Hourglass.Managers;
 using Hourglass.Windows;
+
+using Message = System.Windows.Forms.Message;
+using NativeWindow = System.Windows.Forms.NativeWindow;
+using TaskDialog = System.Windows.Forms.TaskDialog;
+using TaskDialogButton = System.Windows.Forms.TaskDialogButton;
+using TaskDialogCommandLinkButton = System.Windows.Forms.TaskDialogCommandLinkButton;
+using TaskDialogIcon = System.Windows.Forms.TaskDialogIcon;
+using TaskDialogPage = System.Windows.Forms.TaskDialogPage;
+using TaskDialogStartupLocation = System.Windows.Forms.TaskDialogStartupLocation;
+using TaskDialogVerificationCheckBox = System.Windows.Forms.TaskDialogVerificationCheckBox;
 
 namespace Hourglass.Extensions;
 
@@ -43,7 +50,7 @@ public enum RestoreOptions
 /// Provides extensions methods for the <see cref="Window"/> class, and helper methods for manipulating the size,
 /// position, and state of windows through the <see cref="WindowSize"/> class.
 /// </summary>
-public static class WindowExtensions
+public static partial class WindowExtensions
 {
     /// <summary>
     /// Sets the Desktop Window Manager (DWM) non-client rendering attributes on the window to use (or not use)
@@ -449,7 +456,7 @@ public static class WindowExtensions
         RECT rcWork = monitorInfo.rcWork;
         RECT rcMonitor = monitorInfo.rcMonitor;
 
-        MINMAXINFO mmi = (MINMAXINFO)Marshal.PtrToStructure(lParam, typeof(MINMAXINFO));
+        MINMAXINFO mmi = Marshal.PtrToStructure<MINMAXINFO>(lParam);
 
         if (horizontalOnly)
         {
@@ -813,12 +820,7 @@ public static class WindowExtensions
                     return;
                 }
 
-                var contextMenuEventArgs = (ContextMenuEventArgs)Activator.CreateInstance(
-                    typeof(ContextMenuEventArgs),
-                    BindingFlags.Instance | BindingFlags.NonPublic,
-                    null,
-                    [window, true],
-                    null);
+                ContextMenuEventArgs contextMenuEventArgs = WpfAccessors.CreateContextMenuEventArgs(window, true);
 
                 contextMenuEventArgs.RoutedEvent = FrameworkElement.ContextMenuOpeningEvent;
                 window.RaiseEvent(contextMenuEventArgs);
@@ -1221,7 +1223,7 @@ public static class WindowExtensions
         return true;
     }
 
-    public static MessageBoxResult ShowTaskDialog(this Window? window, string instruction, string yesText, string? noText = null, TaskDialogCheckBox? taskDialogCheckBox = null, bool allowCancel = true, Uri? helpUri = null)
+    public static MessageBoxResult ShowTaskDialog(this Window? window, string instruction, string yesText, string? noText = null, TaskDialogVerificationCheckBox? taskDialogCheckBox = null, bool allowCancel = true, Uri? helpUri = null)
     {
         if (TryBringTaskDialogToFront())
         {
@@ -1230,41 +1232,57 @@ public static class WindowExtensions
 
         TaskDialogPage dialogPage = new()
         {
-            Title = Properties.Resources.MessageBoxTitle,
+            Caption = Properties.Resources.MessageBoxTitle,
             Text = Properties.Resources.WhatWouldYouDoTaskDialogText,
-            Instruction = instruction,
-            Icon = TaskDialogStandardIcon.Warning,
-            CustomButtonStyle = TaskDialogCustomButtonStyle.CommandLinks,
+            Heading = instruction,
+            Icon = TaskDialogIcon.Warning,
             AllowCancel = allowCancel,
-            CheckBox = taskDialogCheckBox
+            Verification = taskDialogCheckBox
         };
 
-        TaskDialogCustomButton yesButton = dialogPage.CustomButtons.Add(yesText);
-        TaskDialogCustomButton? noButton = string.IsNullOrWhiteSpace(noText) ? null : dialogPage.CustomButtons.Add(noText);
+        TaskDialogCommandLinkButton yesButton = new(yesText);
+        TaskDialogCommandLinkButton? noButton = string.IsNullOrWhiteSpace(noText) ? null : new(noText);
+
+        dialogPage.Buttons.Add(yesButton);
+
+        if (noButton is not null)
+        {
+            dialogPage.Buttons.Add(noButton);
+        }
 
         if (allowCancel)
         {
-            dialogPage.CustomButtons.Add(Properties.Resources.BackTaskDialogCommand);
+            dialogPage.Buttons.Add(new TaskDialogCommandLinkButton(Properties.Resources.BackTaskDialogCommand));
         }
 
-        bool hasOwner = window is not null;
-
-        TaskDialog dialog = new(dialogPage)
+        dialogPage.Created += delegate
         {
-            StartupLocation = hasOwner ? TaskDialogStartupLocation.CenterParent : TaskDialogStartupLocation.CenterScreen
+            _taskDialogInstance = dialogPage.BoundDialog;
+            _taskDialogOwner = window;
         };
-
-        dialog.Shown += OnShown;
 
         if (helpUri is not null)
         {
-            // The Help event is raised when F1 is pressed or the help button is clicked.
-            dialogPage.Help += delegate { NavigateToHelp(helpUri); };
-            dialog.Opened += delegate { ShowHelpButton(dialog.Handle); };
+            TaskDialogHelpButtonHandler? helpButtonHandler = null;
+
+            dialogPage.HelpRequest += delegate { NavigateToHelp(helpUri); };
+            dialogPage.Created += delegate
+            {
+                IntPtr dialogHandle = dialogPage.BoundDialog!.Handle;
+                ShowHelpButton(dialogHandle);
+                helpButtonHandler = new(dialogHandle, helpUri);
+            };
+
+            // The handler is added after and removed before the task dialog one, keeping the subclass chain intact.
+            dialogPage.Destroyed += delegate { helpButtonHandler?.ReleaseHandle(); };
         }
 
+        bool hasOwner = window is not null;
         IntPtr handle = hasOwner ? new WindowInteropHelper(window!).Handle : IntPtr.Zero;
-        TaskDialogButton result = dialog.Show(handle);
+        TaskDialogButton result = TaskDialog.ShowDialog(
+            handle,
+            dialogPage,
+            hasOwner ? TaskDialogStartupLocation.CenterOwner : TaskDialogStartupLocation.CenterScreen);
 
         MessageBoxResult messageBoxResult = ReferenceEquals(result, yesButton)
             ? MessageBoxResult.Yes
@@ -1276,13 +1294,6 @@ public static class WindowExtensions
         _taskDialogOwner = null;
 
         return messageBoxResult;
-
-        void OnShown(object sender, EventArgs e)
-        {
-            dialog.Shown -= OnShown;
-            _taskDialogInstance = dialog;
-            _taskDialogOwner = window;
-        }
     }
 
     public static void Clean()
@@ -1371,6 +1382,38 @@ public static class WindowExtensions
         catch (Exception ex) when (ex.CanBeHandled())
         {
             // Opening the help page is not critical.
+        }
+    }
+
+    /// <summary>
+    /// Opens the help page when the help button in the title bar of the task dialog is clicked instead of entering
+    /// the context help mode.
+    /// </summary>
+    private sealed class TaskDialogHelpButtonHandler : NativeWindow
+    {
+        private readonly Uri _helpUri;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TaskDialogHelpButtonHandler"/> class.
+        /// </summary>
+        /// <param name="handle">A handle to the task dialog.</param>
+        /// <param name="helpUri">The help page <see cref="Uri"/>.</param>
+        public TaskDialogHelpButtonHandler(IntPtr handle, Uri helpUri)
+        {
+            _helpUri = helpUri;
+            AssignHandle(handle);
+        }
+
+        /// <inheritdoc />
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == NativeMethods.WM_SYSCOMMAND && IsContextHelpCommand(m.WParam))
+            {
+                NavigateToHelp(_helpUri);
+                return;
+            }
+
+            base.WndProc(ref m);
         }
     }
 
@@ -1492,26 +1535,26 @@ public static class WindowExtensions
         public IntPtr hbmpItem;
     }
 
-    [DllImport("user32.dll", ExactSpelling = true)]
-    private static extern int GetSystemMetrics(int nIndex);
+    [LibraryImport("user32.dll")]
+    private static partial int GetSystemMetrics(int nIndex);
 
-    [DllImport("user32.dll", ExactSpelling = true)]
-    private static extern IntPtr GetSystemMenu(IntPtr hWnd, bool bRevert);
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr GetSystemMenu(IntPtr hWnd, [MarshalAs(UnmanagedType.Bool)] bool bRevert);
 
-    [DllImport("user32.dll", ExactSpelling = true)]
-    private static extern int GetMenuItemCount(IntPtr hMenu);
+    [LibraryImport("user32.dll")]
+    private static partial int GetMenuItemCount(IntPtr hMenu);
 
-    [DllImport("user32.dll", ExactSpelling = true)]
-    private static extern uint GetMenuState(IntPtr hMenu, uint uId, uint uFlags);
+    [LibraryImport("user32.dll")]
+    private static partial uint GetMenuState(IntPtr hMenu, uint uId, uint uFlags);
 
-    [DllImport("user32.dll", ExactSpelling = true)]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool DeleteMenu(IntPtr hMenu, uint uPosition, uint uFlags);
+    private static partial bool DeleteMenu(IntPtr hMenu, uint uPosition, uint uFlags);
 
-    [DllImport("user32.dll", ExactSpelling = true)]
-    private static extern int EnableMenuItem(IntPtr hMenu, uint uIDEnableItem, uint uEnable);
+    [LibraryImport("user32.dll")]
+    private static partial int EnableMenuItem(IntPtr hMenu, uint uIDEnableItem, uint uEnable);
 
-    [DllImport("user32.dll", EntryPoint = "SetMenuItemInfoW", ExactSpelling = true)]
+    [LibraryImport("user32.dll", EntryPoint = "SetMenuItemInfoW")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetMenuItemInfo(IntPtr hmenu, uint item, [MarshalAs(UnmanagedType.Bool)] bool fByPosition, ref MENUITEMINFO lpmii);
+    private static partial bool SetMenuItemInfo(IntPtr hmenu, uint item, [MarshalAs(UnmanagedType.Bool)] bool fByPosition, ref MENUITEMINFO lpmii);
 }

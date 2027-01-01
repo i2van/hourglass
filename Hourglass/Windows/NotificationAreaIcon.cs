@@ -16,8 +16,6 @@ using System.Windows.Forms;
 using System.Windows.Input;
 using System.Windows.Threading;
 
-using KPreisser.UI;
-
 using Hourglass.Extensions;
 using Hourglass.Managers;
 using Hourglass.Properties;
@@ -45,6 +43,11 @@ public partial class NotificationAreaIcon : IDisposable
     /// A <see cref="NotifyIcon"/>.
     /// </summary>
     private readonly NotifyIcon _notifyIcon;
+
+    /// <summary>
+    /// The notify icon context menu.
+    /// </summary>
+    private readonly NativeContextMenu _contextMenu = new();
 
     /// <summary>
     /// A <see cref="DispatcherTimer"/> used to raise events.
@@ -123,17 +126,13 @@ public partial class NotificationAreaIcon : IDisposable
 
         _notifyIcon = new()
         {
-            Icon = _normalIcon,
-            ContextMenu = new()
+            Icon = _normalIcon
         };
 
         _notifyIcon.MouseUp += NotifyIconMouseUp;
         _notifyIcon.MouseMove += NotifyIconMouseMove;
 
         _notifyIcon.BalloonTipClicked += BalloonTipClicked;
-
-        _notifyIcon.ContextMenu.Popup += ContextMenuPopup;
-        _notifyIcon.ContextMenu.Collapse += ContextMenuCollapse;
 
         _dispatcherTimer = new(DispatcherPriority.Normal)
         {
@@ -266,13 +265,11 @@ public partial class NotificationAreaIcon : IDisposable
 
         _dispatcherTimer.Stop();
 
-        // The notify icon does not dispose its context menu, which must be destroyed before its bitmaps are deleted.
-        System.Windows.Forms.ContextMenu contextMenu = _notifyIcon.ContextMenu;
-
         _notifyIcon.Dispose();
         _normalIcon.Dispose();
 
-        contextMenu?.Dispose();
+        // The context menu must be destroyed before its bitmaps are deleted.
+        _contextMenu.Dispose();
         DeleteMenuItemBitmaps();
 
         DisposeIcon(_silentIcon);
@@ -331,7 +328,7 @@ public partial class NotificationAreaIcon : IDisposable
     /// </summary>
     /// <param name="sender">The settings object.</param>
     /// <param name="e">The event data.</param>
-    private void SettingsPropertyChanged(object sender, PropertyChangedEventArgs e)
+    private void SettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (IsVisible == Settings.Default.ShowInNotificationArea)
         {
@@ -370,8 +367,14 @@ public partial class NotificationAreaIcon : IDisposable
         return true;
     }
 
-    private void NotifyIconMouseUp(object sender, MouseEventArgs e)
+    private void NotifyIconMouseUp(object? sender, MouseEventArgs e)
     {
+        if (e.Button == MouseButtons.Right)
+        {
+            ShowContextMenu();
+            return;
+        }
+
         if (Application.Current is null)
         {
             return;
@@ -451,7 +454,7 @@ public partial class NotificationAreaIcon : IDisposable
     /// </summary>
     /// <param name="sender">The <see cref="NotifyIcon"/>.</param>
     /// <param name="e">The event data.</param>
-    private void NotifyIconMouseMove(object sender, MouseEventArgs e)
+    private void NotifyIconMouseMove(object? sender, MouseEventArgs e)
     {
         if (Application.Current is null)
         {
@@ -508,7 +511,7 @@ public partial class NotificationAreaIcon : IDisposable
     /// </summary>
     /// <param name="sender">The <see cref="NotifyIcon"/>.</param>
     /// <param name="e">The event data.</param>
-    private static void BalloonTipClicked(object sender, EventArgs e)
+    private static void BalloonTipClicked(object? sender, EventArgs e)
     {
         RestoreAllExpiredTimerWindows();
     }
@@ -521,43 +524,32 @@ public partial class NotificationAreaIcon : IDisposable
     }
 
     /// <summary>
-    /// Invoked before the notify icon context menu is displayed.
+    /// Displays the notify icon context menu.
     /// </summary>
-    /// <param name="sender">The notify icon context menu.</param>
-    /// <param name="e">The event data.</param>
-    private void ContextMenuPopup(object sender, EventArgs e)
+    private void ShowContextMenu()
     {
-        MenuItem[] oldMenuItems = [.. _notifyIcon.ContextMenu.MenuItems.Cast<MenuItem>()];
-
-        _notifyIcon.ContextMenu.MenuItems.Clear();
-
-        // The cleared menu items stay registered in WinForms until disposed.
-        foreach (MenuItem menuItem in oldMenuItems)
+        if (_contextMenu.IsOpen)
         {
-            menuItem.Dispose();
+            return;
         }
-
-        DeleteMenuItemBitmaps();
-
-        TimerWindow[] windows = ArrangedWindows.ToArray();
-        Dictionary<MenuItem, Path> icons = [];
 
         bool hasApplication = Application.Current is not null;
 
-        if (hasApplication)
+        if (hasApplication && IsKeyDown(ModifierKeys.Shift) && ShowTimerContextMenu())
         {
-            if (IsKeyDown(ModifierKeys.Shift) && ShowTimerContextMenu())
-            {
-                return;
-            }
-
-            _notifyIcon.ContextMenu.MenuItems.AddRange(GetApplicationMenuItems().ToArray());
+            return;
         }
 
-        MenuItem exitMenuItem = new(Resources.NotificationAreaIconExitMenuItem);
-        exitMenuItem.Click += ExitMenuItemClick;
-        _notifyIcon.ContextMenu.MenuItems.Add(exitMenuItem);
+        TimerWindow[] windows = ArrangedWindows.ToArray();
+        Dictionary<NativeMenuItem, Path> icons = [];
 
+        NativeMenuItem exitMenuItem = new(Resources.NotificationAreaIconExitMenuItem);
+        exitMenuItem.Click += ExitMenuItemClick;
+
+        _contextMenu.SetItems(hasApplication ? [.. GetApplicationMenuItems(), exitMenuItem] : [exitMenuItem]);
+
+        // The previous menu, which used the bitmaps, is destroyed.
+        DeleteMenuItemBitmaps();
         SetMenuItemIcons(icons);
 
         if (hasApplication)
@@ -565,9 +557,26 @@ public partial class NotificationAreaIcon : IDisposable
             _dispatcherTimer.Start();
         }
 
-        IEnumerable<MenuItem> GetApplicationMenuItems()
+        NativeMenuItem? clickedMenuItem;
+
+        try
         {
-            MenuItem menuItem = new(Resources.NotificationAreaIconNewTimerMenuItem);
+            clickedMenuItem = _contextMenu.Show();
+        }
+        finally
+        {
+            _dispatcherTimer.Stop();
+        }
+
+        // The click can dispose the notify icon, so it is processed after the notify icon message.
+        if (clickedMenuItem is not null)
+        {
+            _dispatcherTimer.Dispatcher.BeginInvoke(clickedMenuItem.PerformClick);
+        }
+
+        IEnumerable<NativeMenuItem> GetApplicationMenuItems()
+        {
+            NativeMenuItem menuItem = new(Resources.NotificationAreaIconNewTimerMenuItem);
             menuItem.Click += NewTimerMenuItemClick;
             icons[menuItem] = MenuItemGlyph.NewTimer;
             yield return menuItem;
@@ -641,13 +650,13 @@ public partial class NotificationAreaIcon : IDisposable
 
                 yield return NewSeparatorMenuItem();
 
-                void MenuItemClickEventHandler(object sender1, EventArgs e1)
+                void MenuItemClickEventHandler(object? sender1, EventArgs e1)
                 {
                     TimerManager.Instance.ToggleSilentMode();
                     RefreshIcon();
                 }
 
-                void OpenOptionsMenuItemEventHandler(object sender1, EventArgs e1) =>
+                void OpenOptionsMenuItemEventHandler(object? sender1, EventArgs e1) =>
                     ShowTimerContextMenu();
             }
 
@@ -658,7 +667,7 @@ public partial class NotificationAreaIcon : IDisposable
 
             yield return NewSeparatorMenuItem();
 
-            static MenuItem NewSeparatorMenuItem() =>
+            static NativeMenuItem NewSeparatorMenuItem() =>
                 new("-");
         }
     }
@@ -668,11 +677,11 @@ public partial class NotificationAreaIcon : IDisposable
     /// </summary>
     /// <param name="sender">The <see cref="DispatcherTimer"/>.</param>
     /// <param name="e">The event data.</param>
-    private void DispatcherTimerTick(object sender, EventArgs e)
+    private void DispatcherTimerTick(object? sender, EventArgs e)
     {
         Lazy<Func<TimerWindow, string>> timerMenuItemTextGenerator = CreateTimerMenuItemTextGenerator();
 
-        foreach (MenuItem menuItem in _notifyIcon.ContextMenu.MenuItems)
+        foreach (NativeMenuItem menuItem in _contextMenu.Items.ToArray())
         {
             TimerWindow? window = GetFromTag(menuItem);
             if (window is null)
@@ -685,63 +694,48 @@ public partial class NotificationAreaIcon : IDisposable
                 window.Timer.Update();
             }
 
-            // The update can process window messages, e.g., when the timer expires, so the menu could have been
-            // displayed again or disposed, which disposes the menu items being enumerated.
-            if (menuItem.Parent is null)
+            // The update can process window messages, e.g., when the timer expires, so the menu could have been closed.
+            if (!_contextMenu.IsOpen || _contextMenu.IsDisposed)
             {
                 return;
             }
 
-            menuItem.Text = timerMenuItemTextGenerator.Value(window);
-            RestoreMenuItemIcon(menuItem);
+            _contextMenu.SetItemText(menuItem, timerMenuItemTextGenerator.Value(window));
         }
     }
 
     /// <summary>
-    /// Invoked when the shortcut menu collapses.
+    /// Invoked when the "New timer" <see cref="NativeMenuItem"/> is clicked.
     /// </summary>
-    /// <remarks>
-    /// The Microsoft .NET Framework does not call this method consistently.
-    /// </remarks>
-    /// <param name="sender">The notify icon context menu.</param>
+    /// <param name="sender">The <see cref="NativeMenuItem"/> where the event handler is attached.</param>
     /// <param name="e">The event data.</param>
-    private void ContextMenuCollapse(object sender, EventArgs e)
-    {
-        _dispatcherTimer.Stop();
-    }
-
-    /// <summary>
-    /// Invoked when the "New timer" <see cref="MenuItem"/> is clicked.
-    /// </summary>
-    /// <param name="sender">The <see cref="MenuItem"/> where the event handler is attached.</param>
-    /// <param name="e">The event data.</param>
-    private static void NewTimerMenuItemClick(object sender, EventArgs e)
+    private static void NewTimerMenuItemClick(object? sender, EventArgs e)
     {
         NewTimer();
     }
 
     /// <summary>
-    /// Invoked when a <see cref="MenuItem"/> for a <see cref="TimerWindow"/> is clicked.
+    /// Invoked when a <see cref="NativeMenuItem"/> for a <see cref="TimerWindow"/> is clicked.
     /// </summary>
-    /// <param name="sender">The <see cref="MenuItem"/> where the event handler is attached.</param>
+    /// <param name="sender">The <see cref="NativeMenuItem"/> where the event handler is attached.</param>
     /// <param name="e">The event data.</param>
-    private static void WindowMenuItemClick(object sender, EventArgs e)
+    private static void WindowMenuItemClick(object? sender, EventArgs e)
     {
-        GetFromTag((MenuItem)sender)?.BringToFrontAndActivate();
+        GetFromTag((NativeMenuItem)sender!)?.BringToFrontAndActivate();
     }
 
-    private static TimerWindow? GetFromTag(MenuItem menuItem) =>
+    private static TimerWindow? GetFromTag(NativeMenuItem menuItem) =>
         menuItem.Tag is WeakReference<TimerWindow> windowWeakReference &&
         windowWeakReference.TryGetTarget(out TimerWindow? window)
             ? window
             : null;
 
     /// <summary>
-    /// Invoked when the "Exit" <see cref="MenuItem"/> is clicked.
+    /// Invoked when the "Exit" <see cref="NativeMenuItem"/> is clicked.
     /// </summary>
-    /// <param name="sender">The <see cref="MenuItem"/> where the event handler is attached.</param>
+    /// <param name="sender">The <see cref="NativeMenuItem"/> where the event handler is attached.</param>
     /// <param name="e">The event data.</param>
-    private static void ExitMenuItemClick(object sender, EventArgs e)
+    private static void ExitMenuItemClick(object? sender, EventArgs e)
     {
         if (Application.Current is null)
         {
@@ -767,7 +761,7 @@ public partial class NotificationAreaIcon : IDisposable
 
             firstTimerWindow.BringToFrontAndActivate();
 
-            TaskDialogCheckBox saveTimerOnClosingTaskDialogCheckBox = new(Resources.SaveAllTimersTaskDialogText)
+            TaskDialogVerificationCheckBox saveTimerOnClosingTaskDialogCheckBox = new(Resources.SaveAllTimersTaskDialogText)
             {
                 Checked = shouldSaveTimer
             };

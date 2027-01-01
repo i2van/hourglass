@@ -45,7 +45,6 @@ The original **Hourglass** FAQ can be found [here](https://chris.dziemborowicz.c
 - [How do I start a timer as if it had already started?](#how-do-i-start-a-timer-as-if-it-had-already-started)
 - [How do I search in the command-line usage dialog?](#how-do-i-search-in-the-command-line-usage-dialog)
 - [How do I launch Hourglass on Windows startup?](#how-do-i-launch-hourglass-on-windows-startup)
-- [How do I speed up Hourglass Portable startup?](#how-do-i-speed-up-hourglass-portable-startup)
 - [How do I find the Hourglass settings?](#how-do-i-find-the-hourglass-settings)
 - [How do I disable Hourglass updates?](#how-do-i-disable-hourglass-updates)
 - [How do I enable editing of the timer start time instead of time left?](#how-do-i-enable-editing-of-the-timer-start-time-instead-of-time-left)
@@ -654,15 +653,15 @@ The built-in sounds are (copy with double quotes included):
 
 ## How do I add a custom notification sound?
 
-Save the sound file to the folder where you installed **Hourglass** (typically `%PROGRAMFILES(x86)%\Hourglass`) or to the `%LOCALAPPDATA%\Hourglass` or `%APPDATA%\Hourglass` directory or to the `Sounds` subdirectory.
+Save the sound file to the folder where you installed **Hourglass** (typically `%PROGRAMFILES%\Hourglass`) or to the `%LOCALAPPDATA%\Hourglass` or `%APPDATA%\Hourglass` directory or to the `Sounds` subdirectory.
 
 Your sound file should then appear when you `Right Click` on any empty space in the **Hourglass** window and select the **Sound** submenu.
 
-The supported formats are `.aac`, `.m4a`, `.mid`, `.midi`, `.mp3`, `.ogg`, `.wav` and `.wma`. If your sound file is not in one of the supported formats, you should convert it first.
+The supported formats are `.aac`, `.aif`, `.aiff`, `.m4a`, `.mid`, `.midi`, `.mp3`, `.ogg`, `.wav` and `.wma`. If your sound file is not in one of the supported formats, you should convert it first.
 
 ## How do I remove a custom notification sound?
 
-Delete the sound file from the folder where you installed **Hourglass** (typically `%PROGRAMFILES(x86)%\Hourglass`). Be careful not to delete any other files.
+Delete the sound file from the folder where you installed **Hourglass** (typically `%PROGRAMFILES%\Hourglass`). Be careful not to delete any other files.
 
 ## How do I loop the notification sound?
 
@@ -682,7 +681,7 @@ If the computer goes to sleep while a timer is running, **Hourglass** will try t
 
 ## How do I create a shortcut that automatically starts a timer with Hourglass?
 
-To create a shortcut, `Right Click` on your Desktop or the folder where you want to create the shortcut and select **Shortcut** from the **New** submenu. Enter the location where `Hourglass.exe` is (typically `%PROGRAMFILES(x86)%\Hourglass\Hourglass.exe`) followed by the duration or date and time for your countdown in quotes.
+To create a shortcut, `Right Click` on your Desktop or the folder where you want to create the shortcut and select **Shortcut** from the **New** submenu. Enter the location where `Hourglass.exe` is (typically `%PROGRAMFILES%\Hourglass\Hourglass.exe`) followed by the duration or date and time for your countdown in quotes.
 
 Then click **Next**, give your shortcut a name and click **Finish** to create the shortcut.
 
@@ -728,24 +727,6 @@ The match count is displayed next to the search box as `current/total`. Closing 
 
 > [!IMPORTANT]
 > Check **Open saved timers on startup** in the **Advanced options** submenu to open all the saved timers when **Hourglass** starts.
-
-## How do I speed up Hourglass Portable startup?
-
-Processing **Hourglass Portable** with the [Native Image Generator (Ngen.exe)](https://learn.microsoft.com/en-us/dotnet/framework/tools/ngen-exe-native-image-generator) speeds up **Hourglass Portable** startup.
-
-To run the script as an **administrator**, press `Win`+`X` and select **Windows PowerShell (Admin)** or **Command Prompt (Admin)**. Paste the script's full path into the open console and execute one of the following:
-
-- Generate native images for **Hourglass** and its dependencies and install them in the native image cache:
-
-```shell
-ngen-Hourglass.bat install
-```
-
-- Delete the native images of **Hourglass** and its dependencies from the native image cache:
-
-```shell
-ngen-Hourglass.bat uninstall
-```
 
 ## How do I find the Hourglass settings?
 
@@ -964,14 +945,20 @@ If **Hourglass** does not start or fails silently, check the [error logs](#how-d
 
 ## What should I do if there is no notification sound?
 
-Some audio files may not play on Windows without [Windows Media Player](https://en.wikipedia.org/wiki/Windows_Media_Player) installed.
-To fix this, download the [NAudioHourglassPack](https://github.com/i2van/hourglass/releases/latest) and unzip its contents to the **Hourglass** folder.
+By default, **Hourglass** plays audio files using Windows, and some of them may not play without [Windows Media Player](https://en.wikipedia.org/wiki/Windows_Media_Player) installed. To fix this, switch to the [NAudio](https://github.com/naudio/NAudio) player included in **Hourglass**.
 
-The supported formats are:
+1. Exit **Hourglass**.
+2. Open the `Hourglass.config` [settings](#how-do-i-find-the-hourglass-settings) file.
+3. Set `UseNAudio` to `True`.
+4. Launch **Hourglass**.
 
-- `.aiff`
-- `.mp3`
-- `.ogg`
-- `.wav`
+> [!NOTE]
+> If `UseNAudio` is missing, add it under the `<Hourglass.Properties.Settings>` tag:
+> ```xml
+> <setting name="UseNAudio" serializeAs="String">
+>   <value>True</value>
+> </setting>
+> ```
 
-You can also optionally [speed up **Hourglass Portable** startup](#how-do-i-speed-up-hourglass-portable-startup) afterwards.
+> [!NOTE]
+> When `UseNAudio` is `True`, the supported formats are `.aif`, `.aiff`, `.mp3`, `.ogg` and `.wav`. The built-in sounds are not affected.

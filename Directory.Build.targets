@@ -1,0 +1,15 @@
+<Project>
+  <!-- Workaround, remove when fixed: https://github.com/i2van/xps2img/issues/4
+       .NET 11 WPF's DirectWriteForwarder.dll is mixed-mode and can't load from the single-file bundle. Its native dependencies should be next to it as well.
+       Hourglass.Setup\Product.wxs lists them too. -->
+  <Target Name="KeepMixedModeAssembliesOutOfBundle" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Update="@(ResolvedFileToPublish)"
+                             Condition="'%(Filename)%(Extension)' == 'DirectWriteForwarder.dll' or
+                                        '%(Filename)%(Extension)' == 'ijwhost.dll' or
+                                        '%(Filename)%(Extension)' == 'vcruntime140_cor3.dll'"
+                             ExcludeFromSingleFile="true"
+                             CopyToPublishDirectory="IfDifferent" />
+    </ItemGroup>
+  </Target>
+</Project>

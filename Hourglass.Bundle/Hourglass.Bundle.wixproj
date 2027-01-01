@@ -1,9 +1,10 @@
-﻿<Project Sdk="WixToolset.Sdk/7.0.1">
+﻿<Project Sdk="WixToolset.Sdk">
   <PropertyGroup>
     <AcceptEula>wix7</AcceptEula>
     <OutputName>HourglassInstaller</OutputName>
     <OutputType>Bundle</OutputType>
-    <DefineConstants>CurrentYear=$(CurrentYear);DisplayVersion=$(DisplayVersion);Version=$(Version)</DefineConstants>
+    <InstallerPlatform>$(PublishArch)</InstallerPlatform>
+    <DefineConstants>HourglassDir=$(MSBuildThisFileDirectory)..\Hourglass\;CurrentYear=$(CurrentYear);DisplayVersion=$(DisplayVersion);Version=$(Version)</DefineConstants>
   </PropertyGroup>
   <PropertyGroup>
     <Win10SDKInstallationFolder>$(registry:HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Microsoft SDKs\Windows\v10.0@InstallationFolder)</Win10SDKInstallationFolder>
@@ -15,13 +16,11 @@
     <SignToolPath Condition=" ('$(SignToolPath)'=='') and Exists('$(Win8SDK)\bin\x86\signtool.exe') ">$(Win8SDK)\bin\x86\signtool.exe</SignToolPath>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="WixToolset.Bal.wixext" Version="7.0.1" />
-    <PackageReference Include="WixToolset.NetFx.wixext" Version="7.0.1" />
-    <PackageReference Include="WixToolset.Util.wixext" Version="7.0.1" />
+    <PackageReference Include="WixToolset.Bal.wixext" />
+    <PackageReference Include="WixToolset.Util.wixext" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Hourglass.Setup\Hourglass.Setup.wixproj" />
-    <ProjectReference Include="..\Hourglass\Hourglass.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Logo.png" />

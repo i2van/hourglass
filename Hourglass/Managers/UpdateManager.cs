@@ -7,7 +7,6 @@
 using System;
 using System.ComponentModel;
 using System.IO;
-using System.Net;
 using System.Net.Http;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -51,12 +50,12 @@ public sealed class UpdateManager : Manager, INotifyPropertyChanged
     /// <summary>
     /// Gets the name of the app.
     /// </summary>
-    public static string AppName => Assembly.GetExecutingAssembly().GetName().Name;
+    public static string AppName => Assembly.GetExecutingAssembly().GetName().Name!;
 
     /// <summary>
     /// Gets the current version of the app.
     /// </summary>
-    public static Version CurrentVersion => Assembly.GetExecutingAssembly().GetName().Version;
+    public static Version CurrentVersion => Assembly.GetExecutingAssembly().GetName().Version!;
 
     /// <summary>
     /// Gets a value indicating whether a newer version of the app is available.
@@ -97,19 +96,6 @@ public sealed class UpdateManager : Manager, INotifyPropertyChanged
             return;
         }
 
-        ServicePointManager.Expect100Continue = true;
-        try
-        {
-            // Try to use TLS 1.3 if it's supported.
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls13;
-        }
-        // ReSharper disable once UncatchableException
-        catch (NotSupportedException)
-        {
-            // Otherwise, fall back to using TLS 1.2.
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-        }
-
         Task.Run(async () => SetUpdateInfo(await FetchUpdateInfoAsync()));
     }
 
@@ -135,7 +121,7 @@ public sealed class UpdateManager : Manager, INotifyPropertyChanged
 
             using Stream responseStream = await httpClient.GetStreamAsync(UpdateCheckUrl);
 
-            return (UpdateInfo)new XmlSerializer(typeof(UpdateInfo)).Deserialize(responseStream);
+            return (UpdateInfo?)new XmlSerializer(typeof(UpdateInfo)).Deserialize(responseStream);
         }
         catch (Exception ex) when (ex.CanBeHandled())
         {

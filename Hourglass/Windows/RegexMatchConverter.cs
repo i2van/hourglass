@@ -28,7 +28,7 @@ public sealed class RegexMatchConverter : IValueConverter
     /// <returns>A value indicating whether the value produced by the binding source matches the regular expression passed as the converter parameter.</returns>
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        return Regex.IsMatch(value!.ToString(), (string)parameter!);
+        return Regex.IsMatch(value!.ToString()!, (string)parameter!);
     }
 
     /// <summary>

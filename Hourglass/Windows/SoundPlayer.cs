@@ -243,7 +243,7 @@ public sealed class SoundPlayer : IDisposable
     /// </summary>
     /// <param name="sender">The <see cref="DispatcherTimer"/>.</param>
     /// <param name="e">The event data.</param>
-    private void DispatcherTimerTick(object sender, EventArgs e)
+    private void DispatcherTimerTick(object? sender, EventArgs e)
     {
         _dispatcherTimer.Stop();
 
@@ -259,7 +259,7 @@ public sealed class SoundPlayer : IDisposable
     /// </summary>
     /// <param name="sender">The sender.</param>
     /// <param name="e">The event data.</param>
-    private void OnAudioStopped(object sender, EventArgs e)
+    private void OnAudioStopped(object? sender, EventArgs e)
     {
         if (_disposed)
         {

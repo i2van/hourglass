@@ -26,12 +26,15 @@ namespace Hourglass;
 /// <summary>
 /// Parsed command-line arguments.
 /// </summary>
-public sealed class CommandLineArguments
+public sealed partial class CommandLineArguments
 {
     public static readonly uint JumpListMsg = RegisterWindowMessage("Hourglass-604573a4-061e-49ee-91aa-29d62f7657a1");
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern uint RegisterWindowMessage(string lpString);
+    [LibraryImport("user32.dll", EntryPoint = "RegisterWindowMessageW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial uint RegisterWindowMessage(string lpString);
+
+    [GeneratedRegex(@"\bauto\b")]
+    private static partial Regex AutoRegex();
 
     /// <summary>
     /// Gets the command-line usage for this application.
@@ -40,9 +43,8 @@ public sealed class CommandLineArguments
     {
         get
         {
-            string assemblyLocation = Assembly.GetEntryAssembly()!.CodeBase;
-            string assemblyFileName = Path.GetFileName(assemblyLocation);
-            return Resources.Usage.Replace("hourglass.exe", assemblyFileName.ToLowerInvariant());
+            string executableFileName = Path.GetFileName(Environment.ProcessPath) ?? "hourglass.exe";
+            return Resources.Usage.Replace("hourglass.exe", executableFileName.ToLowerInvariant());
         }
     }
 
@@ -1588,7 +1590,7 @@ public sealed class CommandLineArguments
                 return last;
             }
 
-            string adjustedValue = Regex.Replace(value, @"\bauto\b", "Infinity");
+            string adjustedValue = AutoRegex().Replace(value, "Infinity");
             return Rect.Parse(adjustedValue);
         }
         catch (Exception ex) when (ex.CanBeHandled())

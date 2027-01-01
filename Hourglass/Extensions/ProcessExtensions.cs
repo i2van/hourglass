@@ -50,9 +50,9 @@ public static class ProcessExtensions
     /// <param name="silent">A value indicating whether to start a console app without a console window, and a GUI app
     /// minimized and not activated.</param>
     /// <exception cref="Win32Exception">The app could not be started.</exception>
-    public static void StartDetached(string fullPath, string arguments, bool silent)
+    public static unsafe void StartDetached(string fullPath, string arguments, bool silent)
     {
-        StringBuilder commandLine = new($"\"{fullPath}\" {arguments}");
+        char[] commandLine = [.. $"\"{fullPath}\" {arguments}", '\0'];
 
         STARTUPINFO startupInfo = new()
         {
@@ -65,22 +65,25 @@ public static class ProcessExtensions
             startupInfo.wShowWindow = SW_SHOWMINNOACTIVE;
         }
 
-        if (!NativeMethods.CreateProcess(
-                null,
-                commandLine,
-                IntPtr.Zero,
-                IntPtr.Zero,
-                false,
-                silent ? CREATE_NO_WINDOW : 0,
-                IntPtr.Zero,
-                Path.GetDirectoryName(fullPath),
-                ref startupInfo,
-                out PROCESS_INFORMATION processInformation))
+        fixed (char* commandLinePointer = commandLine)
         {
-            throw new Win32Exception(Marshal.GetLastWin32Error());
-        }
+            if (!NativeMethods.CreateProcess(
+                    null,
+                    commandLinePointer,
+                    IntPtr.Zero,
+                    IntPtr.Zero,
+                    false,
+                    silent ? CREATE_NO_WINDOW : 0,
+                    IntPtr.Zero,
+                    Path.GetDirectoryName(fullPath),
+                    ref startupInfo,
+                    out PROCESS_INFORMATION processInformation))
+            {
+                throw new Win32Exception(Marshal.GetLastPInvokeError());
+            }
 
-        NativeMethods.CloseHandle(processInformation.hThread);
-        NativeMethods.CloseHandle(processInformation.hProcess);
+            NativeMethods.CloseHandle(processInformation.hThread);
+            NativeMethods.CloseHandle(processInformation.hProcess);
+        }
     }
 }

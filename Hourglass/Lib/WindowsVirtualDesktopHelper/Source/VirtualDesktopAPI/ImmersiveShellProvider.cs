@@ -13,7 +13,7 @@ internal sealed class ImmersiveShellProvider : IDisposable
     {
         try
         {
-            _serviceProvider = (IServiceProvider10)Activator.CreateInstance(Type.GetTypeFromCLSID(new("C2F03A33-21F5-47FA-B4BB-156362A2F239") /* CLSID_ImmersiveShell */));
+            _serviceProvider = (IServiceProvider10)Activator.CreateInstance(Type.GetTypeFromCLSID(new("C2F03A33-21F5-47FA-B4BB-156362A2F239") /* CLSID_ImmersiveShell */)!)!;
         }
         catch
         {

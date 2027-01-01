@@ -32,6 +32,8 @@ public sealed class SoundManager : Manager
     private static readonly string[] SupportedTypes =
     [
         "*.aac",
+        "*.aif",
+        "*.aiff",
         "*.m4a",
         "*.mid",
         "*.midi",

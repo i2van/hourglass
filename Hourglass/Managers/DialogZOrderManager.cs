@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Windows;
 using System.Windows.Interop;
 
@@ -13,7 +12,7 @@ namespace Hourglass.Managers;
 /// in the foreground. A dialog that loses the foreground is placed under the foreground window, so it does not stay on
 /// top of other windows.
 /// </summary>
-public sealed class DialogZOrderManager : Manager
+public sealed partial class DialogZOrderManager : Manager
 {
     /// <summary>
     /// Singleton instance of the <see cref="DialogZOrderManager"/> class.
@@ -79,7 +78,7 @@ public sealed class DialogZOrderManager : Manager
 
         window.Closed += OnClosed;
 
-        void OnClosed(object sender, EventArgs e)
+        void OnClosed(object? sender, EventArgs e)
         {
             window.Closed -= OnClosed;
             Unregister(handle);
@@ -207,16 +206,17 @@ public sealed class DialogZOrderManager : Manager
         static bool IsTopmost(IntPtr hwnd) =>
             (NativeMethods.GetWindowLong(hwnd, NativeMethods.GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
 
-        static bool IsDesktop(IntPtr hwnd)
+        static unsafe bool IsDesktop(IntPtr hwnd)
         {
             if (hwnd == GetShellWindow())
             {
                 return true;
             }
 
-            StringBuilder className = new(16);
+            const int maxLength = 16;
+            char* className = stackalloc char[maxLength];
 
-            return GetClassName(hwnd, className, className.Capacity) > 0 && className.ToString() is "WorkerW" or "Progman";
+            return new ReadOnlySpan<char>(className, GetClassName(hwnd, className, maxLength)) is "WorkerW" or "Progman";
         }
     }
 
@@ -225,23 +225,23 @@ public sealed class DialogZOrderManager : Manager
     [return: MarshalAs(UnmanagedType.Bool)]
     private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
 
-    [DllImport("user32.dll", ExactSpelling = true)]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
+    private static partial bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
 
-    [DllImport("user32.dll", ExactSpelling = true)]
-    private static extern IntPtr SetWinEventHook(uint eventMin, uint eventMax, IntPtr hmodWinEventProc, WinEventProc pfnWinEventProc, uint idProcess, uint idThread, uint dwFlags);
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr SetWinEventHook(uint eventMin, uint eventMax, IntPtr hmodWinEventProc, WinEventProc pfnWinEventProc, uint idProcess, uint idThread, uint dwFlags);
 
-    [DllImport("user32.dll", ExactSpelling = true)]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool UnhookWinEvent(IntPtr hWinEventHook);
+    private static partial bool UnhookWinEvent(IntPtr hWinEventHook);
 
-    [DllImport("user32.dll", ExactSpelling = true)]
-    private static extern IntPtr GetAncestor(IntPtr hwnd, uint gaFlags);
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr GetAncestor(IntPtr hwnd, uint gaFlags);
 
-    [DllImport("user32.dll", ExactSpelling = true)]
-    private static extern IntPtr GetShellWindow();
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr GetShellWindow();
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
+    [LibraryImport("user32.dll", EntryPoint = "GetClassNameW")]
+    private static unsafe partial int GetClassName(IntPtr hWnd, char* lpClassName, int nMaxCount);
 }

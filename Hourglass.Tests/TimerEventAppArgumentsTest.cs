@@ -1,17 +1,17 @@
 using System;
+using System.Threading.Tasks;
 
 using Hourglass.Extensions;
 using Hourglass.Serialization;
 using Hourglass.Timing;
 
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+using TUnit.Assertions.Enums;
 
-namespace Hourglass.Test;
+namespace Hourglass.Tests;
 
 /// <summary>
 /// Contains tests for the <see cref="TimerEventAppArguments"/> class.
 /// </summary>
-[TestClass]
 public sealed class TimerEventAppArgumentsTest
 {
     private static readonly DateTime EventTime = new(2024, 3, 13, 10, 7, 30, 900);
@@ -29,24 +29,24 @@ public sealed class TimerEventAppArgumentsTest
     /// Tests that <see cref="TimerEventAppArguments.Build"/> returns the quoted JSON when the arguments are empty.
     /// </summary>
     /// <param name="arguments">The arguments.</param>
-    [TestMethod]
-    [DataRow("")]
-    [DataRow("  ")]
-    public void BuildWithEmptyArgumentsReturnsJson(string arguments)
+    [Test]
+    [Arguments("")]
+    [Arguments("  ")]
+    public async Task BuildWithEmptyArgumentsReturnsJson(string arguments)
     {
         // Act
         string? actual = TimerEventAppArguments.Build(arguments, "Expired", EventTime, Entry, batchFile: false);
 
         // Assert
-        Assert.AreEqual(ProcessExtensions.QuoteArgument(TimerReport.ToJson("Expired", EventTime, Entry)), actual);
+        await Assert.That(actual).IsEqualTo(ProcessExtensions.QuoteArgument(TimerReport.ToJson("Expired", EventTime, Entry)));
     }
 
     /// <summary>
     /// Tests that <see cref="TimerEventAppArguments.Build"/> replaces the case-insensitive placeholders with the values
     /// formatted with the optional format and quoted as needed, and the doubled braces with the literal braces.
     /// </summary>
-    [TestMethod]
-    public void BuildReplacesPlaceholders()
+    [Test]
+    public async Task BuildReplacesPlaceholders()
     {
         // Arrange
         const string arguments = """{event} {EventTime} {eventtime:HH:mm:ss} --title={Title} {TimeLeft} {TimeLeft:mm\:ss} {StartTime:HH:mm} {AlwaysOnTop} {LoopTimer} {EndTime} {Iteration} {{x}} {Json}""";
@@ -55,22 +55,22 @@ public sealed class TimerEventAppArgumentsTest
         string? actual = TimerEventAppArguments.Build(arguments, "Expired", EventTime, Entry, batchFile: false);
 
         // Assert
-        Assert.IsNotNull(actual);
-        CollectionAssert.AreEqual(
+        await Assert.That(actual).IsNotNull();
+        await Assert.That(ProcessExtensionsTest.CommandLineToArgs($"app.exe {actual}")).IsEquivalentTo(
             new[]
             {
                 "app.exe", "Expired", "2024-03-13T10:07:30", "10:07:30", "--title=Morning tea & \"cake\"", "00:04:59", "04:59", "10:05", "true", "false",
                 string.Empty, "2", "{x}", TimerReport.ToJson("Expired", EventTime, Entry)
             },
-            ProcessExtensionsTest.CommandLineToArgs($"app.exe {actual}"));
+            CollectionOrdering.Matching);
     }
 
     /// <summary>
     /// Tests that <see cref="TimerEventAppArguments.Build"/> quotes the whole argument containing placeholders, so the
     /// adjacent placeholders, the literal text, the user quotes and the preceding backslashes stay in one argument.
     /// </summary>
-    [TestMethod]
-    public void BuildQuotesWholeArgument()
+    [Test]
+    public async Task BuildQuotesWholeArgument()
     {
         // Arrange
         const string arguments = """C:\logs\{Title}.txt C:\logs\\{Title} {Title}{Status} "C:\my logs\{Iteration}" "a\"b" {Iteration}x\ "a""{Iteration} "a b" """;
@@ -79,14 +79,14 @@ public sealed class TimerEventAppArgumentsTest
         string? actual = TimerEventAppArguments.Build(arguments, "Expired", EventTime, Entry, batchFile: false);
 
         // Assert
-        Assert.IsNotNull(actual);
-        CollectionAssert.AreEqual(
+        await Assert.That(actual).IsNotNull();
+        await Assert.That(ProcessExtensionsTest.CommandLineToArgs($"app.exe {actual}")).IsEquivalentTo(
             new[]
             {
                 "app.exe", @"C:\logs\Morning tea & ""cake"".txt", @"C:\logs\\Morning tea & ""cake""",
                 @"Morning tea & ""cake""5 minutes left", @"C:\my logs\2", @"a""b", @"2x\", @"a""2", "a b"
             },
-            ProcessExtensionsTest.CommandLineToArgs($"app.exe {actual}"));
+            CollectionOrdering.Matching);
     }
 
     /// <summary>
@@ -95,13 +95,13 @@ public sealed class TimerEventAppArgumentsTest
     /// </summary>
     /// <param name="title">The timer title.</param>
     /// <param name="expected">The expected arguments.</param>
-    [TestMethod]
-    [DataRow("Morning tea & \"cake\"", "\"Morning tea & \\\"cake\\\"\"")]
-    [DataRow("Tea \"hot & echo SECOND\"", "\"Tea \\\"hot \"&\" echo SECOND\\\"\"")]
-    [DataRow("a \"b", "\"a \\\"b\"")]
-    [DataRow("x\\\"&", "\"x\\\\\\\"\"&")]
-    [DataRow("C:\\two words\\", "\"C:\\two words\\\\\"")]
-    public void BuildQuotesForBatchFile(string title, string expected)
+    [Test]
+    [Arguments("Morning tea & \"cake\"", "\"Morning tea & \\\"cake\\\"\"")]
+    [Arguments("Tea \"hot & echo SECOND\"", "\"Tea \\\"hot \"&\" echo SECOND\\\"\"")]
+    [Arguments("a \"b", "\"a \\\"b\"")]
+    [Arguments("x\\\"&", "\"x\\\\\\\"\"&")]
+    [Arguments("C:\\two words\\", "\"C:\\two words\\\\\"")]
+    public async Task BuildQuotesForBatchFile(string title, string expected)
     {
         // Arrange
         TimerReport.Entry entry = new(new TimerInfo { Options = new TimerOptionsInfo { Title = title } }, string.Empty);
@@ -110,9 +110,9 @@ public sealed class TimerEventAppArgumentsTest
         string? actual = TimerEventAppArguments.Build("{Title}", "Expired", EventTime, entry, batchFile: true);
 
         // Assert
-        Assert.AreEqual(expected, actual);
-        CollectionAssert.AreEqual(new[] { "app.exe", title }, ProcessExtensionsTest.CommandLineToArgs($"app.exe {actual}"));
-        AssertQuotedForCommandProcessor(actual!);
+        await Assert.That(actual).IsEqualTo(expected);
+        await Assert.That(ProcessExtensionsTest.CommandLineToArgs($"app.exe {actual}")).IsEquivalentTo(new[] { "app.exe", title }, CollectionOrdering.Matching);
+        await AssertQuotedForCommandProcessor(actual!);
     }
 
     /// <summary>
@@ -121,10 +121,10 @@ public sealed class TimerEventAppArgumentsTest
     /// arguments without placeholders.
     /// </summary>
     /// <param name="arguments">The arguments.</param>
-    [TestMethod]
-    [DataRow("{Title} {Status}")]
-    [DataRow("{Title} \"x & y\"")]
-    public void BuildKeepsCommandProcessorQuotingAcrossArguments(string arguments)
+    [Test]
+    [Arguments("{Title} {Status}")]
+    [Arguments("{Title} \"x & y\"")]
+    public async Task BuildKeepsCommandProcessorQuotingAcrossArguments(string arguments)
     {
         // Arrange
         TimerReport.Entry entry = new(new TimerInfo { Options = new TimerOptionsInfo { Title = "a \"b" } }, "x & y");
@@ -133,23 +133,23 @@ public sealed class TimerEventAppArgumentsTest
         string? actual = TimerEventAppArguments.Build(arguments, "Expired", EventTime, entry, batchFile: true);
 
         // Assert
-        Assert.AreEqual("\"a \\\"b\" \"x \"&\" y\"", actual);
-        CollectionAssert.AreEqual(new[] { "app.exe", "a \"b", "x & y" }, ProcessExtensionsTest.CommandLineToArgs($"app.exe {actual}"));
-        AssertQuotedForCommandProcessor(actual!);
+        await Assert.That(actual).IsEqualTo("\"a \\\"b\" \"x \"&\" y\"");
+        await Assert.That(ProcessExtensionsTest.CommandLineToArgs($"app.exe {actual}")).IsEquivalentTo(new[] { "app.exe", "a \"b", "x & y" }, CollectionOrdering.Matching);
+        await AssertQuotedForCommandProcessor(actual!);
     }
 
     /// <summary>
     /// Tests that <see cref="TimerEventAppArguments.Build"/> escapes the JSON double quotes for a batch file, as the
     /// JSON has no characters special to the command processor.
     /// </summary>
-    [TestMethod]
-    public void BuildEscapesJsonForBatchFile()
+    [Test]
+    public async Task BuildEscapesJsonForBatchFile()
     {
         // Act
         string? actual = TimerEventAppArguments.Build("{Json}", "Expired", EventTime, Entry, batchFile: true);
 
         // Assert
-        Assert.AreEqual(ProcessExtensions.QuoteArgument(TimerReport.ToJson("Expired", EventTime, Entry)), actual);
+        await Assert.That(actual).IsEqualTo(ProcessExtensions.QuoteArgument(TimerReport.ToJson("Expired", EventTime, Entry)));
     }
 
     /// <summary>
@@ -157,16 +157,16 @@ public sealed class TimerEventAppArgumentsTest
     /// cref="TimerEventAppArguments.Build"/> returns the arguments for the valid arguments.
     /// </summary>
     /// <param name="arguments">The arguments.</param>
-    [TestMethod]
-    [DataRow("")]
-    [DataRow("no placeholders")]
-    [DataRow("{{}}")]
-    [DataRow("{Title:anything} {RestoreBoundsX:0.0} {State:D} {StartTime:yyyyMMdd} {TotalTime:c} {EventTime:HHmmss}")]
-    public void ValidArguments(string arguments)
+    [Test]
+    [Arguments("")]
+    [Arguments("no placeholders")]
+    [Arguments("{{}}")]
+    [Arguments("{Title:anything} {RestoreBoundsX:0.0} {State:D} {StartTime:yyyyMMdd} {TotalTime:c} {EventTime:HHmmss}")]
+    public async Task ValidArguments(string arguments)
     {
         // Act & Assert
-        Assert.IsNull(TimerEventAppArguments.Validate(arguments));
-        Assert.IsNotNull(TimerEventAppArguments.Build(arguments, "Started", EventTime, Entry, batchFile: false));
+        await Assert.That(TimerEventAppArguments.Validate(arguments)).IsNull();
+        await Assert.That(TimerEventAppArguments.Build(arguments, "Started", EventTime, Entry, batchFile: false)).IsNotNull();
     }
 
     /// <summary>
@@ -175,20 +175,20 @@ public sealed class TimerEventAppArgumentsTest
     /// with an unknown placeholder, an unmatched brace or an invalid format.
     /// </summary>
     /// <param name="arguments">The arguments.</param>
-    [TestMethod]
-    [DataRow("{Foo}")]
-    [DataRow("{}")]
-    [DataRow("{Title")]
-    [DataRow("Title}")]
-    [DataRow("{{Title}")]
-    [DataRow("{Ti{tle}")]
-    [DataRow("{TimeLeft:mm:ss}")]
-    [DataRow("{EndTime:Q}")]
-    public void InvalidArguments(string arguments)
+    [Test]
+    [Arguments("{Foo}")]
+    [Arguments("{}")]
+    [Arguments("{Title")]
+    [Arguments("Title}")]
+    [Arguments("{{Title}")]
+    [Arguments("{Ti{tle}")]
+    [Arguments("{TimeLeft:mm:ss}")]
+    [Arguments("{EndTime:Q}")]
+    public async Task InvalidArguments(string arguments)
     {
         // Act & Assert
-        Assert.IsNotNull(TimerEventAppArguments.Validate(arguments));
-        Assert.IsNull(TimerEventAppArguments.Build(arguments, "Started", EventTime, Entry, batchFile: false));
+        await Assert.That(TimerEventAppArguments.Validate(arguments)).IsNotNull();
+        await Assert.That(TimerEventAppArguments.Build(arguments, "Started", EventTime, Entry, batchFile: false)).IsNull();
     }
 
     /// <summary>
@@ -196,7 +196,7 @@ public sealed class TimerEventAppArgumentsTest
     /// <c>&amp;|&lt;&gt;^()</c> of the command line within double quotes.
     /// </summary>
     /// <param name="commandLine">The command line.</param>
-    private static void AssertQuotedForCommandProcessor(string commandLine)
+    private static async Task AssertQuotedForCommandProcessor(string commandLine)
     {
         bool quoted = false;
 
@@ -208,7 +208,7 @@ public sealed class TimerEventAppArgumentsTest
             }
             else if (c is '&' or '|' or '<' or '>' or '^' or '(' or ')')
             {
-                Assert.IsTrue(quoted, commandLine);
+                await Assert.That(quoted).IsTrue().Because(commandLine);
             }
         }
     }

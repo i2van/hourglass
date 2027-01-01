@@ -356,7 +356,7 @@ public sealed partial class ThemeManagerWindow
     /// </summary>
     /// <param name="sender">The closed <see cref="TimerWindow"/>.</param>
     /// <param name="e">The event data.</param>
-    private void TimerWindowClosed(object sender, EventArgs e) =>
+    private void TimerWindowClosed(object? sender, EventArgs e) =>
         ScheduleUpdateTimerWindow();
 
     /// <summary>

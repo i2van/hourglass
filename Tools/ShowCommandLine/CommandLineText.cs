@@ -9,7 +9,7 @@ namespace ShowCommandLine;
 /// Formats the raw command line and the arguments as parsed by <c>CommandLineToArgvW</c>. Shared by the
 /// <c>ShowCommandLine</c> and <c>ShowCommandLineConsole</c> apps.
 /// </summary>
-internal static class CommandLineText
+internal static partial class CommandLineText
 {
     /// <summary>
     /// Returns the raw command line of the current process followed by each argument in brackets, so leading and
@@ -18,7 +18,7 @@ internal static class CommandLineText
     /// <returns>The command line and the arguments text.</returns>
     public static string Get()
     {
-        var commandLine = Environment.CommandLine;
+        var commandLine = Marshal.PtrToStringUni(GetCommandLineW())!;
         var arguments = CommandLineToArgs(commandLine, out var error)?.Skip(1).ToArray();
         var argumentsHeader = arguments is null ? "Arguments" : $"Arguments ({arguments.Length})";
         var argumentLines = arguments is null
@@ -65,9 +65,12 @@ internal static class CommandLineText
         }
     }
 
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern IntPtr CommandLineToArgvW(string lpCmdLine, out int pNumArgs);
+    [LibraryImport("kernel32.dll")]
+    private static partial IntPtr GetCommandLineW();
 
-    [DllImport("kernel32.dll", ExactSpelling = true)]
-    private static extern IntPtr LocalFree(IntPtr hMem);
+    [LibraryImport("shell32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    private static partial IntPtr CommandLineToArgvW(string lpCmdLine, out int pNumArgs);
+
+    [LibraryImport("kernel32.dll")]
+    private static partial IntPtr LocalFree(IntPtr hMem);
 }

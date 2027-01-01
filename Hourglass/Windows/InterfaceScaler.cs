@@ -175,7 +175,7 @@ public sealed class InterfaceScaler
         _timerWindow.PropertyChanged += ScaleEventHandler;
         _timerTextBox.TextChanged += ScaleEventHandler;
 
-        void ScaleEventHandler(object sender, EventArgs e) =>
+        void ScaleEventHandler(object? sender, EventArgs e) =>
             Scale();
     }
 

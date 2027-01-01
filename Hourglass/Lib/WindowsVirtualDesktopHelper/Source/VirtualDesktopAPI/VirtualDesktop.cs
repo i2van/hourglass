@@ -20,7 +20,7 @@ internal abstract class VirtualDesktop<TVirtualDesktopManagerInternal> : ICurren
 
             if (VirtualDesktopManagerInternal is not null)
             {
-                _virtualDesktopManager = (IVirtualDesktopManager)Activator.CreateInstance(Type.GetTypeFromCLSID(new("AA509086-5CA9-4C25-8F95-589D3C07B48A" /* CLSID_VirtualDesktopManager */)));
+                _virtualDesktopManager = (IVirtualDesktopManager)Activator.CreateInstance(Type.GetTypeFromCLSID(new("AA509086-5CA9-4C25-8F95-589D3C07B48A" /* CLSID_VirtualDesktopManager */))!)!;
             }
         }
         catch

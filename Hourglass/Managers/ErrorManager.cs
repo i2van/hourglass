@@ -84,7 +84,7 @@ public sealed class ErrorManager : Manager
     {
         try
         {
-            ReportError(e.ExceptionObject.ToString());
+            ReportError(e.ExceptionObject.ToString()!);
         }
         finally
         {
@@ -134,7 +134,7 @@ public sealed class ErrorManager : Manager
             DirectoryInfo directory = new(Path.GetTempPath());
 
             // Get the dump files with newest files first
-            string appName = Assembly.GetExecutingAssembly().GetName().Name;
+            string appName = Assembly.GetExecutingAssembly().GetName().Name!;
             string dumpPathPattern = string.Format(CultureInfo.InvariantCulture, "{0}-Crash.*", appName);
 #pragma warning disable IDE0305
             List<FileInfo> dumpFiles = directory.GetFiles(dumpPathPattern).OrderBy(static f => f.LastWriteTimeUtc).ToList();
@@ -163,7 +163,7 @@ public sealed class ErrorManager : Manager
     /// <returns>The path for the error dump with the specified suffix.</returns>
     private static string GetErrorDumpPath(DateTime dateTime)
     {
-        string appName = Assembly.GetExecutingAssembly().GetName().Name;
+        string appName = Assembly.GetExecutingAssembly().GetName().Name!;
         string directory = Path.GetTempPath();
         string filename = string.Format(
             CultureInfo.InvariantCulture,

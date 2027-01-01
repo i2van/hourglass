@@ -5,10 +5,7 @@
 // --------------------------------------------------------------------------------------------------------------------
 
 using System;
-using System.Runtime.ConstrainedExecution;
 using System.Runtime.InteropServices;
-using System.Security;
-using System.Text;
 
 namespace Hourglass;
 
@@ -126,13 +123,13 @@ internal enum SetWindowPosFlags : uint
 /// Specifies the window station, desktop, standard handles, and appearance of the main window for a process at
 /// creation time.
 /// </summary>
-[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+[StructLayout(LayoutKind.Sequential)]
 internal struct STARTUPINFO
 {
     public int cb;
-    public string? lpReserved;
-    public string? lpDesktop;
-    public string? lpTitle;
+    public IntPtr lpReserved;
+    public IntPtr lpDesktop;
+    public IntPtr lpTitle;
     public int dwX;
     public int dwY;
     public int dwXSize;
@@ -237,7 +234,7 @@ internal struct WINDOWPOS
 /// <summary>
 /// Wrapper class for calling Win32 and other unmanaged APIs.
 /// </summary>
-internal static class NativeMethods
+internal static partial class NativeMethods
 {
     /// <summary>
     /// The <c>GWL_STYLE</c> index of the window styles.
@@ -331,12 +328,12 @@ internal static class NativeMethods
     /// name="pvAttribute"/> parameter. The type of the retrieved value, and therefore its size in bytes, depends
     /// on the value of the <paramref name="dwAttribute"/> parameter.</param>
     /// <returns>0 if the successful, or nonzero otherwise.</returns>
-    [DllImport("dwmapi.dll", ExactSpelling = true)]
-    public static extern int DwmGetWindowAttribute(IntPtr hwnd, DWMWINDOWATTRIBUTE dwAttribute, out bool pvAttribute, int cbAttribute);
+    [LibraryImport("dwmapi.dll")]
+    public static partial int DwmGetWindowAttribute(IntPtr hwnd, DWMWINDOWATTRIBUTE dwAttribute, [MarshalAs(UnmanagedType.Bool)] out bool pvAttribute, int cbAttribute);
 
     /// <inheritdoc cref="DwmGetWindowAttribute(IntPtr, DWMWINDOWATTRIBUTE, out bool, int)"/>
-    [DllImport("dwmapi.dll", ExactSpelling = true)]
-    public static extern int DwmGetWindowAttribute(IntPtr hwnd, DWMWINDOWATTRIBUTE dwAttribute, out RECT pvAttribute, int cbAttribute);
+    [LibraryImport("dwmapi.dll")]
+    public static partial int DwmGetWindowAttribute(IntPtr hwnd, DWMWINDOWATTRIBUTE dwAttribute, out RECT pvAttribute, int cbAttribute);
 
     /// <summary>
     /// Sets the value of Desktop Window Manager (DWM) non-client rendering attributes for a window.
@@ -349,16 +346,17 @@ internal static class NativeMethods
     /// name="pvAttribute"/> parameter. The type of the value set, and therefore its size in bytes, depends on the
     /// value of the <paramref name="dwAttribute"/> parameter.</param>
     /// <returns>0 if the successful, or nonzero otherwise.</returns>
-    [DllImport("dwmapi.dll", ExactSpelling = true, PreserveSig = true)]
-    public static extern int DwmSetWindowAttribute(IntPtr hwnd, DWMWINDOWATTRIBUTE dwAttribute, ref bool pvAttribute, int cbAttribute);
+    [LibraryImport("dwmapi.dll")]
+    public static partial int DwmSetWindowAttribute(IntPtr hwnd, DWMWINDOWATTRIBUTE dwAttribute, [MarshalAs(UnmanagedType.Bool)] ref bool pvAttribute, int cbAttribute);
 
     /// <summary>
     /// Sets the specified timer to the inactive state.
     /// </summary>
     /// <param name="hTimer">A handle to the timer object.</param>
     /// <returns><see langword="true"/> if the call succeeds, or <see langword="false"/> otherwise.</returns>
-    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
-    public static extern bool CancelWaitableTimer(IntPtr hTimer);
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool CancelWaitableTimer(IntPtr hTimer);
 
     /// <summary>
     /// Converts the client-area coordinates of a specified point to screen coordinates.
@@ -366,27 +364,25 @@ internal static class NativeMethods
     /// <param name="hWnd">A handle to the window whose client area is used for the conversion.</param>
     /// <param name="lpPoint">The client coordinates to be converted, which receives the screen coordinates.</param>
     /// <returns><see langword="true"/> if the call succeeds, or <see langword="false"/> otherwise.</returns>
-    [DllImport("user32.dll", ExactSpelling = true)]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool ClientToScreen(IntPtr hWnd, ref POINT lpPoint);
+    public static partial bool ClientToScreen(IntPtr hWnd, ref POINT lpPoint);
 
     /// <summary>
     /// Closes an open object handle.
     /// </summary>
     /// <param name="hObject">A valid handle to an open object.</param>
     /// <returns><see langword="true"/> if the call succeeds, or <see langword="false"/> otherwise.</returns>
-    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
-    [ReliabilityContract(Consistency.WillNotCorruptState, Cer.Success)]
-    [SuppressUnmanagedCodeSecurity]
+    [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool CloseHandle(IntPtr hObject);
+    public static partial bool CloseHandle(IntPtr hObject);
 
     /// <summary>
     /// Creates a new process and its primary thread.
     /// </summary>
     /// <param name="lpApplicationName">The name of the module to be executed, or <see langword="null"/> to use the
     /// first white space-delimited token of the <paramref name="lpCommandLine"/>.</param>
-    /// <param name="lpCommandLine">The command line to be executed. The buffer may be modified.</param>
+    /// <param name="lpCommandLine">The null-terminated command line to be executed. The buffer may be modified.</param>
     /// <param name="lpProcessAttributes">A pointer to a SECURITY_ATTRIBUTES structure for the process.</param>
     /// <param name="lpThreadAttributes">A pointer to a SECURITY_ATTRIBUTES structure for the thread.</param>
     /// <param name="bInheritHandles">A value indicating whether the inheritable handles are inherited.</param>
@@ -398,18 +394,18 @@ internal static class NativeMethods
     /// <param name="lpStartupInfo">The <see cref="STARTUPINFO"/> structure.</param>
     /// <param name="lpProcessInformation">Receives identification information about the new process.</param>
     /// <returns><see langword="true"/> if the call succeeds, or <see langword="false"/> otherwise.</returns>
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [LibraryImport("kernel32.dll", EntryPoint = "CreateProcessW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool CreateProcess(
+    public static unsafe partial bool CreateProcess(
         string? lpApplicationName,
-        StringBuilder lpCommandLine,
+        char* lpCommandLine,
         IntPtr lpProcessAttributes,
         IntPtr lpThreadAttributes,
         [MarshalAs(UnmanagedType.Bool)] bool bInheritHandles,
         uint dwCreationFlags,
         IntPtr lpEnvironment,
         string? lpCurrentDirectory,
-        [In] ref STARTUPINFO lpStartupInfo,
+        ref STARTUPINFO lpStartupInfo,
         out PROCESS_INFORMATION lpProcessInformation);
 
     /// <summary>
@@ -421,8 +417,8 @@ internal static class NativeMethods
     /// Otherwise, the timer is a synchronization timer.</param>
     /// <param name="lpTimerName">The name of the timer object.</param>
     /// <returns>A handle to the timer object if the call succeeds, or <see cref="IntPtr.Zero"/> otherwise.</returns>
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    public static extern IntPtr CreateWaitableTimer(IntPtr lpTimerAttributes, bool bManualReset, string? lpTimerName);
+    [LibraryImport("kernel32.dll", EntryPoint = "CreateWaitableTimerW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    public static partial IntPtr CreateWaitableTimer(IntPtr lpTimerAttributes, [MarshalAs(UnmanagedType.Bool)] bool bManualReset, string? lpTimerName);
 
     /// <summary>
     /// Creates a DirectWrite factory object that is used for subsequent creation of individual DirectWrite objects.
@@ -431,8 +427,9 @@ internal static class NativeMethods
     /// </param>
     /// <param name="iid">A GUID value that identifies the DirectWrite factory interface.</param>
     /// <param name="factory">An address of a pointer to the newly created DirectWrite factory object.</param>
-    [DllImport("dwrite.dll", ExactSpelling = true, PreserveSig = false)]
-    public static extern void DWriteCreateFactory(DWRITE_FACTORY_TYPE factoryType, ref Guid iid, [MarshalAs(UnmanagedType.IUnknown)] out object factory);
+    /// <returns><c>S_OK</c> if the call succeeds, or an error code otherwise.</returns>
+    [LibraryImport("dwrite.dll")]
+    public static partial int DWriteCreateFactory(DWRITE_FACTORY_TYPE factoryType, in Guid iid, out IntPtr factory);
 
     /// <summary>
     /// Retrieves the coordinates of a window's client area.
@@ -440,9 +437,9 @@ internal static class NativeMethods
     /// <param name="hWnd">A handle to the window whose client coordinates are to be retrieved.</param>
     /// <param name="lpRect">Receives the client coordinates. The left and top members are zero.</param>
     /// <returns><see langword="true"/> if the call succeeds, or <see langword="false"/> otherwise.</returns>
-    [DllImport("user32.dll", ExactSpelling = true)]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
+    public static partial bool GetClientRect(IntPtr hWnd, out RECT lpRect);
 
     /// <summary>
     /// Retrieves information about a display monitor.
@@ -451,9 +448,9 @@ internal static class NativeMethods
     /// <param name="lpmi">The <see cref="MONITORINFO"/> structure that receives information about the display
     /// monitor. The <see cref="MONITORINFO.cbSize"/> member must be set before calling the function.</param>
     /// <returns><see langword="true"/> if the call succeeds, or <see langword="false"/> otherwise.</returns>
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    [LibraryImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+    public static partial bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
 
     /// <summary>
     /// Retrieves information about the specified window.
@@ -461,8 +458,8 @@ internal static class NativeMethods
     /// <param name="hWnd">A handle to the window.</param>
     /// <param name="nIndex">The zero-based offset to the value to be retrieved, such as <c>GWL_EXSTYLE</c>.</param>
     /// <returns>The requested value, or zero if the call fails.</returns>
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    public static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+    [LibraryImport("user32.dll", EntryPoint = "GetWindowLongW")]
+    public static partial int GetWindowLong(IntPtr hWnd, int nIndex);
 
     /// <summary>
     /// Changes an attribute of the specified window.
@@ -471,8 +468,8 @@ internal static class NativeMethods
     /// <param name="nIndex">The zero-based offset to the value to be set, such as <see cref="GWL_EXSTYLE"/>.</param>
     /// <param name="dwNewLong">The replacement value.</param>
     /// <returns>The previous value, or zero if the call fails.</returns>
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    public static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+    [LibraryImport("user32.dll", EntryPoint = "SetWindowLongW")]
+    public static partial int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
 
     /// <summary>
     /// Retrieves the dimensions of the bounding rectangle of the specified window in screen coordinates.
@@ -481,18 +478,18 @@ internal static class NativeMethods
     /// <param name="lpRect">Receives the screen coordinates of the upper-left and lower-right corners of the window.
     /// </param>
     /// <returns><see langword="true"/> if the call succeeds, or <see langword="false"/> otherwise.</returns>
-    [DllImport("user32.dll", ExactSpelling = true)]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+    public static partial bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
 
     /// <summary>
     /// Determines whether a window is maximized.
     /// </summary>
     /// <param name="hWnd">A handle to the window.</param>
     /// <returns><see langword="true"/> if the window is maximized, or <see langword="false"/> otherwise.</returns>
-    [DllImport("user32.dll", ExactSpelling = true)]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool IsZoomed(IntPtr hWnd);
+    public static partial bool IsZoomed(IntPtr hWnd);
 
     /// <summary>
     /// Retrieves a handle to the display monitor that has the largest area of intersection with the bounding
@@ -502,8 +499,8 @@ internal static class NativeMethods
     /// <param name="dwFlags">Determines the function's return value if the window does not intersect any display
     /// monitor.</param>
     /// <returns>A handle to the display monitor, or <see cref="IntPtr.Zero"/> if none is found.</returns>
-    [DllImport("user32.dll", ExactSpelling = true)]
-    public static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+    [LibraryImport("user32.dll")]
+    public static partial IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
 
     /// <summary>
     /// Retrieves a handle to the display monitor that has the largest area of intersection with a specified
@@ -513,8 +510,8 @@ internal static class NativeMethods
     /// <param name="dwFlags">Determines the function's return value if the rectangle does not intersect any display
     /// monitor.</param>
     /// <returns>A handle to the display monitor, or <see cref="IntPtr.Zero"/> if none is found.</returns>
-    [DllImport("user32.dll", ExactSpelling = true)]
-    public static extern IntPtr MonitorFromRect(ref RECT lprc, uint dwFlags);
+    [LibraryImport("user32.dll")]
+    public static partial IntPtr MonitorFromRect(ref RECT lprc, uint dwFlags);
 
     /// <summary>
     /// Retrieves a handle to the display monitor that contains a specified point.
@@ -523,8 +520,8 @@ internal static class NativeMethods
     /// <param name="dwFlags">Determines the function's return value if the point is not contained within any display
     /// monitor.</param>
     /// <returns>A handle to the display monitor, or <see cref="IntPtr.Zero"/> if none is found.</returns>
-    [DllImport("user32.dll", ExactSpelling = true)]
-    public static extern IntPtr MonitorFromPoint(POINT pt, uint dwFlags);
+    [LibraryImport("user32.dll")]
+    public static partial IntPtr MonitorFromPoint(POINT pt, uint dwFlags);
 
     /// <summary>
     /// Retrieves the specified system metric or system configuration setting taking into account a provided DPI.
@@ -534,8 +531,8 @@ internal static class NativeMethods
     /// <c>SM_CXSMICON</c>.</param>
     /// <param name="dpi">The DPI to use for scaling the metric.</param>
     /// <returns>The requested system metric, or 0 if the call fails.</returns>
-    [DllImport("user32.dll", ExactSpelling = true)]
-    public static extern int GetSystemMetricsForDpi(int nIndex, uint dpi);
+    [LibraryImport("user32.dll")]
+    public static partial int GetSystemMetricsForDpi(int nIndex, uint dpi);
 
     /// <summary>
     /// Calculates the required size of the window rectangle, based on the desired size of the client rectangle and
@@ -547,9 +544,9 @@ internal static class NativeMethods
     /// <param name="dwExStyle">The extended window styles.</param>
     /// <param name="dpi">The DPI to use for scaling.</param>
     /// <returns><see langword="true"/> if the call succeeds, or <see langword="false"/> otherwise.</returns>
-    [DllImport("user32.dll", ExactSpelling = true)]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool AdjustWindowRectExForDpi(ref RECT lpRect, int dwStyle, [MarshalAs(UnmanagedType.Bool)] bool bMenu, int dwExStyle, uint dpi);
+    public static partial bool AdjustWindowRectExForDpi(ref RECT lpRect, int dwStyle, [MarshalAs(UnmanagedType.Bool)] bool bMenu, int dwExStyle, uint dpi);
 
     /// <summary>
     /// Calculates the required size of the window rectangle, based on the desired size of the client rectangle and
@@ -560,9 +557,9 @@ internal static class NativeMethods
     /// <param name="bMenu">Indicates whether the window has a menu.</param>
     /// <param name="dwExStyle">The extended window styles.</param>
     /// <returns><see langword="true"/> if the call succeeds, or <see langword="false"/> otherwise.</returns>
-    [DllImport("user32.dll", ExactSpelling = true)]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool AdjustWindowRectEx(ref RECT lpRect, int dwStyle, [MarshalAs(UnmanagedType.Bool)] bool bMenu, int dwExStyle);
+    public static partial bool AdjustWindowRectEx(ref RECT lpRect, int dwStyle, [MarshalAs(UnmanagedType.Bool)] bool bMenu, int dwExStyle);
 
     /// <summary>
     /// Queries the dots per inch (DPI) of a display. Available on Windows 8.1 or later.
@@ -572,8 +569,8 @@ internal static class NativeMethods
     /// <param name="dpiX">Receives the horizontal DPI.</param>
     /// <param name="dpiY">Receives the vertical DPI.</param>
     /// <returns><c>S_OK</c> if the call succeeds, or an error code otherwise.</returns>
-    [DllImport("shcore.dll", ExactSpelling = true)]
-    public static extern int GetDpiForMonitor(IntPtr hmonitor, int dpiType, out uint dpiX, out uint dpiY);
+    [LibraryImport("shcore.dll")]
+    public static partial int GetDpiForMonitor(IntPtr hmonitor, int dpiType, out uint dpiX, out uint dpiY);
 
     /// <summary>
     /// Determines whether the specified process is running under emulation, and retrieves the native architecture
@@ -585,9 +582,9 @@ internal static class NativeMethods
     /// <param name="pNativeMachine">Receives the <c>IMAGE_FILE_MACHINE_*</c> value of the native architecture of
     /// the system.</param>
     /// <returns><see langword="true"/> if the call succeeds, or <see langword="false"/> otherwise.</returns>
-    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool IsWow64Process2(IntPtr hProcess, out ushort pProcessMachine, out ushort pNativeMachine);
+    public static partial bool IsWow64Process2(IntPtr hProcess, out ushort pProcessMachine, out ushort pNativeMachine);
 
     /// <summary>
     /// Sends the specified message to a window and does not return until the window procedure has processed the
@@ -598,8 +595,8 @@ internal static class NativeMethods
     /// <param name="wParam">Additional message-specific information.</param>
     /// <param name="lParam">Additional message-specific information.</param>
     /// <returns>The result of the message processing, which depends on the message sent.</returns>
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    public static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+    [LibraryImport("user32.dll", EntryPoint = "SendMessageW")]
+    public static partial IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
 
     /// <summary>
     /// Brings the thread that created the specified window into the foreground and activates the window.
@@ -607,9 +604,9 @@ internal static class NativeMethods
     /// <param name="hWnd">A handle to the window that should be activated and brought to the foreground.</param>
     /// <returns><see langword="true"/> if the window was brought to the foreground, or <see langword="false"/>
     /// otherwise.</returns>
-    [DllImport("user32.dll", ExactSpelling = true)]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool SetForegroundWindow(IntPtr hWnd);
+    public static partial bool SetForegroundWindow(IntPtr hWnd);
 
     /// <summary>
     /// Enables an application to inform the system that it is in use, thereby preventing the system from entering
@@ -618,8 +615,8 @@ internal static class NativeMethods
     /// <param name="esFlags">The thread's execution requirements.</param>
     /// <returns>If the function succeeds, the return value is the previous thread execution state. If the function
     /// fails, the return value is <c>NULL</c>.</returns>
-    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
-    public static extern EXECUTION_STATE SetThreadExecutionState(EXECUTION_STATE esFlags);
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    public static partial EXECUTION_STATE SetThreadExecutionState(EXECUTION_STATE esFlags);
 
     /// <summary>
     /// Activates the specified timer. When the due time arrives, the timer is signaled and the thread that set the
@@ -635,8 +632,9 @@ internal static class NativeMethods
     /// <param name="fResume">If this parameter is <see langword="true"/>, restores a system in suspended power conservation
     /// mode when the timer state is set to signaled. Otherwise, the system is not restored.</param>
     /// <returns><see langword="true"/> if the call succeeds, or <see langword="false"/> otherwise.</returns>
-    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
-    public static extern bool SetWaitableTimer(IntPtr hTimer, [In] ref long pDueTime, int lPeriod, IntPtr pfnCompletionRoutine, IntPtr lpArgToCompletionRoutine, bool fResume);
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool SetWaitableTimer(IntPtr hTimer, ref long pDueTime, int lPeriod, IntPtr pfnCompletionRoutine, IntPtr lpArgToCompletionRoutine, [MarshalAs(UnmanagedType.Bool)] bool fResume);
 
     /// <summary>
     /// Changes the size, position, and Z order of a window.
@@ -650,7 +648,7 @@ internal static class NativeMethods
     /// <param name="cy">The new height of the window, in pixels.</param>
     /// <param name="uFlags">The window sizing and positioning flags.</param>
     /// <returns><see langword="true"/> if the call succeeds, or <see langword="false"/> otherwise.</returns>
-    [DllImport("user32.dll", ExactSpelling = true)]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, SetWindowPosFlags uFlags);
+    public static partial bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, SetWindowPosFlags uFlags);
 }

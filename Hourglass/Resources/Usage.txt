@@ -366,6 +366,8 @@ Options:
         The supported sound file extensions are:
 
             .aac
+            .aif
+            .aiff
             .m4a
             .mid
             .midi
@@ -374,9 +376,10 @@ Options:
             .wav
             .wma
 
-        If NAudioHourglassPack is used for playing a sound (see FAQ), the
+        If UseNAudio is set to True in Hourglass.config (see FAQ), the
         supported sound file extensions are:
 
+            .aif
             .aiff
             .mp3
             .ogg

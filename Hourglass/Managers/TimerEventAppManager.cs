@@ -120,32 +120,32 @@ public static class TimerEventAppManager
         timer.Expired -= TimerExpired;
     }
 
-    private static void TimerStarted(object sender, TimerEventArgs e) =>
-        Run(nameof(TimerBase.Started), e.EventTime, (Timer)sender);
+    private static void TimerStarted(object? sender, TimerEventArgs e) =>
+        Run(nameof(TimerBase.Started), e.EventTime, (Timer)sender!);
 
-    private static void TimerRestarted(object sender, TimerEventArgs e) =>
-        Run(nameof(TimerBase.Restarted), e.EventTime, (Timer)sender);
+    private static void TimerRestarted(object? sender, TimerEventArgs e) =>
+        Run(nameof(TimerBase.Restarted), e.EventTime, (Timer)sender!);
 
-    private static void TimerPaused(object sender, TimerEventArgs e) =>
-        Run(nameof(TimerBase.Paused), e.EventTime, (Timer)sender);
+    private static void TimerPaused(object? sender, TimerEventArgs e) =>
+        Run(nameof(TimerBase.Paused), e.EventTime, (Timer)sender!);
 
-    private static void TimerResumed(object sender, TimerEventArgs e) =>
-        Run(nameof(TimerBase.Resumed), e.EventTime, (Timer)sender);
+    private static void TimerResumed(object? sender, TimerEventArgs e) =>
+        Run(nameof(TimerBase.Resumed), e.EventTime, (Timer)sender!);
 
-    private static void TimerAdjusted(object sender, TimerEventArgs e) =>
-        Run(nameof(TimerBase.Adjusted), e.EventTime, (Timer)sender);
+    private static void TimerAdjusted(object? sender, TimerEventArgs e) =>
+        Run(nameof(TimerBase.Adjusted), e.EventTime, (Timer)sender!);
 
-    private static void TimerStopped(object sender, TimerEventArgs e)
+    private static void TimerStopped(object? sender, TimerEventArgs e)
     {
         // Resetting an expired timer, e.g., with Escape, does not stop a running or paused timer.
         if (e.PreviousState is TimerState.Running or TimerState.Paused)
         {
-            Run(nameof(TimerBase.Stopped), e.EventTime, (Timer)sender);
+            Run(nameof(TimerBase.Stopped), e.EventTime, (Timer)sender!);
         }
     }
 
-    private static void TimerExpired(object sender, TimerEventArgs e) =>
-        Run(nameof(TimerBase.Expired), e.EventTime, (Timer)sender);
+    private static void TimerExpired(object? sender, TimerEventArgs e) =>
+        Run(nameof(TimerBase.Expired), e.EventTime, (Timer)sender!);
 
     /// <summary>
     /// Runs the app configured in the <see cref="Settings.TimerEventAppPath"/> with the <see

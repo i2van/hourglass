@@ -21,7 +21,7 @@ namespace Hourglass.Managers;
 /// <summary>
 /// Manages themes.
 /// </summary>
-public sealed class ThemeManager : Manager
+public sealed partial class ThemeManager : Manager
 {
     private const string DefaultThemeIdentifier = "accent";
     private const string DefaultDarkThemeIdentifier = $"{DefaultThemeIdentifier}-dark";
@@ -261,7 +261,7 @@ public sealed class ThemeManager : Manager
 
         try
         {
-            DwmGetColorizationParameters(out var colors);
+            Marshal.ThrowExceptionForHR(DwmGetColorizationParameters(out var colors));
             color = Color.FromArgb((int)colors.ColorizationColor);
         }
         catch
@@ -270,11 +270,11 @@ public sealed class ThemeManager : Manager
         }
 
         return ColorTranslator.ToHtml(color);
-
-        // Undocumented. Gets DWM colorization parameters.
-        [DllImport("dwmapi.dll", EntryPoint = "#127", PreserveSig = false, CharSet = CharSet.Unicode)]
-        static extern void DwmGetColorizationParameters([Out] out DWMCOLORIZATIONPARAMS dwParameters);
     }
+
+    // Undocumented. Gets DWM colorization parameters.
+    [LibraryImport("dwmapi.dll", EntryPoint = "#127")]
+    private static partial int DwmGetColorizationParameters(out DWMCOLORIZATIONPARAMS dwParameters);
 
     /// <summary>
     /// Represents the current DWM color accent settings.
@@ -291,7 +291,7 @@ public sealed class ThemeManager : Manager
         public uint ColorizationAfterglowBalance;
         public uint ColorizationBlurBalance;
         public uint ColorizationGlassReflectionIntensity;
-        public bool ColorizationOpaqueBlend;
+        public int ColorizationOpaqueBlend;
     }
 
     /// <summary>

@@ -18,7 +18,7 @@ namespace Hourglass.Parsing;
 /// <summary>
 /// Represents an instant in time.
 /// </summary>
-public sealed class DateTimeToken : TimerStartToken
+public sealed partial class DateTimeToken : TimerStartToken
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="DateTimeToken"/> class.
@@ -229,7 +229,7 @@ public sealed class DateTimeToken : TimerStartToken
     /// <summary>
     /// Parses <see cref="DateTimeToken"/> strings.
     /// </summary>
-    public new sealed class Parser : TimerStartToken.Parser
+    public new sealed partial class Parser : TimerStartToken.Parser
     {
         /// <summary>
         /// Singleton instance of the <see cref="Parser"/> class.
@@ -250,14 +250,15 @@ public sealed class DateTimeToken : TimerStartToken
         /// Matches an ISO 8601 date and time (e.g., <c>2026-12-02T14:39:47.123+02:00</c>). Fractional seconds are
         /// ignored; a time zone (<c>Z</c> or an offset) is converted to local time.
         /// </summary>
-        private static readonly Regex Iso8601Regex = new(
+        [GeneratedRegex(
             """
             ^(?<date>[0-9]{4}-[0-9]{2}-[0-9]{2})
             T(?<hour>[0-9]{2}):(?<minute>[0-9]{2})
             (:(?<second>[0-9]{2})([.,][0-9]+)?)?
             ((?<utc>Z)|(?<offsetHours>[+-][0-9]{2})(:?(?<offsetMinutes>[0-9]{2}))?)?$
             """,
-            RegexOptions);
+            RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace)]
+        private static partial Regex Iso8601Regex();
 
         /// <summary>
         /// Prevents a default instance of the <see cref="Parser"/> class from being created.
@@ -314,7 +315,7 @@ public sealed class DateTimeToken : TimerStartToken
         {
             dateTimeToken = null;
 
-            Match match = Iso8601Regex.Match(str);
+            Match match = Iso8601Regex().Match(str);
             if (!match.Success)
             {
                 return false;
@@ -370,7 +371,7 @@ public sealed class DateTimeToken : TimerStartToken
         /// zone, or <see langword="false"/> otherwise.</returns>
         internal static bool IsIso8601WithValidTimeZone(string str)
         {
-            Match match = Iso8601Regex.Match(str.Trim());
+            Match match = Iso8601Regex().Match(str.Trim());
             return match.Success && TryGetIso8601Offset(match, out TimeSpan? offset) && offset is not null;
         }
 

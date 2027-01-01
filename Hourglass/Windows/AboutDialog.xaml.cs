@@ -54,7 +54,10 @@ public sealed partial class AboutDialog
     /// <summary>
     /// The application copyright.
     /// </summary>
-    public static readonly string Copyright = Regex.Match(License, @"Copyright[^\r\n]+").Value;
+    public static readonly string Copyright = CopyrightRegex().Match(License).Value;
+
+    [GeneratedRegex(@"Copyright[^\r\n]+")]
+    private static partial Regex CopyrightRegex();
 
     /// <summary>
     /// The application version.

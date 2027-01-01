@@ -1,17 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 using Hourglass.Parsing;
 using Hourglass.Timing;
 
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-
-namespace Hourglass.Test;
+namespace Hourglass.Tests;
 
 /// <summary>
 /// Contains tests for the <see cref="TimerStart"/> class.
 /// </summary>
-[TestClass]
 public sealed class TimerStartTest
 {
     #region TryGetLatestOccurrence
@@ -20,8 +18,8 @@ public sealed class TimerStartTest
     /// Tests that <see cref="TimerStart.TryGetLatestOccurrence(DateTime,out DateTime)"/> returns <see langword="false"/> for a
     /// time span <see cref="TimerStart"/>.
     /// </summary>
-    [TestMethod]
-    public void TryGetLatestOccurrenceWithTimeSpanReturnsFalse()
+    [Test]
+    public async Task TryGetLatestOccurrenceWithTimeSpanReturnsFalse()
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString("2h")!;
@@ -31,16 +29,16 @@ public sealed class TimerStartTest
         bool actual = timerStart.TryGetLatestOccurrence(time, out DateTime occurrence);
 
         // Assert
-        Assert.IsFalse(actual);
-        Assert.AreEqual(DateTime.MinValue, occurrence);
+        await Assert.That(actual).IsFalse();
+        await Assert.That(occurrence).IsEqualTo(DateTime.MinValue);
     }
 
     /// <summary>
     /// Tests that <see cref="TimerStart.TryGetLatestOccurrence(DateTime,out DateTime)"/> returns the most recent
     /// occurrence of a weekday that is not after the specified time.
     /// </summary>
-    [TestMethod]
-    public void TryGetLatestOccurrenceWithWeekdayReturnsMostRecentOccurrence()
+    [Test]
+    public async Task TryGetLatestOccurrenceWithWeekdayReturnsMostRecentOccurrence()
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString("Monday")!;
@@ -50,30 +48,30 @@ public sealed class TimerStartTest
         bool actual = timerStart.TryGetLatestOccurrence(time, out DateTime occurrence);
 
         // Assert
-        Assert.IsTrue(actual);
-        Assert.AreEqual(DayOfWeek.Monday, occurrence.DayOfWeek);
-        Assert.IsTrue(occurrence <= time);
-        Assert.IsTrue(occurrence > time.AddDays(-7));
+        await Assert.That(actual).IsTrue();
+        await Assert.That(occurrence.DayOfWeek).IsEqualTo(DayOfWeek.Monday);
+        await Assert.That(occurrence <= time).IsTrue();
+        await Assert.That(occurrence > time.AddDays(-7)).IsTrue();
     }
 
     /// <summary>
     /// Tests that <see cref="TimerStart.TryGetLatestOccurrence(DateTime,out DateTime)"/> returns the time itself when
     /// the specified time is an occurrence.
     /// </summary>
-    [TestMethod]
-    public void TryGetLatestOccurrenceAtOccurrenceReturnsSameTime()
+    [Test]
+    public async Task TryGetLatestOccurrenceAtOccurrenceReturnsSameTime()
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString("Monday")!;
         DateTime time = new(2024, 3, 13, 10, 0, 0);
-        Assert.IsTrue(timerStart.TryGetLatestOccurrence(time, out DateTime occurrence));
+        await Assert.That(timerStart.TryGetLatestOccurrence(time, out DateTime occurrence)).IsTrue();
 
         // Act
         bool actual = timerStart.TryGetLatestOccurrence(occurrence, out DateTime sameOccurrence);
 
         // Assert
-        Assert.IsTrue(actual);
-        Assert.AreEqual(occurrence, sameOccurrence);
+        await Assert.That(actual).IsTrue();
+        await Assert.That(sameOccurrence).IsEqualTo(occurrence);
     }
 
     #endregion
@@ -84,8 +82,8 @@ public sealed class TimerStartTest
     /// Tests that <see cref="TimerStart.TryGetStartTime(DateTime,out DateTime)"/> returns the specified time minus the
     /// time span for a time span <see cref="TimerStart"/>.
     /// </summary>
-    [TestMethod]
-    public void TryGetStartTimeWithTimeSpanReturnsTimeBefore()
+    [Test]
+    public async Task TryGetStartTimeWithTimeSpanReturnsTimeBefore()
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString("2h")!;
@@ -95,36 +93,36 @@ public sealed class TimerStartTest
         bool actual = timerStart.TryGetStartTime(now, out DateTime start);
 
         // Assert
-        Assert.IsTrue(actual);
-        Assert.AreEqual(new DateTime(2024, 3, 13, 8, 0, 0), start);
+        await Assert.That(actual).IsTrue();
+        await Assert.That(start).IsEqualTo(new DateTime(2024, 3, 13, 8, 0, 0));
     }
 
     /// <summary>
     /// Tests that <see cref="TimerStart.TryGetStartTime(DateTime,out DateTime)"/> returns the end time of a timer
     /// started at the computed start time as the specified time for a time span <see cref="TimerStart"/>.
     /// </summary>
-    [TestMethod]
-    public void TryGetStartTimeWithTimeSpanRoundTripsToEndTime()
+    [Test]
+    public async Task TryGetStartTimeWithTimeSpanRoundTripsToEndTime()
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString("5h")!;
         DateTime now = new(2024, 3, 13, 10, 0, 0);
-        Assert.IsTrue(timerStart.TryGetStartTime(now, out DateTime start));
+        await Assert.That(timerStart.TryGetStartTime(now, out DateTime start)).IsTrue();
 
         // Act
         bool actual = timerStart.TryGetEndTime(start, out DateTime end);
 
         // Assert
-        Assert.IsTrue(actual);
-        Assert.AreEqual(now, end);
+        await Assert.That(actual).IsTrue();
+        await Assert.That(end).IsEqualTo(now);
     }
 
     /// <summary>
     /// Tests that <see cref="TimerStart.TryGetStartTime(DateTime,out DateTime)"/> returns the latest occurrence for a
     /// date-time <see cref="TimerStart"/>.
     /// </summary>
-    [TestMethod]
-    public void TryGetStartTimeWithWeekdayReturnsLatestOccurrence()
+    [Test]
+    public async Task TryGetStartTimeWithWeekdayReturnsLatestOccurrence()
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString("Monday")!;
@@ -134,21 +132,21 @@ public sealed class TimerStartTest
         bool actual = timerStart.TryGetStartTime(now, out DateTime start);
 
         // Assert
-        Assert.IsTrue(actual);
-        Assert.AreEqual(DayOfWeek.Monday, start.DayOfWeek);
-        Assert.IsTrue(start <= now);
+        await Assert.That(actual).IsTrue();
+        await Assert.That(start.DayOfWeek).IsEqualTo(DayOfWeek.Monday);
+        await Assert.That(start <= now).IsTrue();
     }
 
     /// <summary>
     /// Tests that <see cref="TimerStart.TryGetStartTime(DateTime,out DateTime)"/> resolves a date relative to the
     /// current date against the specified time, and fails if that occurrence is still in the future.
     /// </summary>
-    [TestMethod]
-    [DataRow("today 3am", true)]
-    [DataRow("today 3am + 2m", false)]
-    [DataRow("today 4am", false)]
-    [DataRow("today 2am + 30m", true)]
-    public void TryGetStartTimeWithTodayResolvesAgainstSpecifiedTime(string input, bool expected)
+    [Test]
+    [Arguments("today 3am", true)]
+    [Arguments("today 3am + 2m", false)]
+    [Arguments("today 4am", false)]
+    [Arguments("today 2am + 30m", true)]
+    public async Task TryGetStartTimeWithTodayResolvesAgainstSpecifiedTime(string input, bool expected)
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString(input)!;
@@ -158,11 +156,11 @@ public sealed class TimerStartTest
         bool actual = timerStart.TryGetStartTime(now, out DateTime start);
 
         // Assert
-        Assert.AreEqual(expected, actual);
+        await Assert.That(actual).IsEqualTo(expected);
         if (expected)
         {
-            Assert.AreEqual(now.Date, start.Date);
-            Assert.IsTrue(start <= now);
+            await Assert.That(start.Date).IsEqualTo(now.Date);
+            await Assert.That(start <= now).IsTrue();
         }
     }
 
@@ -173,8 +171,8 @@ public sealed class TimerStartTest
     /// <summary>
     /// Tests that a time span <see cref="TimerStart"/> followed by a positive offset ends at the sum of both time spans.
     /// </summary>
-    [TestMethod]
-    public void OffsetAddsToTimeSpan()
+    [Test]
+    public async Task OffsetAddsToTimeSpan()
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString("5m+3m")!;
@@ -184,16 +182,16 @@ public sealed class TimerStartTest
         bool actual = timerStart.TryGetEndTime(start, out DateTime end);
 
         // Assert
-        Assert.IsTrue(actual);
-        Assert.AreEqual(new DateTime(2024, 3, 13, 10, 8, 0), end);
+        await Assert.That(actual).IsTrue();
+        await Assert.That(end).IsEqualTo(new DateTime(2024, 3, 13, 10, 8, 0));
     }
 
     /// <summary>
     /// Tests that a date-time <see cref="TimerStart"/> followed by a negative offset ends at the offset time before the
     /// date-time, and that its <see cref="TimerStart.Type"/> is <see cref="TimerStartType.DateTime"/>.
     /// </summary>
-    [TestMethod]
-    public void OffsetSubtractsFromDateTime()
+    [Test]
+    public async Task OffsetSubtractsFromDateTime()
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString("until 10:00 - 5m")!;
@@ -203,17 +201,17 @@ public sealed class TimerStartTest
         bool actual = timerStart.TryGetEndTime(start, out DateTime end);
 
         // Assert
-        Assert.IsTrue(actual);
-        Assert.AreEqual(new DateTime(2024, 3, 13, 9, 55, 0), end);
-        Assert.AreEqual(TimerStartType.DateTime, timerStart.Type);
+        await Assert.That(actual).IsTrue();
+        await Assert.That(end).IsEqualTo(new DateTime(2024, 3, 13, 9, 55, 0));
+        await Assert.That(timerStart.Type).IsEqualTo(TimerStartType.DateTime);
     }
 
     /// <summary>
     /// Tests that a date followed by an offset is parsed as the date with the offset applied, and that the original
     /// input, including the offset, is kept for the timer window editor.
     /// </summary>
-    [TestMethod]
-    public void OffsetAppliesToDateInputAndKeepsOriginalInput()
+    [Test]
+    public async Task OffsetAppliesToDateInputAndKeepsOriginalInput()
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString("Oct 30 -10")!;
@@ -223,19 +221,19 @@ public sealed class TimerStartTest
         bool actual = timerStart.TryGetEndTime(start, out DateTime end);
 
         // Assert
-        Assert.IsTrue(actual);
-        Assert.AreEqual(new DateTime(2024, 10, 29, 23, 50, 0), end);
-        Assert.AreEqual("Oct 30 -10", timerStart.OriginalInput);
+        await Assert.That(actual).IsTrue();
+        await Assert.That(end).IsEqualTo(new DateTime(2024, 10, 29, 23, 50, 0));
+        await Assert.That(timerStart.OriginalInput).IsEqualTo("Oct 30 -10");
     }
 
     /// <summary>
     /// Tests that a fully specified date-time that has already passed, followed by an offset that moves the end time
     /// into the future, ends at the date-time with the offset applied.
     /// </summary>
-    [TestMethod]
-    [DataRow("2024-03-13T10:00:00 + 5m")]
-    [DataRow("2024-03-13T10:00:00 + 3m + 2m")]
-    public void OffsetAppliesToPastFullDateTime(string input)
+    [Test]
+    [Arguments("2024-03-13T10:00:00 + 5m")]
+    [Arguments("2024-03-13T10:00:00 + 3m + 2m")]
+    public async Task OffsetAppliesToPastFullDateTime(string input)
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString(input)!;
@@ -245,15 +243,15 @@ public sealed class TimerStartTest
         bool actual = timerStart.TryGetEndTime(start, out DateTime end);
 
         // Assert
-        Assert.IsTrue(actual);
-        Assert.AreEqual(new DateTime(2024, 3, 13, 10, 5, 0), end);
+        await Assert.That(actual).IsTrue();
+        await Assert.That(end).IsEqualTo(new DateTime(2024, 3, 13, 10, 5, 0));
     }
 
     /// <summary>
     /// Tests that a UTC date-time that has just passed, followed by an offset, ends at the offset time after it.
     /// </summary>
-    [TestMethod]
-    public void OffsetAppliesToPastUtcDateTime()
+    [Test]
+    public async Task OffsetAppliesToPastUtcDateTime()
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString("2024-03-13T10:00:00Z + 2m")!;
@@ -264,18 +262,18 @@ public sealed class TimerStartTest
         bool actual = timerStart.TryGetEndTime(start, out DateTime end);
 
         // Assert
-        Assert.IsTrue(actual);
-        Assert.AreEqual(utcDateTime.AddMinutes(2).ToLocalTime(), end);
+        await Assert.That(actual).IsTrue();
+        await Assert.That(end).IsEqualTo(utcDateTime.AddMinutes(2).ToLocalTime());
     }
 
     /// <summary>
     /// Tests that a fully specified date-time followed by an offset fails to compute an end time if the end time with
     /// the offset applied, or the result of any step of an offset chain, has already passed.
     /// </summary>
-    [TestMethod]
-    [DataRow("2024-03-13T10:00:00 + 1m")]
-    [DataRow("2024-03-13T10:00:00 - 1m + 6m")]
-    public void OffsetToPastFullDateTimeFailsToGetEndTimeIfStillPast(string input)
+    [Test]
+    [Arguments("2024-03-13T10:00:00 + 1m")]
+    [Arguments("2024-03-13T10:00:00 - 1m + 6m")]
+    public async Task OffsetToPastFullDateTimeFailsToGetEndTimeIfStillPast(string input)
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString(input)!;
@@ -285,14 +283,14 @@ public sealed class TimerStartTest
         bool actual = timerStart.TryGetEndTime(start, out _);
 
         // Assert
-        Assert.IsFalse(actual);
+        await Assert.That(actual).IsFalse();
     }
 
     /// <summary>
     /// Tests that a leading <c>+</c> is parsed as the time span without the sign.
     /// </summary>
-    [TestMethod]
-    public void LeadingPlusIsParsedAsTimeSpan()
+    [Test]
+    public async Task LeadingPlusIsParsedAsTimeSpan()
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString("+3m")!;
@@ -302,27 +300,27 @@ public sealed class TimerStartTest
         bool actual = timerStart.TryGetEndTime(start, out DateTime end);
 
         // Assert
-        Assert.IsTrue(actual);
-        Assert.AreEqual(start.AddMinutes(3), end);
-        Assert.AreEqual(TimerStartType.TimeSpan, timerStart.Type);
+        await Assert.That(actual).IsTrue();
+        await Assert.That(end).IsEqualTo(start.AddMinutes(3));
+        await Assert.That(timerStart.Type).IsEqualTo(TimerStartType.TimeSpan);
     }
 
     /// <summary>
     /// Tests that a leading <c>-</c> is not a valid timer start on its own.
     /// </summary>
-    [TestMethod]
-    public void LeadingMinusIsInvalid()
+    [Test]
+    public async Task LeadingMinusIsInvalid()
     {
-        Assert.IsNull(TimerStart.FromString("-3m"));
+        await Assert.That(TimerStart.FromString("-3m")).IsNull();
     }
 
     /// <summary>
     /// Tests that chained offsets are applied from left to right.
     /// </summary>
-    [TestMethod]
-    [DataRow("5m+3m+1m")]
-    [DataRow("5+3m +1m")]
-    public void ChainedOffsetsAreAppliedLeftToRight(string input)
+    [Test]
+    [Arguments("5m+3m+1m")]
+    [Arguments("5+3m +1m")]
+    public async Task ChainedOffsetsAreAppliedLeftToRight(string input)
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString(input)!;
@@ -332,16 +330,16 @@ public sealed class TimerStartTest
         bool actual = timerStart.TryGetEndTime(start, out DateTime end);
 
         // Assert
-        Assert.IsTrue(actual);
-        Assert.AreEqual(start.AddMinutes(9), end);
-        Assert.AreEqual(TimerStartType.TimeSpan, timerStart.Type);
+        await Assert.That(actual).IsTrue();
+        await Assert.That(end).IsEqualTo(start.AddMinutes(9));
+        await Assert.That(timerStart.Type).IsEqualTo(TimerStartType.TimeSpan);
     }
 
     /// <summary>
     /// Tests that the start time of a timer with chained offsets is recovered from its end time.
     /// </summary>
-    [TestMethod]
-    public void ChainedOffsetsStartTimeIsRecoveredFromEndTime()
+    [Test]
+    public async Task ChainedOffsetsStartTimeIsRecoveredFromEndTime()
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString("5m+3m-1m")!;
@@ -352,15 +350,15 @@ public sealed class TimerStartTest
         bool actual = timerStart.TryGetStartTime(end, out DateTime recoveredStart);
 
         // Assert
-        Assert.IsTrue(actual);
-        Assert.AreEqual(start, recoveredStart);
+        await Assert.That(actual).IsTrue();
+        await Assert.That(recoveredStart).IsEqualTo(start);
     }
 
     /// <summary>
     /// Tests that a negative offset that would end the timer before it starts fails to compute an end time.
     /// </summary>
-    [TestMethod]
-    public void NegativeOffsetBeyondTimeSpanFailsToGetEndTime()
+    [Test]
+    public async Task NegativeOffsetBeyondTimeSpanFailsToGetEndTime()
     {
         // Arrange
         TimerStart timerStart = TimerStart.FromString("5m-10m")!;
@@ -370,23 +368,23 @@ public sealed class TimerStartTest
         bool actual = timerStart.TryGetEndTime(start, out _);
 
         // Assert
-        Assert.IsFalse(actual);
+        await Assert.That(actual).IsFalse();
     }
 
     /// <summary>
     /// Tests that <see cref="TimerStartToken.TryParseLeadingOffsets"/> splits a chain of signed time spans, and rejects
     /// input that is not a chain of time spans.
     /// </summary>
-    [TestMethod]
-    public void TryParseLeadingOffsetsSplitsSignedTimeSpanChain()
+    [Test]
+    public async Task TryParseLeadingOffsetsSplitsSignedTimeSpanChain()
     {
-        Assert.IsTrue(TimerStartToken.TryParseLeadingOffsets("+3m-1m", out IReadOnlyList<Offset> offsets));
-        Assert.AreEqual(2, offsets.Count);
-        Assert.IsFalse(offsets[0] is NegativeOffset);
-        Assert.IsTrue(offsets[1] is NegativeOffset);
+        await Assert.That(TimerStartToken.TryParseLeadingOffsets("+3m-1m", out IReadOnlyList<Offset> offsets)).IsTrue();
+        await Assert.That(offsets.Count).IsEqualTo(2);
+        await Assert.That(offsets[0] is NegativeOffset).IsFalse();
+        await Assert.That(offsets[1] is NegativeOffset).IsTrue();
 
-        Assert.IsFalse(TimerStartToken.TryParseLeadingOffsets("3m", out _));
-        Assert.IsFalse(TimerStartToken.TryParseLeadingOffsets("+until 10:00", out _));
+        await Assert.That(TimerStartToken.TryParseLeadingOffsets("3m", out _)).IsFalse();
+        await Assert.That(TimerStartToken.TryParseLeadingOffsets("+until 10:00", out _)).IsFalse();
     }
 
     #endregion

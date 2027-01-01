@@ -19,6 +19,8 @@ using System.Xml.Serialization;
 
 using Hourglass.Extensions;
 
+using AssemblyExtensions = Hourglass.Extensions.AssemblyExtensions;
+
 namespace Hourglass.Properties;
 
 /// <summary>
@@ -47,7 +49,7 @@ public sealed class PortableSettingsProvider : SettingsProvider
     /// <inheritdoc />
     public override string ApplicationName
     {
-        get => Assembly.GetExecutingAssembly().GetName().Name;
+        get => Assembly.GetExecutingAssembly().GetName().Name!;
 #pragma warning disable S3237
         set { /* Do nothing */ }
 #pragma warning restore S3237
@@ -161,13 +163,11 @@ public sealed class PortableSettingsProvider : SettingsProvider
     /// <returns>The path to the settings XML document.</returns>
     internal static string GetSettingsFilePath()
     {
-        Assembly assembly = Assembly.GetExecutingAssembly();
-        FileInfo assemblyFileInfo = new(assembly.Location);
-        string fileName = Path.ChangeExtension(assemblyFileInfo.Name, ".config");
+        string applicationName = Assembly.GetExecutingAssembly().GetName().Name!;
+        string fileName = applicationName + ".config";
 #if PORTABLE
-        string directoryName = assemblyFileInfo.DirectoryName ?? ".";
+        string directoryName = AssemblyExtensions.GetExecutableDirectoryName();
 #else
-        string applicationName = Path.GetFileNameWithoutExtension(assemblyFileInfo.Name);
         string directoryName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), applicationName);
 #endif
         return Path.Combine(directoryName, fileName);

@@ -171,7 +171,7 @@ public sealed class TimerManager : Manager
         }
     }
 
-    private void SettingsSaved(object sender, EventArgs e)
+    private void SettingsSaved(object? sender, EventArgs e)
     {
         if (_timersToSave is null)
         {

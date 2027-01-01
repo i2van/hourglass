@@ -393,7 +393,7 @@ public sealed class ContextMenu : System.Windows.Controls.ContextMenu
     /// </summary>
     /// <param name="sender">The <see cref="DispatcherTimer"/>.</param>
     /// <param name="e">The event data.</param>
-    private void DispatcherTimerTick(object sender, EventArgs e)
+    private void DispatcherTimerTick(object? sender, EventArgs e)
     {
         LastShown = DateTime.Now;
         UpdateSavedTimersHeaders();

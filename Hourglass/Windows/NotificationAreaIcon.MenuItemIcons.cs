@@ -9,7 +9,6 @@ using System.Windows.Shapes;
 using Hourglass.Properties;
 
 using Cursor = System.Windows.Forms.Cursor;
-using MenuItem = System.Windows.Forms.MenuItem;
 using SystemInformation = System.Windows.Forms.SystemInformation;
 
 namespace Hourglass.Windows;
@@ -25,21 +24,6 @@ public partial class NotificationAreaIcon
     private const double MenuItemIconSize = 16;
 
     /// <summary>
-    /// The <c>MIIM_BITMAP</c> flag indicating that the <see cref="MENUITEMINFO.hbmpItem"/> member is set.
-    /// </summary>
-    private const uint MIIM_BITMAP = 0x00000080;
-
-    /// <summary>
-    /// The <c>MIM_STYLE</c> flag indicating that the <see cref="MENUINFO.dwStyle"/> member is set.
-    /// </summary>
-    private const uint MIM_STYLE = 0x00000010;
-
-    /// <summary>
-    /// The <c>MNS_CHECKORBMP</c> style that makes the check mark and the bitmap share the same space.
-    /// </summary>
-    private const uint MNS_CHECKORBMP = 0x04000000;
-
-    /// <summary>
     /// The <c>BI_RGB</c> uncompressed bitmap format.
     /// </summary>
     private const uint BI_RGB = 0;
@@ -52,7 +36,7 @@ public partial class NotificationAreaIcon
     /// <summary>
     /// The bitmaps displayed for the notify icon context menu items.
     /// </summary>
-    private readonly Dictionary<MenuItem, IntPtr> _menuItemBitmaps = [];
+    private readonly List<IntPtr> _menuItemBitmaps = [];
 
     /// <summary>
     /// Displays the icons for the notify icon context menu items.
@@ -63,32 +47,17 @@ public partial class NotificationAreaIcon
     /// colors.
     /// </remarks>
     /// <param name="icons">The <see cref="MenuItemGlyph"/> icons for the notify icon context menu items.</param>
-    private void SetMenuItemIcons(IReadOnlyDictionary<MenuItem, Path> icons)
+    private void SetMenuItemIcons(IReadOnlyDictionary<NativeMenuItem, Path> icons)
     {
         if (icons.Count == 0 || (Settings.Default.HideMenuIcons & MenuIcons.NotificationAreaMenu) != 0)
         {
             return;
         }
 
-        // Creates the native menu items, if not created yet.
-        IntPtr menu = _notifyIcon.ContextMenu.Handle;
-
-        MENUINFO menuInfo = new()
-        {
-            cbSize = (uint)Marshal.SizeOf<MENUINFO>(),
-            fMask = MIM_STYLE
-        };
-
-        if (GetMenuInfo(menu, ref menuInfo))
-        {
-            menuInfo.dwStyle |= MNS_CHECKORBMP;
-            SetMenuInfo(menu, ref menuInfo);
-        }
-
         int size = GetMenuItemIconPixelSize();
         SolidColorBrush brush = new(SystemColors.MenuTextColor);
 
-        foreach (KeyValuePair<MenuItem, Path> icon in icons)
+        foreach (KeyValuePair<NativeMenuItem, Path> icon in icons)
         {
             IntPtr bitmap = CreateMenuItemBitmap(icon.Value, brush, size);
             if (bitmap == IntPtr.Zero)
@@ -96,44 +65,10 @@ public partial class NotificationAreaIcon
                 continue;
             }
 
-            _menuItemBitmaps.Add(icon.Key, bitmap);
+            _menuItemBitmaps.Add(bitmap);
 
-            SetMenuItemBitmap(menu, icon.Key, bitmap);
+            _contextMenu.SetItemBitmap(icon.Key, bitmap);
         }
-    }
-
-    /// <summary>
-    /// Displays the icon for the notify icon context menu item again.
-    /// </summary>
-    /// <remarks>
-    /// The menu item loses the icon whenever the <see cref="MenuItem.Text"/> changes, as the native menu item is
-    /// updated.
-    /// </remarks>
-    /// <param name="menuItem">A notify icon context menu item.</param>
-    private void RestoreMenuItemIcon(MenuItem menuItem)
-    {
-        if (_menuItemBitmaps.TryGetValue(menuItem, out IntPtr bitmap))
-        {
-            SetMenuItemBitmap(_notifyIcon.ContextMenu.Handle, menuItem, bitmap);
-        }
-    }
-
-    /// <summary>
-    /// Sets the bitmap displayed for the native menu item.
-    /// </summary>
-    /// <param name="menu">The native menu handle.</param>
-    /// <param name="menuItem">A menu item.</param>
-    /// <param name="bitmap">A bitmap handle.</param>
-    private static void SetMenuItemBitmap(IntPtr menu, MenuItem menuItem, IntPtr bitmap)
-    {
-        MENUITEMINFO menuItemInfo = new()
-        {
-            cbSize = (uint)Marshal.SizeOf<MENUITEMINFO>(),
-            fMask = MIIM_BITMAP,
-            hbmpItem = bitmap
-        };
-
-        SetMenuItemInfo(menu, (uint)menuItem.Index, true, ref menuItemInfo);
     }
 
     /// <summary>
@@ -141,7 +76,7 @@ public partial class NotificationAreaIcon
     /// </summary>
     private void DeleteMenuItemBitmaps()
     {
-        foreach (IntPtr bitmap in _menuItemBitmaps.Values)
+        foreach (IntPtr bitmap in _menuItemBitmaps)
         {
             DeleteObject(bitmap);
         }
@@ -235,41 +170,6 @@ public partial class NotificationAreaIcon
     }
 
     /// <summary>
-    /// Contains information about a menu item.
-    /// </summary>
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MENUITEMINFO
-    {
-        public uint cbSize;
-        public uint fMask;
-        public uint fType;
-        public uint fState;
-        public uint wID;
-        public IntPtr hSubMenu;
-        public IntPtr hbmpChecked;
-        public IntPtr hbmpUnchecked;
-        public IntPtr dwItemData;
-        public IntPtr dwTypeData;
-        public uint cch;
-        public IntPtr hbmpItem;
-    }
-
-    /// <summary>
-    /// Contains information about a menu.
-    /// </summary>
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MENUINFO
-    {
-        public uint cbSize;
-        public uint fMask;
-        public uint dwStyle;
-        public uint cyMax;
-        public IntPtr hbrBack;
-        public uint dwContextHelpID;
-        public IntPtr dwMenuData;
-    }
-
-    /// <summary>
     /// Contains information about the dimensions and color format of a device-independent bitmap.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
@@ -288,22 +188,10 @@ public partial class NotificationAreaIcon
         public uint biClrImportant;
     }
 
-    [DllImport("user32.dll", EntryPoint = "SetMenuItemInfoW", ExactSpelling = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetMenuItemInfo(IntPtr hmenu, uint item, [MarshalAs(UnmanagedType.Bool)] bool fByPosition, ref MENUITEMINFO lpmii);
+    [LibraryImport("gdi32.dll")]
+    private static partial IntPtr CreateDIBSection(IntPtr hdc, ref BITMAPINFOHEADER pbmi, uint usage, out IntPtr ppvBits, IntPtr hSection, uint offset);
 
-    [DllImport("user32.dll", ExactSpelling = true)]
+    [LibraryImport("gdi32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GetMenuInfo(IntPtr hmenu, ref MENUINFO lpcmi);
-
-    [DllImport("user32.dll", ExactSpelling = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetMenuInfo(IntPtr hmenu, ref MENUINFO lpcmi);
-
-    [DllImport("gdi32.dll", ExactSpelling = true)]
-    private static extern IntPtr CreateDIBSection(IntPtr hdc, ref BITMAPINFOHEADER pbmi, uint usage, out IntPtr ppvBits, IntPtr hSection, uint offset);
-
-    [DllImport("gdi32.dll", ExactSpelling = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool DeleteObject(IntPtr ho);
+    private static partial bool DeleteObject(IntPtr ho);
 }

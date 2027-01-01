@@ -11,7 +11,8 @@ env:
   NAUDIO_ARTIFACT: NAudioHourglassPack
   CONFIG: Release
   CONFIG_PORTABLE: Release Portable
-  FW: net481
+  FW: net11.0-windows
+  ARCH: x64
   COMPRESSION_LEVEL: 9
   RETENTION_DAYS: 30
 
@@ -33,32 +34,28 @@ jobs:
       with:
         global-json-file: global.json
 
-    # Set up msbuild
-
-    - name: Setup msbuild
-      uses: microsoft/setup-msbuild@v3
-
     # Restore
 
     - name: Restore ${{env.NAME}}.slnx
-      run: dotnet restore ${{env.NAME}}.slnx /p:DisableWarnForInvalidRestoreProjects=true /p:BuildWithNetFrameworkHostedCompiler=true
+      run: dotnet restore ${{env.NAME}}.slnx
 
     # Build
 
     - name: Build ${{env.NAME}} ${{env.CONFIG_PORTABLE}}
-      run: msbuild /p:Configuration="${{env.CONFIG_PORTABLE}}" ${{env.NAME}}.slnx
+      run: dotnet build ${{env.NAME}}.slnx --configuration "${{env.CONFIG_PORTABLE}}"
 
+    # Builds the installer too.
     - name: Build ${{env.NAME}} ${{env.CONFIG}}
-      run: msbuild /p:Configuration="${{env.CONFIG}}" ${{env.NAME}}.slnx
+      run: dotnet build ${{env.NAME}}.slnx --configuration "${{env.CONFIG}}" -p:PublishArch=${{env.ARCH}}
 
     # Test
 
-    # The runner is UTC; time zone out-of-range tests are inconclusive without a nonzero UTC offset.
+    # The runner is UTC; time zone out-of-range tests are skipped without a nonzero UTC offset.
     - name: Set non-UTC time zone
       run: tzutil /s "Tokyo Standard Time"
 
     - name: Test ${{env.NAME}} ${{env.CONFIG_PORTABLE}}
-      run: dotnet test --configuration "${{env.CONFIG_PORTABLE}}" --no-build --verbosity normal
+      run: dotnet test --solution ${{env.NAME}}.slnx --configuration "${{env.CONFIG_PORTABLE}}" --no-build --report-trx --results-directory "TestResults/${{env.CONFIG_PORTABLE}}"
 
     - name: Create ${{env.NAME}} ${{env.CONFIG_PORTABLE}} test report
       uses: dorny/test-reporter@v3.3.3
@@ -72,13 +69,25 @@ jobs:
     - name: Restore UTC time zone
       run: tzutil /s "UTC"
 
+    # Publish single-file executables to bin/<Config>/publish/<Arch>
+    # The Hourglass folder also gets DLLs which can't be bundled, see KeepMixedModeAssembliesOutOfBundle in Directory.Build.targets
+
+    - name: Publish ${{env.NAME}} ${{env.CONFIG_PORTABLE}} executable
+      run: dotnet publish ${{env.NAME}}/${{env.NAME}}.csproj --configuration "${{env.CONFIG_PORTABLE}}" -p:PublishArch=${{env.ARCH}}
+
+    - name: Publish ShowCommandLine ${{env.CONFIG}} executables
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        dotnet publish Tools/ShowCommandLine/ShowCommandLine.csproj --configuration ${{env.CONFIG}} -p:PublishArch=${{env.ARCH}}
+        dotnet publish Tools/ShowCommandLineConsole/ShowCommandLineConsole.csproj --configuration ${{env.CONFIG}} -p:PublishArch=${{env.ARCH}}
+
     # Upload artifacts
 
     - name: Publish ${{env.NAME}} ${{env.CONFIG}} Installer
       uses: actions/upload-artifact@v7.0.2
       with:
         path: |
-          ${{env.NAME}}.Bundle/bin/x86/${{env.CONFIG}}/${{env.NAME}}Installer.exe
+          ${{env.NAME}}.Bundle/bin/${{env.ARCH}}/${{env.CONFIG}}/${{env.NAME}}Installer.exe
         archive: false
         retention-days: ${{env.RETENTION_DAYS}}
 
@@ -86,10 +95,7 @@ jobs:
       uses: actions/upload-artifact@v7.0.2
       with:
         name: ${{env.NAME}}Portable
-        path: |
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/${{env.NAME}}.exe
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/${{env.NAME}}.exe.config
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/ngen-${{env.NAME}}.bat
+        path: ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/publish/${{env.ARCH}}/*
         compression-level: ${{env.COMPRESSION_LEVEL}}
         retention-days: ${{env.RETENTION_DAYS}}
 
@@ -97,11 +103,7 @@ jobs:
       uses: actions/upload-artifact@v7.0.2
       with:
         name: ShowCommandLine
-        path: |
-          Tools/ShowCommandLine/bin/${{env.CONFIG}}/${{env.FW}}/ShowCommandLine.exe
-          Tools/ShowCommandLine/bin/${{env.CONFIG}}/${{env.FW}}/ShowCommandLine.exe.config
-          Tools/ShowCommandLine/bin/${{env.CONFIG}}/${{env.FW}}/ShowCommandLineConsole.exe
-          Tools/ShowCommandLine/bin/${{env.CONFIG}}/${{env.FW}}/ShowCommandLineConsole.exe.config
+        path: Tools/ShowCommandLine/bin/${{env.CONFIG}}/publish/${{env.ARCH}}/*
         compression-level: ${{env.COMPRESSION_LEVEL}}
         retention-days: ${{env.RETENTION_DAYS}}
 
@@ -110,7 +112,6 @@ jobs:
       with:
         name: ${{env.NAUDIO_ARTIFACT}}
         path: |
-          ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/ngen-${{env.NAME}}.bat
           ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/Hourglass.NAudio.dll
           ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/Microsoft.Win32.Registry.dll
           ${{env.NAME}}/bin/${{env.CONFIG_PORTABLE}}/${{env.FW}}/NAudio.dll

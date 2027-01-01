@@ -7,12 +7,12 @@ namespace Hourglass.Windows.Audio;
 
 internal class NAudioPlayer : IAudioPlayer
 {
-    private readonly WaveOutEvent _waveOutEvent = new();
+    private readonly WaveOut _waveOut = new();
 
     private WaveStream? _audioFile;
 
     public NAudioPlayer(EventHandler stoppedEventHandler) =>
-        _waveOutEvent.PlaybackStopped += (s, e) => stoppedEventHandler(s, e);
+        _waveOut.PlaybackStopped += (s, e) => stoppedEventHandler(s, e);
 
     public void Open(string uri)
     {
@@ -22,7 +22,7 @@ internal class NAudioPlayer : IAudioPlayer
             ? new VorbisWaveReader(uri)
             : new AudioFileReader(uri);
 
-        _waveOutEvent.Init(_audioFile);
+        _waveOut.Init(_audioFile);
 
         bool IsOgg() =>
             uri.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase);
@@ -36,12 +36,12 @@ internal class NAudioPlayer : IAudioPlayer
         }
 
         _audioFile.Position = 0;
-        _waveOutEvent.Play();
+        _waveOut.Play();
     }
 
     public void Stop()
     {
-        _waveOutEvent.Stop();
+        _waveOut.Stop();
 
         _audioFile?.Dispose();
         _audioFile = null;
@@ -51,6 +51,6 @@ internal class NAudioPlayer : IAudioPlayer
     {
         Stop();
 
-        _waveOutEvent.Dispose();
+        _waveOut.Dispose();
     }
 }

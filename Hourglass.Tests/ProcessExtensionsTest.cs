@@ -1,40 +1,40 @@
 using System;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 
 using Hourglass.Extensions;
 
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+using TUnit.Assertions.Enums;
 
-namespace Hourglass.Test;
+namespace Hourglass.Tests;
 
 /// <summary>
 /// Contains tests for the <see cref="ProcessExtensions"/> class.
 /// </summary>
-[TestClass]
-public sealed class ProcessExtensionsTest
+public sealed partial class ProcessExtensionsTest
 {
     /// <summary>
     /// Tests that <see cref="ProcessExtensions.QuoteArgument"/> returns the argument that is parsed back as is by the
     /// <c>CommandLineToArgvW</c>.
     /// </summary>
     /// <param name="argument">The argument.</param>
-    [TestMethod]
-    [DataRow("")]
-    [DataRow("a b")]
-    [DataRow("a\"b")]
-    [DataRow("a\\\"b")]
-    [DataRow("a\\b\\")]
-    [DataRow("a\\\\")]
-    [DataRow("\\\\\"")]
-    [DataRow("\"\"")]
-    [DataRow("{\"Title\":\"T \\\"q\\\" \\\\\",\"Iteration\":1}")]
-    public void QuoteArgumentRoundTrips(string argument)
+    [Test]
+    [Arguments("")]
+    [Arguments("a b")]
+    [Arguments("a\"b")]
+    [Arguments("a\\\"b")]
+    [Arguments("a\\b\\")]
+    [Arguments("a\\\\")]
+    [Arguments("\\\\\"")]
+    [Arguments("\"\"")]
+    [Arguments("{\"Title\":\"T \\\"q\\\" \\\\\",\"Iteration\":1}")]
+    public async Task QuoteArgumentRoundTrips(string argument)
     {
         // Act
         string[] actual = CommandLineToArgs($"app.exe {ProcessExtensions.QuoteArgument(argument)}");
 
         // Assert
-        CollectionAssert.AreEqual(new[] { "app.exe", argument }, actual);
+        await Assert.That(actual).IsEquivalentTo(new[] { "app.exe", argument }, CollectionOrdering.Matching);
     }
 
     /// <summary>
@@ -63,9 +63,9 @@ public sealed class ProcessExtensionsTest
         }
     }
 
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern IntPtr CommandLineToArgv(string lpCmdLine, out int pNumArgs);
+    [LibraryImport("shell32.dll", EntryPoint = "CommandLineToArgvW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    private static partial IntPtr CommandLineToArgv(string lpCmdLine, out int pNumArgs);
 
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
-    private static extern IntPtr LocalFree(IntPtr hMem);
+    [LibraryImport("kernel32.dll")]
+    private static partial IntPtr LocalFree(IntPtr hMem);
 }

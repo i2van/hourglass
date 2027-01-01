@@ -8,7 +8,7 @@ namespace ShowCommandLine;
 /// Writes the raw command line and the arguments as parsed by <c>CommandLineToArgvW</c> to the console.
 /// Use it as the console app run on timer events to check the arguments that Hourglass passes.
 /// </summary>
-internal static class Program
+internal static partial class Program
 {
     private static void Main()
     {
@@ -36,9 +36,9 @@ internal static class Program
         }
     }
 
-    [DllImport("kernel32.dll")]
-    private static extern IntPtr GetConsoleWindow();
+    [LibraryImport("kernel32.dll")]
+    private static partial IntPtr GetConsoleWindow();
 
-    [DllImport("kernel32.dll")]
-    private static extern uint GetConsoleProcessList(uint[] processList, uint processCount);
+    [LibraryImport("kernel32.dll")]
+    private static partial uint GetConsoleProcessList([Out] uint[] processList, uint processCount);
 }

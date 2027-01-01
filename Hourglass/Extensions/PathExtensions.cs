@@ -8,8 +8,17 @@ namespace Hourglass.Extensions;
 /// Resolves the paths of the apps relative to the Hourglass executable directory, and removes the directories of the
 /// paths in a text.
 /// </summary>
-public static class PathExtensions
+public static partial class PathExtensions
 {
+    [GeneratedRegex("""(["'])(?:\\\\\?\\(?:UNC\\|[A-Za-z]:\\)|[A-Za-z]:[/\\]|\\\\|/)(?:(?:(?!\1(?:[A-Za-z]:[/\\]|\\\\|/))(?:(?!\1(?:[\s.,;:)\]]|$))|(?=\1[^\r\n]*[/\\](?:(?!\1)[^/\\\r\n])*\1(?:[\s.,;:)\]]|$)))[^/\\\r\n])*[/\\])+""", RegexOptions.Multiline)]
+    private static partial Regex QuotedPathRegex();
+
+    [GeneratedRegex("""(?:(?<![A-Za-z0-9"'])(?:\\\\\?\\(?:UNC\\|[A-Za-z]:\\)|[A-Za-z]:[/\\]|\\\\)|(?<=^|[\s(])/)(?:[^"/\\:*?<>|\s](?:[^"/\\:*?<>|\r\n]*[^"/\\:*?<>|\s])?[/\\])+""", RegexOptions.Multiline)]
+    private static partial Regex PathRegex();
+
+    // Path.GetFullPath accepts the characters not allowed in the paths.
+    private static readonly char[] InvalidPathChars = [.. Path.GetInvalidPathChars(), '"', '<', '>'];
+
     /// <summary>
     /// Returns the full path of the app file. Environment variables are expanded, and a relative path is resolved
     /// relative to the Hourglass executable directory.
@@ -41,7 +50,14 @@ public static class PathExtensions
 
         try
         {
-            string fullPath = Path.GetFullPath(Path.Combine(baseDirectory, Environment.ExpandEnvironmentVariables(trimmedPath)));
+            string expandedPath = Environment.ExpandEnvironmentVariables(trimmedPath);
+
+            if (expandedPath.IndexOfAny(InvalidPathChars) >= 0)
+            {
+                return null;
+            }
+
+            string fullPath = Path.GetFullPath(Path.Combine(baseDirectory, expandedPath));
 
             return !mustExist || File.Exists(fullPath) ? fullPath : null;
         }
@@ -119,15 +135,7 @@ public static class PathExtensions
     /// <param name="text">The text.</param>
     /// <returns>The text with the directories of the paths replaced with <c>***</c>.</returns>
     public static string RemoveDirectories(string text) =>
-        Regex.Replace(
-            Regex.Replace(
-                text,
-                """(["'])(?:\\\\\?\\(?:UNC\\|[A-Za-z]:\\)|[A-Za-z]:[/\\]|\\\\|/)(?:(?:(?!\1(?:[A-Za-z]:[/\\]|\\\\|/))(?:(?!\1(?:[\s.,;:)\]]|$))|(?=\1[^\r\n]*[/\\](?:(?!\1)[^/\\\r\n])*\1(?:[\s.,;:)\]]|$)))[^/\\\r\n])*[/\\])+""",
-                @"$1***\",
-                RegexOptions.Multiline),
-            """(?:(?<![A-Za-z0-9"'])(?:\\\\\?\\(?:UNC\\|[A-Za-z]:\\)|[A-Za-z]:[/\\]|\\\\)|(?<=^|[\s(])/)(?:[^"/\\:*?<>|\s](?:[^"/\\:*?<>|\r\n]*[^"/\\:*?<>|\s])?[/\\])+""",
-            @"***\",
-            RegexOptions.Multiline);
+        PathRegex().Replace(QuotedPathRegex().Replace(text, @"$1***\"), @"***\");
 
     private static string Trim(string? path) =>
         (path ?? string.Empty).Trim().Trim('"').Trim();

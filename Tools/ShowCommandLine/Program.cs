@@ -1,12 +1,9 @@
 using System;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
-
-using KPreisser.UI;
 
 namespace ShowCommandLine;
 
@@ -14,7 +11,7 @@ namespace ShowCommandLine;
 /// Shows the raw command line and the arguments as parsed by <c>CommandLineToArgvW</c> in a task dialog.
 /// Use it as the app run on timer events to check the arguments that Hourglass passes.
 /// </summary>
-internal static class Program
+internal static partial class Program
 {
     private const uint WM_SETICON = 0x0080;
     private const int WM_CLOSE = 0x0010;
@@ -34,79 +31,80 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
 
         var text = CommandLineText.Get();
 
         using var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        using var dialogIcon = icon is null ? null : new TaskDialogIcon(icon);
+
+        var closeAllButton = new TaskDialogButton("Close &all instances");
+        var closeOthersButton = new TaskDialogButton("Close &other instances", allowCloseDialog: false);
+        var closeButton = new TaskDialogButton("&Close");
+
+        // The button is not shown, but it is clicked when the dialog is closed, e.g., with Esc.
+        var cancelButton = TaskDialogButton.Cancel;
+        cancelButton.Visible = false;
+
         var page = new TaskDialogPage
         {
-            Title = "Show Command Line",
-            Instruction = "Command line and arguments",
+            Caption = "Show Command Line",
+            Heading = "Command line and arguments",
             Text = text,
+            Icon = dialogIcon,
             AllowCancel = true,
-            CanBeMinimized = true,
+            AllowMinimize = true,
             SizeToContent = true,
-            CheckBox = new("Co&py to clipboard on close")
+            Verification = new("Co&py to clipboard on close"),
+            Buttons = { closeAllButton, closeOthersButton, closeButton, cancelButton },
+            DefaultButton = closeButton
         };
 
-        var closeAllButton = page.CustomButtons.Add("Close &all instances");
-        var closeOthersButton = page.CustomButtons.Add("Close &other instances");
-        page.CustomButtons.Add("&Close").DefaultButton = true;
+        closeAllButton.Click += static delegate { CloseOtherInstances(); };
+        closeOthersButton.Click += static delegate { CloseOtherInstances(); };
 
-        closeAllButton.Click += static delegate
+        DialogHandler? dialogHandler = null;
+
+        closeAllButton.Click += CopyToClipboardOnClose;
+        closeButton.Click += CopyToClipboardOnClose;
+        cancelButton.Click += CopyToClipboardOnClose;
+
+        var previousForegroundWindow = IsStartedWithoutActivation() ? GetForegroundWindow() : IntPtr.Zero;
+
+        // The handler is added after and removed before the task dialog one, keeping the subclass chain intact.
+        page.Created += delegate
         {
-            CloseOtherInstances();
-        };
+            var handle = page.BoundDialog!.Handle;
 
-        closeOthersButton.Click += static (_, e) =>
-        {
-            CloseOtherInstances();
-            e.CancelClose = true;
-        };
-
-        var startedWithoutActivation = IsStartedWithoutActivation();
-        var previousForegroundWindow = startedWithoutActivation ? GetForegroundWindow() : IntPtr.Zero;
-
-        var dialog = new TaskDialog(page)
-        {
-            StartupLocation = TaskDialogStartupLocation.CenterScreen,
-            DoNotSetForeground = startedWithoutActivation
-        };
-
-        DialogSubclassHandler? subclassHandler = null;
-
-        // The subclass is added after and removed before the task dialog subclass, keeping the subclass chain intact.
-        dialog.Opened += delegate
-        {
-            subclassHandler = new(dialog.Handle);
-            subclassHandler.Open();
+            dialogHandler = new(handle);
 
             // The task dialog activates its window even when shown minimized, so the focus is given back once shown.
             if (previousForegroundWindow != IntPtr.Zero)
             {
-                PostMessage(dialog.Handle, WM_RESTORE_FOREGROUND, IntPtr.Zero, previousForegroundWindow);
+                PostMessage(handle, WM_RESTORE_FOREGROUND, IntPtr.Zero, previousForegroundWindow);
+            }
+
+            if (icon is not null)
+            {
+                SendMessage(handle, WM_SETICON, 1, icon.Handle);
+                SendMessage(handle, WM_SETICON, 0, icon.Handle);
             }
         };
 
-        dialog.Closed += delegate
-        {
-            try
-            {
-                subclassHandler?.Dispose();
-            }
-            catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
-            {
-                // The window was subclassed after us and not restored, so the subclass chain is left intact.
-            }
-        };
+        page.Destroyed += delegate { dialogHandler?.ReleaseHandle(); };
+
+        TaskDialog.ShowDialog(page, TaskDialogStartupLocation.CenterScreen);
 
         // Copy only when the active window is closed, e.g., with Esc, not when it is closed by another instance.
-        dialog.Closing += (_, e) =>
+        void CopyToClipboardOnClose(object? sender, EventArgs e)
         {
-            if (!page.CheckBox.Checked ||
-                subclassHandler?.ClosedByOtherInstance == true ||
-                GetForegroundWindow() != dialog.Handle)
+            var button = (TaskDialogButton)sender!;
+            button.AllowCloseDialog = true;
+
+            if (!page.Verification.Checked ||
+                dialogHandler?.ClosedByOtherInstance == true ||
+                GetForegroundWindow() != page.BoundDialog!.Handle)
             {
                 return;
             }
@@ -117,22 +115,10 @@ internal static class Program
             }
             catch (ExternalException)
             {
-                e.Cancel = true;
-                page.Instruction = "The clipboard is busy. Try closing again.";
+                button.AllowCloseDialog = false;
+                page.Heading = "The clipboard is busy. Try closing again.";
             }
-        };
-
-        if (icon is not null)
-        {
-            page.Icon = icon;
-            dialog.Opened += delegate
-            {
-                SendMessage(dialog.Handle, WM_SETICON, new IntPtr(1), icon.Handle);
-                SendMessage(dialog.Handle, WM_SETICON, IntPtr.Zero, icon.Handle);
-            };
         }
-
-        dialog.Show();
     }
 
     private static void CloseOtherInstances()
@@ -170,31 +156,31 @@ internal static class Program
                startupInfo.wShowWindow is SW_SHOWNOACTIVATE or SW_SHOWMINNOACTIVE or SW_SHOWNA;
     }
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern IntPtr SendMessage(IntPtr hWnd, uint message, IntPtr wParam, IntPtr lParam);
+    [LibraryImport("user32.dll", EntryPoint = "SendMessageW")]
+    private static partial IntPtr SendMessage(IntPtr hWnd, uint message, IntPtr wParam, IntPtr lParam);
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetForegroundWindow();
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr GetForegroundWindow();
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    [LibraryImport("user32.dll", EntryPoint = "PostMessageW")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool PostMessage(IntPtr hWnd, int message, IntPtr wParam, IntPtr lParam);
+    private static partial bool PostMessage(IntPtr hWnd, int message, IntPtr wParam, IntPtr lParam);
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern uint RegisterWindowMessage(string lpString);
+    [LibraryImport("user32.dll", EntryPoint = "RegisterWindowMessageW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    private static partial uint RegisterWindowMessage(string lpString);
 
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-    private static extern void GetStartupInfo(out STARTUPINFO lpStartupInfo);
+    [LibraryImport("kernel32.dll", EntryPoint = "GetStartupInfoW")]
+    private static partial void GetStartupInfo(out STARTUPINFO lpStartupInfo);
 
-    [DllImport("user32.dll")]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetForegroundWindow(IntPtr hWnd);
+    private static partial bool SetForegroundWindow(IntPtr hWnd);
 
-    [DllImport("user32.dll")]
-    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+    [LibraryImport("user32.dll")]
+    private static partial uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
 
-    [DllImport("kernel32.dll")]
-    private static extern uint GetCurrentThreadId();
+    [LibraryImport("kernel32.dll")]
+    private static partial uint GetCurrentThreadId();
 
     // The strings are pointers, as they point to the process memory that must not be freed by the marshaler.
     [StructLayout(LayoutKind.Sequential)]
@@ -224,29 +210,32 @@ internal static class Program
     /// Closes the task dialog like <c>WM_CLOSE</c> on the message posted by another instance and records it, and gives
     /// the focus back to the window posted with <see cref="WM_RESTORE_FOREGROUND"/> if the task dialog has it.
     /// </summary>
-    private sealed class DialogSubclassHandler(IntPtr handle) : WindowSubclassHandler(handle)
+    private sealed class DialogHandler : NativeWindow
     {
+        public DialogHandler(IntPtr handle) =>
+            AssignHandle(handle);
+
         public bool ClosedByOtherInstance { get; private set; }
 
-        protected override IntPtr WndProc(int msg, IntPtr wParam, IntPtr lParam)
+        protected override void WndProc(ref Message m)
         {
-            if (msg == WM_RESTORE_FOREGROUND)
+            if (m.Msg == WM_RESTORE_FOREGROUND)
             {
                 if (GetWindowThreadProcessId(GetForegroundWindow(), out _) == GetCurrentThreadId())
                 {
-                    SetForegroundWindow(lParam);
+                    SetForegroundWindow(m.LParam);
                 }
 
-                return IntPtr.Zero;
+                return;
             }
 
-            if (msg != WM_CLOSE_BY_OTHER_INSTANCE || WM_CLOSE_BY_OTHER_INSTANCE == 0)
+            if (m.Msg == WM_CLOSE_BY_OTHER_INSTANCE && WM_CLOSE_BY_OTHER_INSTANCE != 0)
             {
-                return base.WndProc(msg, wParam, lParam);
+                ClosedByOtherInstance = true;
+                m.Msg = WM_CLOSE;
             }
 
-            ClosedByOtherInstance = true;
-            return base.WndProc(WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+            base.WndProc(ref m);
         }
     }
 }

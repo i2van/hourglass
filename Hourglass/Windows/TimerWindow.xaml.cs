@@ -18,13 +18,13 @@ using System.Windows.Input;
 using System.Windows.Media.Animation;
 using System.Windows.Shell;
 
-using KPreisser.UI;
-
 using Hourglass.Extensions;
 using Hourglass.Managers;
 using Hourglass.Parsing;
 using Hourglass.Properties;
 using Hourglass.Timing;
+
+using TaskDialogVerificationCheckBox = System.Windows.Forms.TaskDialogVerificationCheckBox;
 
 namespace Hourglass.Windows;
 
@@ -88,12 +88,23 @@ public sealed class TimerCommand
 /// </summary>
 public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWindow
 {
-    private static readonly Regex MinutesSelectionRegex = new(Properties.Resources.MinutesSelectionPattern);
-    private static readonly Regex DigialClockMinutesSelectionRegex = new(Properties.Resources.DigitalClockMinutesSelectionPattern);
-    private static readonly Regex SecondsSelectionRegex = new(Properties.Resources.SecondsSelectionPattern);
-    private static readonly Regex DigialClockSecondsSelectionRegex = new(Properties.Resources.DigitalClockSecondsSelectionPattern);
-    private static readonly Regex HoursSelectionRegex = new(Properties.Resources.HoursSelectionPattern);
-    private static readonly Regex DigialClockHoursSelectionRegex = new(Properties.Resources.DigitalClockHoursSelectionPattern);
+    [GeneratedRegex(@"([0-9]+)\s+minutes?\s*")]
+    private static partial Regex MinutesSelectionRegex();
+
+    [GeneratedRegex(@"^.+:\s*([0-9]+)\s*:[^:]+$")]
+    private static partial Regex DigialClockMinutesSelectionRegex();
+
+    [GeneratedRegex(@"([0-9]+)\s+seconds?\s*$")]
+    private static partial Regex SecondsSelectionRegex();
+
+    [GeneratedRegex(@":([0-9]+)\s*$")]
+    private static partial Regex DigialClockSecondsSelectionRegex();
+
+    [GeneratedRegex(@"([0-9]+)\s+hours?\s*")]
+    private static partial Regex HoursSelectionRegex();
+
+    [GeneratedRegex(@"([0-9]+)\s*:[^:]+:[^:]+$")]
+    private static partial Regex DigialClockHoursSelectionRegex();
 
     public static readonly RoutedCommand NewTimerCommand = new();
 
@@ -1070,7 +1081,7 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
     /// </summary>
     /// <param name="sender">The originator of the event.</param>
     /// <param name="e">The event data.</param>
-    private void FlashExpirationStoryboardCompleted(object sender, EventArgs e)
+    private void FlashExpirationStoryboardCompleted(object? sender, EventArgs e)
     {
         _flashExpirationCount++;
 
@@ -1129,7 +1140,7 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
     /// </summary>
     /// <param name="sender">A <see cref="SoundPlayer"/>.</param>
     /// <param name="e">The event data.</param>
-    private void SoundPlayerPlaybackCompleted(object sender, EventArgs e)
+    private void SoundPlayerPlaybackCompleted(object? sender, EventArgs e)
     {
         ShutDownWhenExpired();
         CloseWhenExpired();
@@ -1165,7 +1176,7 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
     /// </summary>
     /// <param name="sender">The <see cref="UpdateManager"/>.</param>
     /// <param name="e">The event data.</param>
-    private void UpdateManagerPropertyChanged(object sender, PropertyChangedEventArgs e) =>
+    private void UpdateManagerPropertyChanged(object? sender, PropertyChangedEventArgs e) =>
         Dispatcher.BeginInvoke(EnableUpdateButton);
 
     private void EnableUpdateButton() =>
@@ -1542,7 +1553,7 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
     /// </summary>
     /// <param name="sender">The timer.</param>
     /// <param name="e">The event data.</param>
-    private void TimerStateChanged(object sender, EventArgs e)
+    private void TimerStateChanged(object? sender, EventArgs e)
     {
         using IDisposable _ = _updateShellIntegration;
 
@@ -1555,7 +1566,7 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
     /// </summary>
     /// <param name="sender">The timer.</param>
     /// <param name="e">The event data.</param>
-    private void TimerExpired(object sender, EventArgs e)
+    private void TimerExpired(object? sender, EventArgs e)
     {
         this.UpdateJumpList(true);
 
@@ -1578,7 +1589,7 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
     /// </summary>
     /// <param name="sender">The timer.</param>
     /// <param name="e">The event data.</param>
-    private void TimerTick(object sender, EventArgs e)
+    private void TimerTick(object? sender, EventArgs e)
     {
         UpdateTimeToolTip();
     }
@@ -1588,7 +1599,7 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
     /// </summary>
     /// <param name="sender">The timer.</param>
     /// <param name="e">The event data.</param>
-    private void TimerPropertyChanged(object sender, PropertyChangedEventArgs e)
+    private void TimerPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         UpdateBoundControls();
     }
@@ -1598,7 +1609,7 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
     /// </summary>
     /// <param name="sender">The <see cref="TimerOptions"/>.</param>
     /// <param name="e">The event data.</param>
-    private void TimerOptionsPropertyChanged(object sender, PropertyChangedEventArgs e)
+    private void TimerOptionsPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {
@@ -1626,13 +1637,13 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
     /// </summary>
     /// <param name="sender">The <see cref="Theme"/>.</param>
     /// <param name="e">The event data.</param>
-    private void ThemePropertyChanged(object sender, PropertyChangedEventArgs e)
+    private void ThemePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         UpdateOpacity();
         UpdateBoundControls();
     }
 
-    private void SettingsPropertyChanged(object sender, PropertyChangedEventArgs e)
+    private void SettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(Settings.Default.ShowInNotificationArea) or nameof(Settings.Default.HideFromTaskbar))
         {
@@ -2205,9 +2216,9 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
             Key.F2 when shiftModifier  => new CaretAtEndSelection(TitleTextBox),
             Key.F4 when noModifiers    => new AllSelection(TimerTextBox),
             Key.F4 when shiftModifier  => new CaretAtEndSelection(TimerTextBox),
-            Key.F5 when validModifiers => GetTimerTextBoxSelection(MinutesSelectionRegex, DigialClockMinutesSelectionRegex),
-            Key.F6 when validModifiers => GetTimerTextBoxSelection(SecondsSelectionRegex, DigialClockSecondsSelectionRegex),
-            Key.F7 when validModifiers => GetTimerTextBoxSelection(HoursSelectionRegex,   DigialClockHoursSelectionRegex),
+            Key.F5 when validModifiers => GetTimerTextBoxSelection(MinutesSelectionRegex(), DigialClockMinutesSelectionRegex()),
+            Key.F6 when validModifiers => GetTimerTextBoxSelection(SecondsSelectionRegex(), DigialClockSecondsSelectionRegex()),
+            Key.F7 when validModifiers => GetTimerTextBoxSelection(HoursSelectionRegex(),   DigialClockHoursSelectionRegex()),
             _ => null
         };
 
@@ -2476,7 +2487,7 @@ public sealed partial class TimerWindow : INotifyPropertyChanged, IRestorableWin
     {
         BringToFrontAndActivate();
 
-        TaskDialogCheckBox saveTimerOnClosingTaskDialogCheckBox = new(Properties.Resources.SaveTimerTaskDialogText)
+        TaskDialogVerificationCheckBox saveTimerOnClosingTaskDialogCheckBox = new(Properties.Resources.SaveTimerTaskDialogText)
         {
             Checked = Settings.Default.SaveTimerOnClosing
         };

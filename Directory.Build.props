@@ -3,5 +3,35 @@
     <Version>1.15.59.0</Version>
     <DisplayVersion>$([System.Text.RegularExpressions.Regex]::Replace($(Version), '\.0$', ''))</DisplayVersion>
     <CurrentYear>$([System.DateTime]::Now.Year)</CurrentYear>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <!-- Publish architecture: x64 (default), x86 or arm64, e.g., dotnet publish -p:PublishArch=arm64 -->
+    <PublishArch Condition="'$(PublishArch)' == ''">x64</PublishArch>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <LangVersion>preview</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NeutralLanguage>en-US</NeutralLanguage>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Company>Chris Dziemborowicz, Ivan Ivon</Company>
+    <Copyright>Copyright © 2021 Chris Dziemborowicz, 2024-$(CurrentYear) Ivan Ivon</Copyright>
+    <PublishDir>bin\$(Configuration)\publish\$(PublishArch)\</PublishDir>
+    <!-- Except the ones listed in KeepMixedModeAssembliesOutOfBundle, see Directory.Build.targets. -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj' and $(Configuration.StartsWith('Release'))">
+    <Optimize>true</Optimize>
+    <!-- Removes TRACE, which the SDK defines for every configuration. -->
+    <DisableDiagnosticTracing>true</DisableDiagnosticTracing>
+  </PropertyGroup>
+
+  <!-- _IsPublishing is set by dotnet publish. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true' and $(Configuration.StartsWith('Release'))">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
 </Project>

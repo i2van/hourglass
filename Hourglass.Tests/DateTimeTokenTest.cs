@@ -7,18 +7,16 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Threading.Tasks;
 using System.Xml.Serialization;
 
 using Hourglass.Parsing;
 
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-
-namespace Hourglass.Test;
+namespace Hourglass.Tests;
 
 /// <summary>
 /// Contains tests for the <see cref="DateTimeToken"/> class.
 /// </summary>
-[TestClass]
 public sealed class DateTimeTokenTest
 {
     #region Parse Invalid Input
@@ -27,44 +25,44 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> throws a <see
     /// cref="ArgumentNullException"/> for <see langword="null"/> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNullInputThrowsArgumentNullException()
+    [Test]
+    public async Task ParseWithNullInputThrowsArgumentNullException()
     {
         // Arrange
         IFormatProvider provider = CultureInfo.GetCultureInfo("en-US");
 
         // Act & Assert
-        Assert.ThrowsExactly<ArgumentNullException>(() => DateTimeToken.Parser.Instance.Parse(null /* str */, provider));
+        await Assert.That(() => DateTimeToken.Parser.Instance.Parse(null /* str */, provider)).ThrowsExactly<ArgumentNullException>();
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> throws a <see
     /// cref="FormatException"/> for <see cref="string.Empty"/> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithEmptyInputThrowsFormatException()
+    [Test]
+    public async Task ParseWithEmptyInputThrowsFormatException()
     {
         // Arrange
         string str = string.Empty;
         IFormatProvider provider = CultureInfo.GetCultureInfo("en-US");
 
         // Act & Assert
-        Assert.ThrowsExactly<FormatException>(() => DateTimeToken.Parser.Instance.Parse(str, provider));
+        await Assert.That(() => DateTimeToken.Parser.Instance.Parse(str, provider)).ThrowsExactly<FormatException>();
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> throws a <see
     /// cref="FormatException"/> for a garbage string input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithGarbageInputThrowsFormatException()
+    [Test]
+    public async Task ParseWithGarbageInputThrowsFormatException()
     {
         // Arrange
         string str = "garbage";
         IFormatProvider provider = CultureInfo.GetCultureInfo("en-US");
 
         // Act & Assert
-        Assert.ThrowsExactly<FormatException>(() => DateTimeToken.Parser.Instance.Parse(str, provider));
+        await Assert.That(() => DateTimeToken.Parser.Instance.Parse(str, provider)).ThrowsExactly<FormatException>();
     }
 
     #endregion
@@ -75,8 +73,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Monday with
     /// <c>"mon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithMonInputReturnsNextMonday()
+    [Test]
+    public async Task ParseWithMonInputReturnsNextMonday()
     {
         // Arrange
         string str = "mon";
@@ -86,16 +84,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Monday with
     /// <c>"Monday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithMondayInputReturnsNextMonday()
+    [Test]
+    public async Task ParseWithMondayInputReturnsNextMonday()
     {
         // Arrange
         string str = "Monday";
@@ -105,16 +103,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Monday with
     /// <c>"next mon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNextMonInputReturnsNextMonday()
+    [Test]
+    public async Task ParseWithNextMonInputReturnsNextMonday()
     {
         // Arrange
         string str = "next mon";
@@ -124,16 +122,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Monday with
     /// <c>"next Monday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNextMondayInputReturnsNextMonday()
+    [Test]
+    public async Task ParseWithNextMondayInputReturnsNextMonday()
     {
         // Arrange
         string str = "next Monday";
@@ -143,16 +141,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Monday with
     /// <c>"this mon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThisMonInputReturnsNextMonday()
+    [Test]
+    public async Task ParseWithThisMonInputReturnsNextMonday()
     {
         // Arrange
         string str = "this mon";
@@ -162,16 +160,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Monday with
     /// <c>"this Monday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThisMondayInputReturnsNextMonday()
+    [Test]
+    public async Task ParseWithThisMondayInputReturnsNextMonday()
     {
         // Arrange
         string str = "this Monday";
@@ -181,16 +179,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Tuesday with
     /// <c>"tue"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithTueInputReturnsNextTuesday()
+    [Test]
+    public async Task ParseWithTueInputReturnsNextTuesday()
     {
         // Arrange
         string str = "tue";
@@ -200,16 +198,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Tuesday with
     /// <c>"Tuesday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithTuesdayInputReturnsNextTuesday()
+    [Test]
+    public async Task ParseWithTuesdayInputReturnsNextTuesday()
     {
         // Arrange
         string str = "Tuesday";
@@ -219,16 +217,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Tuesday with
     /// <c>"next tue"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNextTueInputReturnsNextTuesday()
+    [Test]
+    public async Task ParseWithNextTueInputReturnsNextTuesday()
     {
         // Arrange
         string str = "next tue";
@@ -238,16 +236,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Tuesday with
     /// <c>"next Tuesday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNextTuesdayInputReturnsNextTuesday()
+    [Test]
+    public async Task ParseWithNextTuesdayInputReturnsNextTuesday()
     {
         // Arrange
         string str = "next Tuesday";
@@ -257,16 +255,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Tuesday with
     /// <c>"this tue"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThisTueInputReturnsNextTuesday()
+    [Test]
+    public async Task ParseWithThisTueInputReturnsNextTuesday()
     {
         // Arrange
         string str = "this tue";
@@ -276,16 +274,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Tuesday with
     /// <c>"this Tuesday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThisTuesdayInputReturnsNextTuesday()
+    [Test]
+    public async Task ParseWithThisTuesdayInputReturnsNextTuesday()
     {
         // Arrange
         string str = "this Tuesday";
@@ -295,16 +293,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Wednesday with
     /// <c>"wed"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithWedInputReturnsNextWednesday()
+    [Test]
+    public async Task ParseWithWedInputReturnsNextWednesday()
     {
         // Arrange
         string str = "wed";
@@ -314,16 +312,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Wednesday with
     /// <c>"Wednesday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithWednesdayInputReturnsNextWednesday()
+    [Test]
+    public async Task ParseWithWednesdayInputReturnsNextWednesday()
     {
         // Arrange
         string str = "Wednesday";
@@ -333,16 +331,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Wednesday with
     /// <c>"next wed"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNextWedInputReturnsNextWednesday()
+    [Test]
+    public async Task ParseWithNextWedInputReturnsNextWednesday()
     {
         // Arrange
         string str = "next wed";
@@ -352,16 +350,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Wednesday with
     /// <c>"next Wednesday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNextWednesdayInputReturnsNextWednesday()
+    [Test]
+    public async Task ParseWithNextWednesdayInputReturnsNextWednesday()
     {
         // Arrange
         string str = "next Wednesday";
@@ -371,16 +369,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Wednesday with
     /// <c>"this wed"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThisWedInputReturnsNextWednesday()
+    [Test]
+    public async Task ParseWithThisWedInputReturnsNextWednesday()
     {
         // Arrange
         string str = "this wed";
@@ -390,16 +388,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Wednesday with
     /// <c>"this Wednesday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThisWednesdayInputReturnsNextWednesday()
+    [Test]
+    public async Task ParseWithThisWednesdayInputReturnsNextWednesday()
     {
         // Arrange
         string str = "this Wednesday";
@@ -409,16 +407,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Thursday with
     /// <c>"thu"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThuInputReturnsNextThursday()
+    [Test]
+    public async Task ParseWithThuInputReturnsNextThursday()
     {
         // Arrange
         string str = "thu";
@@ -428,16 +426,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Thursday with
     /// <c>"Thursday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThursdayInputReturnsNextThursday()
+    [Test]
+    public async Task ParseWithThursdayInputReturnsNextThursday()
     {
         // Arrange
         string str = "Thursday";
@@ -447,16 +445,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Thursday with
     /// <c>"next thu"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNextThuInputReturnsNextThursday()
+    [Test]
+    public async Task ParseWithNextThuInputReturnsNextThursday()
     {
         // Arrange
         string str = "next thu";
@@ -466,16 +464,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Thursday with
     /// <c>"next Thursday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNextThursdayInputReturnsNextThursday()
+    [Test]
+    public async Task ParseWithNextThursdayInputReturnsNextThursday()
     {
         // Arrange
         string str = "next Thursday";
@@ -485,16 +483,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Thursday with
     /// <c>"this thu"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThisThuInputReturnsNextThursday()
+    [Test]
+    public async Task ParseWithThisThuInputReturnsNextThursday()
     {
         // Arrange
         string str = "this thu";
@@ -504,16 +502,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Thursday with
     /// <c>"this Thursday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThisThursdayInputReturnsNextThursday()
+    [Test]
+    public async Task ParseWithThisThursdayInputReturnsNextThursday()
     {
         // Arrange
         string str = "this Thursday";
@@ -523,16 +521,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Friday with
     /// <c>"fri"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFriInputReturnsNextFriday()
+    [Test]
+    public async Task ParseWithFriInputReturnsNextFriday()
     {
         // Arrange
         string str = "fri";
@@ -542,16 +540,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Friday with
     /// <c>"Friday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFridayInputReturnsNextFriday()
+    [Test]
+    public async Task ParseWithFridayInputReturnsNextFriday()
     {
         // Arrange
         string str = "Friday";
@@ -561,16 +559,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Friday with
     /// <c>"next fri"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNextFriInputReturnsNextFriday()
+    [Test]
+    public async Task ParseWithNextFriInputReturnsNextFriday()
     {
         // Arrange
         string str = "next fri";
@@ -580,16 +578,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Friday with
     /// <c>"next Friday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNextFridayInputReturnsNextFriday()
+    [Test]
+    public async Task ParseWithNextFridayInputReturnsNextFriday()
     {
         // Arrange
         string str = "next Friday";
@@ -599,16 +597,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Friday with
     /// <c>"this fri"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThisFriInputReturnsNextFriday()
+    [Test]
+    public async Task ParseWithThisFriInputReturnsNextFriday()
     {
         // Arrange
         string str = "this fri";
@@ -618,16 +616,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Friday with
     /// <c>"this Friday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThisFridayInputReturnsNextFriday()
+    [Test]
+    public async Task ParseWithThisFridayInputReturnsNextFriday()
     {
         // Arrange
         string str = "this Friday";
@@ -637,16 +635,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Saturday with
     /// <c>"sat"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSatInputReturnsNextSaturday()
+    [Test]
+    public async Task ParseWithSatInputReturnsNextSaturday()
     {
         // Arrange
         string str = "sat";
@@ -656,16 +654,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Saturday with
     /// <c>"Saturday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSaturdayInputReturnsNextSaturday()
+    [Test]
+    public async Task ParseWithSaturdayInputReturnsNextSaturday()
     {
         // Arrange
         string str = "Saturday";
@@ -675,16 +673,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Saturday with
     /// <c>"next sat"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNextSatInputReturnsNextSaturday()
+    [Test]
+    public async Task ParseWithNextSatInputReturnsNextSaturday()
     {
         // Arrange
         string str = "next sat";
@@ -694,16 +692,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Saturday with
     /// <c>"next Saturday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNextSaturdayInputReturnsNextSaturday()
+    [Test]
+    public async Task ParseWithNextSaturdayInputReturnsNextSaturday()
     {
         // Arrange
         string str = "next Saturday";
@@ -713,16 +711,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Saturday with
     /// <c>"this sat"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThisSatInputReturnsNextSaturday()
+    [Test]
+    public async Task ParseWithThisSatInputReturnsNextSaturday()
     {
         // Arrange
         string str = "this sat";
@@ -732,16 +730,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Saturday with
     /// <c>"this Saturday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThisSaturdayInputReturnsNextSaturday()
+    [Test]
+    public async Task ParseWithThisSaturdayInputReturnsNextSaturday()
     {
         // Arrange
         string str = "this Saturday";
@@ -751,16 +749,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Sunday with
     /// <c>"sun"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSunInputReturnsNextSunday()
+    [Test]
+    public async Task ParseWithSunInputReturnsNextSunday()
     {
         // Arrange
         string str = "sun";
@@ -770,16 +768,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Sunday with
     /// <c>"Sunday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSundayInputReturnsNextSunday()
+    [Test]
+    public async Task ParseWithSundayInputReturnsNextSunday()
     {
         // Arrange
         string str = "Sunday";
@@ -789,16 +787,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Sunday with
     /// <c>"next sun"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNextSunInputReturnsNextSunday()
+    [Test]
+    public async Task ParseWithNextSunInputReturnsNextSunday()
     {
         // Arrange
         string str = "next sun";
@@ -808,16 +806,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Sunday with
     /// <c>"next Sunday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNextSundayInputReturnsNextSunday()
+    [Test]
+    public async Task ParseWithNextSundayInputReturnsNextSunday()
     {
         // Arrange
         string str = "next Sunday";
@@ -827,16 +825,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Sunday with
     /// <c>"this sun"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThisSunInputReturnsNextSunday()
+    [Test]
+    public async Task ParseWithThisSunInputReturnsNextSunday()
     {
         // Arrange
         string str = "this sun";
@@ -846,16 +844,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Sunday with
     /// <c>"this Sunday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThisSundayInputReturnsNextSunday()
+    [Test]
+    public async Task ParseWithThisSundayInputReturnsNextSunday()
     {
         // Arrange
         string str = "this Sunday";
@@ -865,8 +863,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.Next);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.Next);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     #endregion
@@ -877,8 +875,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Monday after next with
     /// <c>"mon next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithMonNextInputReturnsMondayAfterNext()
+    [Test]
+    public async Task ParseWithMonNextInputReturnsMondayAfterNext()
     {
         // Arrange
         string str = "mon next";
@@ -888,16 +886,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Monday after next with
     /// <c>"Monday next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithMondayNextInputReturnsMondayAfterNext()
+    [Test]
+    public async Task ParseWithMondayNextInputReturnsMondayAfterNext()
     {
         // Arrange
         string str = "Monday next";
@@ -907,16 +905,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Monday after next with
     /// <c>"mon after next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithMonAfterNextInputReturnsMondayAfterNext()
+    [Test]
+    public async Task ParseWithMonAfterNextInputReturnsMondayAfterNext()
     {
         // Arrange
         string str = "mon after next";
@@ -926,16 +924,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Monday after next with
     /// <c>"Monday after next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithMondayAfterNextInputReturnsMondayAfterNext()
+    [Test]
+    public async Task ParseWithMondayAfterNextInputReturnsMondayAfterNext()
     {
         // Arrange
         string str = "Monday after next";
@@ -945,16 +943,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Tuesday after next with
     /// <c>"tue next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithTueNextInputReturnsTuesdayAfterNext()
+    [Test]
+    public async Task ParseWithTueNextInputReturnsTuesdayAfterNext()
     {
         // Arrange
         string str = "tue next";
@@ -964,16 +962,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Tuesday after next with
     /// <c>"Tuesday next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithTuesdayNextInputReturnsTuesdayAfterNext()
+    [Test]
+    public async Task ParseWithTuesdayNextInputReturnsTuesdayAfterNext()
     {
         // Arrange
         string str = "Tuesday next";
@@ -983,16 +981,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Tuesday after next with
     /// <c>"tue after next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithTueAfterNextInputReturnsTuesdayAfterNext()
+    [Test]
+    public async Task ParseWithTueAfterNextInputReturnsTuesdayAfterNext()
     {
         // Arrange
         string str = "tue after next";
@@ -1002,16 +1000,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Tuesday after next with
     /// <c>"Tuesday after next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithTuesdayAfterNextInputReturnsTuesdayAfterNext()
+    [Test]
+    public async Task ParseWithTuesdayAfterNextInputReturnsTuesdayAfterNext()
     {
         // Arrange
         string str = "Tuesday after next";
@@ -1021,16 +1019,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Wednesday after next with
     /// <c>"wed next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithWedNextInputReturnsWednesdayAfterNext()
+    [Test]
+    public async Task ParseWithWedNextInputReturnsWednesdayAfterNext()
     {
         // Arrange
         string str = "wed next";
@@ -1040,16 +1038,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Wednesday after next with
     /// <c>"Wednesday next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithWednesdayNextInputReturnsWednesdayAfterNext()
+    [Test]
+    public async Task ParseWithWednesdayNextInputReturnsWednesdayAfterNext()
     {
         // Arrange
         string str = "Wednesday next";
@@ -1059,16 +1057,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Wednesday after next with
     /// <c>"wed after next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithWedAfterNextInputReturnsWednesdayAfterNext()
+    [Test]
+    public async Task ParseWithWedAfterNextInputReturnsWednesdayAfterNext()
     {
         // Arrange
         string str = "wed after next";
@@ -1078,16 +1076,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Wednesday after next with
     /// <c>"Wednesday after next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithWednesdayAfterNextInputReturnsWednesdayAfterNext()
+    [Test]
+    public async Task ParseWithWednesdayAfterNextInputReturnsWednesdayAfterNext()
     {
         // Arrange
         string str = "Wednesday after next";
@@ -1097,16 +1095,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Thursday after next with
     /// <c>"thu next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThuNextInputReturnsThursdayAfterNext()
+    [Test]
+    public async Task ParseWithThuNextInputReturnsThursdayAfterNext()
     {
         // Arrange
         string str = "thu next";
@@ -1116,16 +1114,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Thursday after next with
     /// <c>"Thursday next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThursdayNextInputReturnsThursdayAfterNext()
+    [Test]
+    public async Task ParseWithThursdayNextInputReturnsThursdayAfterNext()
     {
         // Arrange
         string str = "Thursday next";
@@ -1135,16 +1133,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Thursday after next with
     /// <c>"thu after next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThuAfterNextInputReturnsThursdayAfterNext()
+    [Test]
+    public async Task ParseWithThuAfterNextInputReturnsThursdayAfterNext()
     {
         // Arrange
         string str = "thu after next";
@@ -1154,16 +1152,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Thursday after next with
     /// <c>"Thursday after next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThursdayAfterNextInputReturnsThursdayAfterNext()
+    [Test]
+    public async Task ParseWithThursdayAfterNextInputReturnsThursdayAfterNext()
     {
         // Arrange
         string str = "Thursday after next";
@@ -1173,16 +1171,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Friday after next with
     /// <c>"fri next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFriNextInputReturnsFridayAfterNext()
+    [Test]
+    public async Task ParseWithFriNextInputReturnsFridayAfterNext()
     {
         // Arrange
         string str = "fri next";
@@ -1192,16 +1190,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Friday after next with
     /// <c>"Friday next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFridayNextInputReturnsFridayAfterNext()
+    [Test]
+    public async Task ParseWithFridayNextInputReturnsFridayAfterNext()
     {
         // Arrange
         string str = "Friday next";
@@ -1211,16 +1209,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Friday after next with
     /// <c>"fri after next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFriAfterNextInputReturnsFridayAfterNext()
+    [Test]
+    public async Task ParseWithFriAfterNextInputReturnsFridayAfterNext()
     {
         // Arrange
         string str = "fri after next";
@@ -1230,16 +1228,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Friday after next with
     /// <c>"Friday after next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFridayAfterNextInputReturnsFridayAfterNext()
+    [Test]
+    public async Task ParseWithFridayAfterNextInputReturnsFridayAfterNext()
     {
         // Arrange
         string str = "Friday after next";
@@ -1249,16 +1247,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Saturday after next with
     /// <c>"sat next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSatNextInputReturnsSaturdayAfterNext()
+    [Test]
+    public async Task ParseWithSatNextInputReturnsSaturdayAfterNext()
     {
         // Arrange
         string str = "sat next";
@@ -1268,16 +1266,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Saturday after next with
     /// <c>"Saturday next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSaturdayNextInputReturnsSaturdayAfterNext()
+    [Test]
+    public async Task ParseWithSaturdayNextInputReturnsSaturdayAfterNext()
     {
         // Arrange
         string str = "Saturday next";
@@ -1287,16 +1285,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Saturday after next with
     /// <c>"sat after next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSatAfterNextInputReturnsSaturdayAfterNext()
+    [Test]
+    public async Task ParseWithSatAfterNextInputReturnsSaturdayAfterNext()
     {
         // Arrange
         string str = "sat after next";
@@ -1306,16 +1304,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Saturday after next with
     /// <c>"Saturday after next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSaturdayAfterNextInputReturnsSaturdayAfterNext()
+    [Test]
+    public async Task ParseWithSaturdayAfterNextInputReturnsSaturdayAfterNext()
     {
         // Arrange
         string str = "Saturday after next";
@@ -1325,16 +1323,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Sunday after next with
     /// <c>"sun next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSunNextInputReturnsSundayAfterNext()
+    [Test]
+    public async Task ParseWithSunNextInputReturnsSundayAfterNext()
     {
         // Arrange
         string str = "sun next";
@@ -1344,16 +1342,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Sunday after next with
     /// <c>"Sunday next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSundayNextInputReturnsSundayAfterNext()
+    [Test]
+    public async Task ParseWithSundayNextInputReturnsSundayAfterNext()
     {
         // Arrange
         string str = "Sunday next";
@@ -1363,16 +1361,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Sunday after next with
     /// <c>"sun after next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSunAfterNextInputReturnsSundayAfterNext()
+    [Test]
+    public async Task ParseWithSunAfterNextInputReturnsSundayAfterNext()
     {
         // Arrange
         string str = "sun after next";
@@ -1382,16 +1380,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Sunday after next with
     /// <c>"Sunday after next"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSundayAfterNextInputReturnsSundayAfterNext()
+    [Test]
+    public async Task ParseWithSundayAfterNextInputReturnsSundayAfterNext()
     {
         // Arrange
         string str = "Sunday after next";
@@ -1401,8 +1399,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.AfterNext);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.AfterNext);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     #endregion
@@ -1413,8 +1411,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Monday next week with
     /// <c>"mon next wk"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithMonNextWkInputReturnsMondayNextWeek()
+    [Test]
+    public async Task ParseWithMonNextWkInputReturnsMondayNextWeek()
     {
         // Arrange
         string str = "mon next wk";
@@ -1424,16 +1422,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Monday next week with
     /// <c>"Monday next wk"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithMondayNextWkInputReturnsMondayNextWeek()
+    [Test]
+    public async Task ParseWithMondayNextWkInputReturnsMondayNextWeek()
     {
         // Arrange
         string str = "Monday next wk";
@@ -1443,16 +1441,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Monday next week with
     /// <c>"mon next week"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithMonNextWeekInputReturnsMondayNextWeek()
+    [Test]
+    public async Task ParseWithMonNextWeekInputReturnsMondayNextWeek()
     {
         // Arrange
         string str = "mon next week";
@@ -1462,16 +1460,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Monday next week with
     /// <c>"Monday next week"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithMondayNextWeekInputReturnsMondayNextWeek()
+    [Test]
+    public async Task ParseWithMondayNextWeekInputReturnsMondayNextWeek()
     {
         // Arrange
         string str = "Monday next week";
@@ -1481,16 +1479,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Monday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Tuesday next week with
     /// <c>"tue next wk"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithTueNextWkInputReturnsTuesdayNextWeek()
+    [Test]
+    public async Task ParseWithTueNextWkInputReturnsTuesdayNextWeek()
     {
         // Arrange
         string str = "tue next wk";
@@ -1500,16 +1498,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Tuesday next week with
     /// <c>"Tuesday next wk"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithTuesdayNextWkInputReturnsTuesdayNextWeek()
+    [Test]
+    public async Task ParseWithTuesdayNextWkInputReturnsTuesdayNextWeek()
     {
         // Arrange
         string str = "Tuesday next wk";
@@ -1519,16 +1517,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Tuesday next week with
     /// <c>"tue next week"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithTueNextWeekInputReturnsTuesdayNextWeek()
+    [Test]
+    public async Task ParseWithTueNextWeekInputReturnsTuesdayNextWeek()
     {
         // Arrange
         string str = "tue next week";
@@ -1538,16 +1536,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Tuesday next week with
     /// <c>"Tuesday next week"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithTuesdayNextWeekInputReturnsTuesdayNextWeek()
+    [Test]
+    public async Task ParseWithTuesdayNextWeekInputReturnsTuesdayNextWeek()
     {
         // Arrange
         string str = "Tuesday next week";
@@ -1557,16 +1555,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Tuesday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Wednesday next week with
     /// <c>"wed next wk"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithWedNextWkInputReturnsWednesdayNextWeek()
+    [Test]
+    public async Task ParseWithWedNextWkInputReturnsWednesdayNextWeek()
     {
         // Arrange
         string str = "wed next wk";
@@ -1576,16 +1574,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Wednesday next week with
     /// <c>"Wednesday next wk"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithWednesdayNextWkInputReturnsWednesdayNextWeek()
+    [Test]
+    public async Task ParseWithWednesdayNextWkInputReturnsWednesdayNextWeek()
     {
         // Arrange
         string str = "Wednesday next wk";
@@ -1595,16 +1593,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Wednesday next week with
     /// <c>"wed next week"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithWedNextWeekInputReturnsWednesdayNextWeek()
+    [Test]
+    public async Task ParseWithWedNextWeekInputReturnsWednesdayNextWeek()
     {
         // Arrange
         string str = "wed next week";
@@ -1614,16 +1612,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Wednesday next week with
     /// <c>"Wednesday next week"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithWednesdayNextWeekInputReturnsWednesdayNextWeek()
+    [Test]
+    public async Task ParseWithWednesdayNextWeekInputReturnsWednesdayNextWeek()
     {
         // Arrange
         string str = "Wednesday next week";
@@ -1633,16 +1631,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Wednesday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Thursday next week with
     /// <c>"thu next wk"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThuNextWkInputReturnsThursdayNextWeek()
+    [Test]
+    public async Task ParseWithThuNextWkInputReturnsThursdayNextWeek()
     {
         // Arrange
         string str = "thu next wk";
@@ -1652,16 +1650,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Thursday next week with
     /// <c>"Thursday next wk"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThursdayNextWkInputReturnsThursdayNextWeek()
+    [Test]
+    public async Task ParseWithThursdayNextWkInputReturnsThursdayNextWeek()
     {
         // Arrange
         string str = "Thursday next wk";
@@ -1671,16 +1669,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Thursday next week with
     /// <c>"thu next week"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThuNextWeekInputReturnsThursdayNextWeek()
+    [Test]
+    public async Task ParseWithThuNextWeekInputReturnsThursdayNextWeek()
     {
         // Arrange
         string str = "thu next week";
@@ -1690,16 +1688,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Thursday next week with
     /// <c>"Thursday next week"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThursdayNextWeekInputReturnsThursdayNextWeek()
+    [Test]
+    public async Task ParseWithThursdayNextWeekInputReturnsThursdayNextWeek()
     {
         // Arrange
         string str = "Thursday next week";
@@ -1709,16 +1707,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Thursday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Friday next week with
     /// <c>"fri next wk"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFriNextWkInputReturnsFridayNextWeek()
+    [Test]
+    public async Task ParseWithFriNextWkInputReturnsFridayNextWeek()
     {
         // Arrange
         string str = "fri next wk";
@@ -1728,16 +1726,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Friday next week with
     /// <c>"Friday next wk"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFridayNextWkInputReturnsFridayNextWeek()
+    [Test]
+    public async Task ParseWithFridayNextWkInputReturnsFridayNextWeek()
     {
         // Arrange
         string str = "Friday next wk";
@@ -1747,16 +1745,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Friday next week with
     /// <c>"fri next week"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFriNextWeekInputReturnsFridayNextWeek()
+    [Test]
+    public async Task ParseWithFriNextWeekInputReturnsFridayNextWeek()
     {
         // Arrange
         string str = "fri next week";
@@ -1766,16 +1764,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Friday next week with
     /// <c>"Friday next week"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFridayNextWeekInputReturnsFridayNextWeek()
+    [Test]
+    public async Task ParseWithFridayNextWeekInputReturnsFridayNextWeek()
     {
         // Arrange
         string str = "Friday next week";
@@ -1785,16 +1783,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Friday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Saturday next week with
     /// <c>"sat next wk"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSatNextWkInputReturnsSaturdayNextWeek()
+    [Test]
+    public async Task ParseWithSatNextWkInputReturnsSaturdayNextWeek()
     {
         // Arrange
         string str = "sat next wk";
@@ -1804,16 +1802,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Saturday next week with
     /// <c>"Saturday next wk"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSaturdayNextWkInputReturnsSaturdayNextWeek()
+    [Test]
+    public async Task ParseWithSaturdayNextWkInputReturnsSaturdayNextWeek()
     {
         // Arrange
         string str = "Saturday next wk";
@@ -1823,16 +1821,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Saturday next week with
     /// <c>"sat next week"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSatNextWeekInputReturnsSaturdayNextWeek()
+    [Test]
+    public async Task ParseWithSatNextWeekInputReturnsSaturdayNextWeek()
     {
         // Arrange
         string str = "sat next week";
@@ -1842,16 +1840,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Saturday next week with
     /// <c>"Saturday next week"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSaturdayNextWeekInputReturnsSaturdayNextWeek()
+    [Test]
+    public async Task ParseWithSaturdayNextWeekInputReturnsSaturdayNextWeek()
     {
         // Arrange
         string str = "Saturday next week";
@@ -1861,16 +1859,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Saturday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Sunday next week with
     /// <c>"sun next wk"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSunNextWkInputReturnsSundayNextWeek()
+    [Test]
+    public async Task ParseWithSunNextWkInputReturnsSundayNextWeek()
     {
         // Arrange
         string str = "sun next wk";
@@ -1880,16 +1878,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Sunday next week with
     /// <c>"Sunday next wk"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSundayNextWkInputReturnsSundayNextWeek()
+    [Test]
+    public async Task ParseWithSundayNextWkInputReturnsSundayNextWeek()
     {
         // Arrange
         string str = "Sunday next wk";
@@ -1899,16 +1897,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Sunday next week with
     /// <c>"sun next week"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSunNextWeekInputReturnsSundayNextWeek()
+    [Test]
+    public async Task ParseWithSunNextWeekInputReturnsSundayNextWeek()
     {
         // Arrange
         string str = "sun next week";
@@ -1918,16 +1916,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Sunday next week with
     /// <c>"Sunday next week"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSundayNextWeekInputReturnsSundayNextWeek()
+    [Test]
+    public async Task ParseWithSundayNextWeekInputReturnsSundayNextWeek()
     {
         // Arrange
         string str = "Sunday next week";
@@ -1937,8 +1935,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.NextWeek);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), DayOfWeek.Sunday, DayOfWeekRelation.NextWeek);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     #endregion
@@ -1949,8 +1947,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns noon with
     /// <c>"noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNoonInputReturnsNoon()
+    [Test]
+    public async Task ParseWithNoonInputReturnsNoon()
     {
         // Arrange
         string str = "noon";
@@ -1960,16 +1958,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns noon with
     /// <c>"12noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12NoonInputReturnsNoon()
+    [Test]
+    public async Task ParseWith12NoonInputReturnsNoon()
     {
         // Arrange
         string str = "12noon";
@@ -1979,16 +1977,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns noon with
     /// <c>"12 noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12SpaceNoonInputReturnsNoon()
+    [Test]
+    public async Task ParseWith12SpaceNoonInputReturnsNoon()
     {
         // Arrange
         string str = "12 noon";
@@ -1998,16 +1996,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns noon with
     /// <c>"12.00noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Dot00NoonInputReturnsNoon()
+    [Test]
+    public async Task ParseWith12Dot00NoonInputReturnsNoon()
     {
         // Arrange
         string str = "12.00noon";
@@ -2017,16 +2015,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns noon with
     /// <c>"12.00 noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Dot00SpaceNoonInputReturnsNoon()
+    [Test]
+    public async Task ParseWith12Dot00SpaceNoonInputReturnsNoon()
     {
         // Arrange
         string str = "12.00 noon";
@@ -2036,16 +2034,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns noon with
     /// <c>"12:00noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Colon00NoonInputReturnsNoon()
+    [Test]
+    public async Task ParseWith12Colon00NoonInputReturnsNoon()
     {
         // Arrange
         string str = "12:00noon";
@@ -2055,16 +2053,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns noon with
     /// <c>"12:00 noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Colon00SpaceNoonInputReturnsNoon()
+    [Test]
+    public async Task ParseWith12Colon00SpaceNoonInputReturnsNoon()
     {
         // Arrange
         string str = "12:00 noon";
@@ -2074,16 +2072,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns noon with
     /// <c>"12.00.00noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Dot00Dot00NoonInputReturnsNoon()
+    [Test]
+    public async Task ParseWith12Dot00Dot00NoonInputReturnsNoon()
     {
         // Arrange
         string str = "12.00.00noon";
@@ -2093,16 +2091,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns noon with
     /// <c>"12.00.00 noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Dot00Dot00SpaceNoonInputReturnsNoon()
+    [Test]
+    public async Task ParseWith12Dot00Dot00SpaceNoonInputReturnsNoon()
     {
         // Arrange
         string str = "12.00.00 noon";
@@ -2112,16 +2110,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns noon with
     /// <c>"12:00:00 noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Colon00Colon00SpaceNoonInputReturnsNoon()
+    [Test]
+    public async Task ParseWith12Colon00Colon00SpaceNoonInputReturnsNoon()
     {
         // Arrange
         string str = "12:00:00 noon";
@@ -2131,16 +2129,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midday with
     /// <c>"midday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithMiddayInputReturnsMidday()
+    [Test]
+    public async Task ParseWithMiddayInputReturnsMidday()
     {
         // Arrange
         string str = "midday";
@@ -2150,16 +2148,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midday with
     /// <c>"12midday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12MiddayInputReturnsMidday()
+    [Test]
+    public async Task ParseWith12MiddayInputReturnsMidday()
     {
         // Arrange
         string str = "12midday";
@@ -2169,16 +2167,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midday with
     /// <c>"12 midday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12SpaceMiddayInputReturnsMidday()
+    [Test]
+    public async Task ParseWith12SpaceMiddayInputReturnsMidday()
     {
         // Arrange
         string str = "12 midday";
@@ -2188,16 +2186,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midday with
     /// <c>"12.00midday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Dot00MiddayInputReturnsMidday()
+    [Test]
+    public async Task ParseWith12Dot00MiddayInputReturnsMidday()
     {
         // Arrange
         string str = "12.00midday";
@@ -2207,16 +2205,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midday with
     /// <c>"12.00 midday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Dot00SpaceMiddayInputReturnsMidday()
+    [Test]
+    public async Task ParseWith12Dot00SpaceMiddayInputReturnsMidday()
     {
         // Arrange
         string str = "12.00 midday";
@@ -2226,16 +2224,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midday with
     /// <c>"12:00midday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Colon00MiddayInputReturnsMidday()
+    [Test]
+    public async Task ParseWith12Colon00MiddayInputReturnsMidday()
     {
         // Arrange
         string str = "12:00midday";
@@ -2245,16 +2243,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midday with
     /// <c>"12:00 midday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Colon00SpaceMiddayInputReturnsMidday()
+    [Test]
+    public async Task ParseWith12Colon00SpaceMiddayInputReturnsMidday()
     {
         // Arrange
         string str = "12:00 midday";
@@ -2264,16 +2262,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midday with
     /// <c>"12.00.00midday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Dot00Dot00MiddayInputReturnsMidday()
+    [Test]
+    public async Task ParseWith12Dot00Dot00MiddayInputReturnsMidday()
     {
         // Arrange
         string str = "12.00.00midday";
@@ -2283,16 +2281,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midday with
     /// <c>"12.00.00 midday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Dot00Dot00SpaceMiddayInputReturnsMidday()
+    [Test]
+    public async Task ParseWith12Dot00Dot00SpaceMiddayInputReturnsMidday()
     {
         // Arrange
         string str = "12.00.00 midday";
@@ -2302,16 +2300,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midday with
     /// <c>"12:00:00 midday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Colon00Colon00SpaceMiddayInputReturnsMidday()
+    [Test]
+    public async Task ParseWith12Colon00Colon00SpaceMiddayInputReturnsMidday()
     {
         // Arrange
         string str = "12:00:00 midday";
@@ -2321,8 +2319,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     #endregion
@@ -2333,8 +2331,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midnight with
     /// <c>"midnight"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithMidnightInputReturnsMidnight()
+    [Test]
+    public async Task ParseWithMidnightInputReturnsMidnight()
     {
         // Arrange
         string str = "midnight";
@@ -2344,16 +2342,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midnight with
     /// <c>"12midnight"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12MidnightInputReturnsMidnight()
+    [Test]
+    public async Task ParseWith12MidnightInputReturnsMidnight()
     {
         // Arrange
         string str = "12midnight";
@@ -2363,16 +2361,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midnight with
     /// <c>"12 midnight"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12SpaceMidnightInputReturnsMidnight()
+    [Test]
+    public async Task ParseWith12SpaceMidnightInputReturnsMidnight()
     {
         // Arrange
         string str = "12 midnight";
@@ -2382,16 +2380,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midnight with
     /// <c>"12.00midnight"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Dot00MidnightInputReturnsMidnight()
+    [Test]
+    public async Task ParseWith12Dot00MidnightInputReturnsMidnight()
     {
         // Arrange
         string str = "12.00midnight";
@@ -2401,16 +2399,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midnight with
     /// <c>"12.00 midnight"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Dot00SpaceMidnightInputReturnsMidnight()
+    [Test]
+    public async Task ParseWith12Dot00SpaceMidnightInputReturnsMidnight()
     {
         // Arrange
         string str = "12.00 midnight";
@@ -2420,16 +2418,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midnight with
     /// <c>"12:00midnight"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Colon00MidnightInputReturnsMidnight()
+    [Test]
+    public async Task ParseWith12Colon00MidnightInputReturnsMidnight()
     {
         // Arrange
         string str = "12:00midnight";
@@ -2439,16 +2437,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midnight with
     /// <c>"12:00 midnight"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Colon00SpaceMidnightInputReturnsMidnight()
+    [Test]
+    public async Task ParseWith12Colon00SpaceMidnightInputReturnsMidnight()
     {
         // Arrange
         string str = "12:00 midnight";
@@ -2458,16 +2456,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midnight with
     /// <c>"12.00.00midnight"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Dot00Dot00MidnightInputReturnsMidnight()
+    [Test]
+    public async Task ParseWith12Dot00Dot00MidnightInputReturnsMidnight()
     {
         // Arrange
         string str = "12.00.00midnight";
@@ -2477,16 +2475,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midnight with
     /// <c>"12.00.00 midnight"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Dot00Dot00SpaceMidnightInputReturnsMidnight()
+    [Test]
+    public async Task ParseWith12Dot00Dot00SpaceMidnightInputReturnsMidnight()
     {
         // Arrange
         string str = "12.00.00 midnight";
@@ -2496,16 +2494,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns midnight with
     /// <c>"12:00:00 midnight"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12Colon00Colon00SpaceMidnightInputReturnsMidnight()
+    [Test]
+    public async Task ParseWith12Colon00Colon00SpaceMidnightInputReturnsMidnight()
     {
         // Arrange
         string str = "12:00:00 midnight";
@@ -2515,8 +2513,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midnight);
     }
 
     #endregion
@@ -2527,8 +2525,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 1:00:00 p.m. with
     /// <c>"1"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith1InputReturns1Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith1InputReturns1Colon00Colon00Pm()
     {
         // Arrange
         string str = "1";
@@ -2538,16 +2536,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 1);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 1);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 p.m. with
     /// <c>"2"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2InputReturns2Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith2InputReturns2Colon00Colon00Pm()
     {
         // Arrange
         string str = "2";
@@ -2557,16 +2555,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 2);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 3:00:00 p.m. with
     /// <c>"3"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith3InputReturns3Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith3InputReturns3Colon00Colon00Pm()
     {
         // Arrange
         string str = "3";
@@ -2576,16 +2574,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 3);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 3);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 4:00:00 p.m. with
     /// <c>"4"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith4InputReturns4Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith4InputReturns4Colon00Colon00Pm()
     {
         // Arrange
         string str = "4";
@@ -2595,16 +2593,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 4);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 4);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 5:00:00 p.m. with
     /// <c>"5"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith5InputReturns5Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith5InputReturns5Colon00Colon00Pm()
     {
         // Arrange
         string str = "5";
@@ -2614,16 +2612,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 5);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 5);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 6:00:00 p.m. with
     /// <c>"6"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith6InputReturns6Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith6InputReturns6Colon00Colon00Pm()
     {
         // Arrange
         string str = "6";
@@ -2633,16 +2631,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 6);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 6);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 7:00:00 p.m. with
     /// <c>"7"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith7InputReturns7Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith7InputReturns7Colon00Colon00Pm()
     {
         // Arrange
         string str = "7";
@@ -2652,16 +2650,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 7);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 7);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 8:00:00 a.m. with
     /// <c>"8"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith8InputReturns8Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith8InputReturns8Colon00Colon00Am()
     {
         // Arrange
         string str = "8";
@@ -2671,16 +2669,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 8);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 8);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 9:00:00 a.m. with
     /// <c>"9"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith9InputReturns9Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith9InputReturns9Colon00Colon00Am()
     {
         // Arrange
         string str = "9";
@@ -2690,16 +2688,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 9);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 9);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 10:00:00 a.m. with
     /// <c>"10"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10InputReturns10Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith10InputReturns10Colon00Colon00Am()
     {
         // Arrange
         string str = "10";
@@ -2709,16 +2707,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 10);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 10);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 11:00:00 a.m. with
     /// <c>"11"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11InputReturns11Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith11InputReturns11Colon00Colon00Am()
     {
         // Arrange
         string str = "11";
@@ -2728,16 +2726,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 11);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 11);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 12:00:00 p.m. with
     /// <c>"12"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith12InputReturns12Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith12InputReturns12Colon00Colon00Pm()
     {
         // Arrange
         string str = "12";
@@ -2747,16 +2745,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 12);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 12);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 1:00:00 p.m. with
     /// <c>"13"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith13InputReturns1Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith13InputReturns1Colon00Colon00Pm()
     {
         // Arrange
         string str = "13";
@@ -2766,16 +2764,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 1);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 1);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 p.m. with
     /// <c>"14"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14InputReturns2Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith14InputReturns2Colon00Colon00Pm()
     {
         // Arrange
         string str = "14";
@@ -2785,16 +2783,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 3:00:00 p.m. with
     /// <c>"15"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith15InputReturns3Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith15InputReturns3Colon00Colon00Pm()
     {
         // Arrange
         string str = "15";
@@ -2804,16 +2802,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 3);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 3);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 4:00:00 p.m. with
     /// <c>"16"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith16InputReturns4Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith16InputReturns4Colon00Colon00Pm()
     {
         // Arrange
         string str = "16";
@@ -2823,16 +2821,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 4);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 4);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 5:00:00 p.m. with
     /// <c>"17"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith17InputReturns5Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith17InputReturns5Colon00Colon00Pm()
     {
         // Arrange
         string str = "17";
@@ -2842,16 +2840,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 5);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 5);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 6:00:00 p.m. with
     /// <c>"18"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith18InputReturns6Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith18InputReturns6Colon00Colon00Pm()
     {
         // Arrange
         string str = "18";
@@ -2861,16 +2859,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 6);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 6);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 7:00:00 p.m. with
     /// <c>"19"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith19InputReturns7Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith19InputReturns7Colon00Colon00Pm()
     {
         // Arrange
         string str = "19";
@@ -2880,16 +2878,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 7);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 7);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 8:00:00 p.m. with
     /// <c>"20"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith20InputReturns8Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith20InputReturns8Colon00Colon00Pm()
     {
         // Arrange
         string str = "20";
@@ -2899,16 +2897,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 8);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 8);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 9:00:00 p.m. with
     /// <c>"21"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith21InputReturns9Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith21InputReturns9Colon00Colon00Pm()
     {
         // Arrange
         string str = "21";
@@ -2918,16 +2916,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 9);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 9);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 10:00:00 p.m. with
     /// <c>"22"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith22InputReturns10Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith22InputReturns10Colon00Colon00Pm()
     {
         // Arrange
         string str = "22";
@@ -2937,16 +2935,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 10);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 10);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 11:00:00 p.m. with
     /// <c>"23"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith23InputReturns11Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith23InputReturns11Colon00Colon00Pm()
     {
         // Arrange
         string str = "23";
@@ -2956,16 +2954,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 11);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 11);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 1:00:00 a.m. with
     /// <c>"0100"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith0100InputReturns1Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith0100InputReturns1Colon00Colon00Am()
     {
         // Arrange
         string str = "0100";
@@ -2975,16 +2973,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 1);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 1);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 a.m. with
     /// <c>"0200"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith0200InputReturns2Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith0200InputReturns2Colon00Colon00Am()
     {
         // Arrange
         string str = "0200";
@@ -2994,16 +2992,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 3:00:00 a.m. with
     /// <c>"0300"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith0300InputReturns3Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith0300InputReturns3Colon00Colon00Am()
     {
         // Arrange
         string str = "0300";
@@ -3013,16 +3011,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 3);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 3);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 4:00:00 a.m. with
     /// <c>"0400"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith0400InputReturns4Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith0400InputReturns4Colon00Colon00Am()
     {
         // Arrange
         string str = "0400";
@@ -3032,16 +3030,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 4);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 4);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 5:00:00 a.m. with
     /// <c>"0500"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith0500InputReturns5Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith0500InputReturns5Colon00Colon00Am()
     {
         // Arrange
         string str = "0500";
@@ -3051,16 +3049,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 5);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 5);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 6:00:00 a.m. with
     /// <c>"0600"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith0600InputReturns6Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith0600InputReturns6Colon00Colon00Am()
     {
         // Arrange
         string str = "0600";
@@ -3070,16 +3068,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 6);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 6);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 7:00:00 a.m. with
     /// <c>"0700"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith0700InputReturns7Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith0700InputReturns7Colon00Colon00Am()
     {
         // Arrange
         string str = "0700";
@@ -3089,16 +3087,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 7);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 7);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 8:00:00 a.m. with
     /// <c>"0800"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith0800InputReturns8Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith0800InputReturns8Colon00Colon00Am()
     {
         // Arrange
         string str = "0800";
@@ -3108,16 +3106,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 8);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 8);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 9:00:00 a.m. with
     /// <c>"0900"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith0900InputReturns9Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith0900InputReturns9Colon00Colon00Am()
     {
         // Arrange
         string str = "0900";
@@ -3127,16 +3125,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 9);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 9);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 10:00:00 a.m. with
     /// <c>"1000"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith1000InputReturns10Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith1000InputReturns10Colon00Colon00Am()
     {
         // Arrange
         string str = "1000";
@@ -3146,16 +3144,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 10);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 10);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 11:00:00 a.m. with
     /// <c>"1100"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith1100InputReturns11Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith1100InputReturns11Colon00Colon00Am()
     {
         // Arrange
         string str = "1100";
@@ -3165,16 +3163,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 11);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 11);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 12:00:00 p.m. with
     /// <c>"1200"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith1200InputReturns12Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith1200InputReturns12Colon00Colon00Pm()
     {
         // Arrange
         string str = "1200";
@@ -3184,16 +3182,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 12);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 12);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 1:00:00 p.m. with
     /// <c>"1300"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith1300InputReturns1Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith1300InputReturns1Colon00Colon00Pm()
     {
         // Arrange
         string str = "1300";
@@ -3203,16 +3201,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 1);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 1);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 p.m. with
     /// <c>"1400"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith1400InputReturns2Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith1400InputReturns2Colon00Colon00Pm()
     {
         // Arrange
         string str = "1400";
@@ -3222,16 +3220,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 3:00:00 p.m. with
     /// <c>"1500"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith1500InputReturns3Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith1500InputReturns3Colon00Colon00Pm()
     {
         // Arrange
         string str = "1500";
@@ -3241,16 +3239,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 3);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 3);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 4:00:00 p.m. with
     /// <c>"1600"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith1600InputReturns4Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith1600InputReturns4Colon00Colon00Pm()
     {
         // Arrange
         string str = "1600";
@@ -3260,16 +3258,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 4);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 4);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 5:00:00 p.m. with
     /// <c>"1700"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith1700InputReturns5Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith1700InputReturns5Colon00Colon00Pm()
     {
         // Arrange
         string str = "1700";
@@ -3279,16 +3277,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 5);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 5);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 6:00:00 p.m. with
     /// <c>"1800"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith1800InputReturns6Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith1800InputReturns6Colon00Colon00Pm()
     {
         // Arrange
         string str = "1800";
@@ -3298,16 +3296,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 6);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 6);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 7:00:00 p.m. with
     /// <c>"1900"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith1900InputReturns7Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith1900InputReturns7Colon00Colon00Pm()
     {
         // Arrange
         string str = "1900";
@@ -3317,16 +3315,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 7);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 7);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 8:00:00 p.m. with
     /// <c>"2000"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2000InputReturns8Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith2000InputReturns8Colon00Colon00Pm()
     {
         // Arrange
         string str = "2000";
@@ -3336,16 +3334,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 8);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 8);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 9:00:00 p.m. with
     /// <c>"2100"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2100InputReturns9Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith2100InputReturns9Colon00Colon00Pm()
     {
         // Arrange
         string str = "2100";
@@ -3355,16 +3353,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 9);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 9);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 10:00:00 p.m. with
     /// <c>"2200"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2200InputReturns10Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith2200InputReturns10Colon00Colon00Pm()
     {
         // Arrange
         string str = "2200";
@@ -3374,16 +3372,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 10);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 10);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 11:00:00 p.m. with
     /// <c>"2300"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2300InputReturns11Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith2300InputReturns11Colon00Colon00Pm()
     {
         // Arrange
         string str = "2300";
@@ -3393,16 +3391,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 11);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 11);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 a.m. with
     /// <c>"2a"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2AInputReturns2Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith2AInputReturns2Colon00Colon00Am()
     {
         // Arrange
         string str = "2a";
@@ -3412,16 +3410,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 p.m. with
     /// <c>"2p"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2PInputReturns2Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith2PInputReturns2Colon00Colon00Pm()
     {
         // Arrange
         string str = "2p";
@@ -3431,16 +3429,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 a.m. with
     /// <c>"2 a"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2SpaceAInputReturns2Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith2SpaceAInputReturns2Colon00Colon00Am()
     {
         // Arrange
         string str = "2 a";
@@ -3450,16 +3448,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 p.m. with
     /// <c>"2 p"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2SpacePInputReturns2Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith2SpacePInputReturns2Colon00Colon00Pm()
     {
         // Arrange
         string str = "2 p";
@@ -3469,16 +3467,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 a.m. with
     /// <c>"2am"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2AmInputReturns2Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith2AmInputReturns2Colon00Colon00Am()
     {
         // Arrange
         string str = "2am";
@@ -3488,16 +3486,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 p.m. with
     /// <c>"2pm"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2PmInputReturns2Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith2PmInputReturns2Colon00Colon00Pm()
     {
         // Arrange
         string str = "2pm";
@@ -3507,16 +3505,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 a.m. with
     /// <c>"2 am"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2SpaceAmInputReturns2Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith2SpaceAmInputReturns2Colon00Colon00Am()
     {
         // Arrange
         string str = "2 am";
@@ -3526,16 +3524,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 p.m. with
     /// <c>"2 pm"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2SpacePmInputReturns2Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith2SpacePmInputReturns2Colon00Colon00Pm()
     {
         // Arrange
         string str = "2 pm";
@@ -3545,16 +3543,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 a.m. with
     /// <c>"2a.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2ADotMDotInputReturns2Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith2ADotMDotInputReturns2Colon00Colon00Am()
     {
         // Arrange
         string str = "2a.m.";
@@ -3564,16 +3562,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 p.m. with
     /// <c>"2p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2PDotMDotInputReturns2Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith2PDotMDotInputReturns2Colon00Colon00Pm()
     {
         // Arrange
         string str = "2p.m.";
@@ -3583,16 +3581,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 a.m. with
     /// <c>"2 a.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2SpaceADotMDotInputReturns2Colon00Colon00Am()
+    [Test]
+    public async Task ParseWith2SpaceADotMDotInputReturns2Colon00Colon00Am()
     {
         // Arrange
         string str = "2 a.m.";
@@ -3602,16 +3600,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:00:00 p.m. with
     /// <c>"2 p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2SpacePDotMDotInputReturns2Colon00Colon00Pm()
+    [Test]
+    public async Task ParseWith2SpacePDotMDotInputReturns2Colon00Colon00Pm()
     {
         // Arrange
         string str = "2 p.m.";
@@ -3621,8 +3619,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2);
     }
 
     #endregion
@@ -3633,8 +3631,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"230"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith230InputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith230InputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "230";
@@ -3644,16 +3642,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"230a"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith230AInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith230AInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "230a";
@@ -3663,16 +3661,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"230p"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith230PInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith230PInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "230p";
@@ -3682,16 +3680,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"230 a"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith230SpaceAInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith230SpaceAInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "230 a";
@@ -3701,16 +3699,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"230 p"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith230SpacePInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith230SpacePInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "230 p";
@@ -3720,16 +3718,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"230am"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith230AmInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith230AmInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "230am";
@@ -3739,16 +3737,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"230pm"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith230PmInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith230PmInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "230pm";
@@ -3758,16 +3756,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"230 am"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith230SpaceAmInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith230SpaceAmInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "230 am";
@@ -3777,16 +3775,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"230 pm"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith230SpacePmInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith230SpacePmInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "230 pm";
@@ -3796,16 +3794,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"230a.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith230ADotMDotInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith230ADotMDotInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "230a.m.";
@@ -3815,16 +3813,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"230p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith230PDotMDotInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith230PDotMDotInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "230p.m.";
@@ -3834,16 +3832,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"230 a.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith230SpaceADotMDotInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith230SpaceADotMDotInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "230 a.m.";
@@ -3853,16 +3851,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"230 p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith230SpacePDotMDotInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith230SpacePDotMDotInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "230 p.m.";
@@ -3872,16 +3870,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"2.30"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30InputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith2Dot30InputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "2.30";
@@ -3891,16 +3889,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"2.30a"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30AInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith2Dot30AInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "2.30a";
@@ -3910,16 +3908,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"2.30p"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30PInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith2Dot30PInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "2.30p";
@@ -3929,16 +3927,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"2.30 a"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30SpaceAInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith2Dot30SpaceAInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "2.30 a";
@@ -3948,16 +3946,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"2.30 p"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30SpacePInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith2Dot30SpacePInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "2.30 p";
@@ -3967,16 +3965,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"2.30am"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30AmInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith2Dot30AmInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "2.30am";
@@ -3986,16 +3984,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"2.30pm"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30PmInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith2Dot30PmInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "2.30pm";
@@ -4005,16 +4003,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"2.30 am"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30SpaceAmInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith2Dot30SpaceAmInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "2.30 am";
@@ -4024,16 +4022,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"2.30 pm"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30SpacePmInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith2Dot30SpacePmInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "2.30 pm";
@@ -4043,16 +4041,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"2.30a.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30ADotMDotInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith2Dot30ADotMDotInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "2.30a.m.";
@@ -4062,16 +4060,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"2.30p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30PDotMDotInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith2Dot30PDotMDotInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "2.30p.m.";
@@ -4081,16 +4079,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"2.30 a.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30SpaceADotMDotInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith2Dot30SpaceADotMDotInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "2.30 a.m.";
@@ -4100,16 +4098,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"2.30 p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30SpacePDotMDotInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith2Dot30SpacePDotMDotInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "2.30 p.m.";
@@ -4119,16 +4117,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"2:30"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30InputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith2Colon30InputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "2:30";
@@ -4138,16 +4136,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"2:30a"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30AInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith2Colon30AInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "2:30a";
@@ -4157,16 +4155,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"2:30p"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30PInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith2Colon30PInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "2:30p";
@@ -4176,16 +4174,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"2:30 a"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30SpaceAInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith2Colon30SpaceAInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "2:30 a";
@@ -4195,16 +4193,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"2:30 p"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30SpacePInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith2Colon30SpacePInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "2:30 p";
@@ -4214,16 +4212,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"2:30am"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30AmInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith2Colon30AmInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "2:30am";
@@ -4233,16 +4231,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"2:30pm"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30PmInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith2Colon30PmInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "2:30pm";
@@ -4252,16 +4250,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"2:30 am"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30SpaceAmInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith2Colon30SpaceAmInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "2:30 am";
@@ -4271,16 +4269,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"2:30 pm"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30SpacePmInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith2Colon30SpacePmInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "2:30 pm";
@@ -4290,16 +4288,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"2:30a.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30ADotMDotInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith2Colon30ADotMDotInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "2:30a.m.";
@@ -4309,16 +4307,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"2:30p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30PDotMDotInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith2Colon30PDotMDotInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "2:30p.m.";
@@ -4328,16 +4326,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 a.m. with
     /// <c>"2:30 a.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30SpaceADotMDotInputReturns2Colon30Colon00Am()
+    [Test]
+    public async Task ParseWith2Colon30SpaceADotMDotInputReturns2Colon30Colon00Am()
     {
         // Arrange
         string str = "2:30 a.m.";
@@ -4347,16 +4345,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:00 p.m. with
     /// <c>"2:30 p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30SpacePDotMDotInputReturns2Colon30Colon00Pm()
+    [Test]
+    public async Task ParseWith2Colon30SpacePDotMDotInputReturns2Colon30Colon00Pm()
     {
         // Arrange
         string str = "2:30 p.m.";
@@ -4366,8 +4364,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30);
     }
 
     #endregion
@@ -4378,8 +4376,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"23015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith23015InputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith23015InputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "23015";
@@ -4389,16 +4387,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"23015a"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith23015AInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith23015AInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "23015a";
@@ -4408,16 +4406,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"23015p"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith23015PInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith23015PInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "23015p";
@@ -4427,16 +4425,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"23015 a"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith23015SpaceAInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith23015SpaceAInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "23015 a";
@@ -4446,16 +4444,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"23015 p"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith23015SpacePInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith23015SpacePInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "23015 p";
@@ -4465,16 +4463,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"23015am"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith23015AmInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith23015AmInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "23015am";
@@ -4484,16 +4482,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"23015pm"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith23015PmInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith23015PmInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "23015pm";
@@ -4503,16 +4501,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"23015 am"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith23015SpaceAmInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith23015SpaceAmInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "23015 am";
@@ -4522,16 +4520,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"23015 pm"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith23015SpacePmInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith23015SpacePmInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "23015 pm";
@@ -4541,16 +4539,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"23015a.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith23015ADotMDotInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith23015ADotMDotInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "23015a.m.";
@@ -4560,16 +4558,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"23015p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith23015PDotMDotInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith23015PDotMDotInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "23015p.m.";
@@ -4579,16 +4577,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"23015 a.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith23015SpaceADotMDotInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith23015SpaceADotMDotInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "23015 a.m.";
@@ -4598,16 +4596,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"23015 p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith23015SpacePDotMDotInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith23015SpacePDotMDotInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "23015 p.m.";
@@ -4617,16 +4615,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"2.30.15"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30Dot15InputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Dot30Dot15InputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2.30.15";
@@ -4636,16 +4634,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"2.30.15a"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30Dot15AInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith2Dot30Dot15AInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "2.30.15a";
@@ -4655,16 +4653,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"2.30.15p"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30Dot15PInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Dot30Dot15PInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2.30.15p";
@@ -4674,16 +4672,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"2.30.15 a"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30Dot15SpaceAInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith2Dot30Dot15SpaceAInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "2.30.15 a";
@@ -4693,16 +4691,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"2.30.15 p"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30Dot15SpacePInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Dot30Dot15SpacePInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2.30.15 p";
@@ -4712,16 +4710,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"2.30.15am"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30Dot15AmInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith2Dot30Dot15AmInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "2.30.15am";
@@ -4731,16 +4729,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"2.30.15pm"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30Dot15PmInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Dot30Dot15PmInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2.30.15pm";
@@ -4750,16 +4748,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"2.30.15 am"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30Dot15SpaceAmInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith2Dot30Dot15SpaceAmInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "2.30.15 am";
@@ -4769,16 +4767,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"2.30.15 pm"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30Dot15SpacePmInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Dot30Dot15SpacePmInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2.30.15 pm";
@@ -4788,16 +4786,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"2.30.15a.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30Dot15ADotMDotInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith2Dot30Dot15ADotMDotInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "2.30.15a.m.";
@@ -4807,16 +4805,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"2.30.15p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30Dot15PDotMDotInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Dot30Dot15PDotMDotInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2.30.15p.m.";
@@ -4826,16 +4824,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"2.30.15 a.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30Dot15SpaceADotMDotInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith2Dot30Dot15SpaceADotMDotInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "2.30.15 a.m.";
@@ -4845,16 +4843,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"2.30.15 p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Dot30Dot15SpacePDotMDotInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Dot30Dot15SpacePDotMDotInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2.30.15 p.m.";
@@ -4864,16 +4862,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"2:30:15"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15InputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Colon30Colon15InputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2:30:15";
@@ -4883,16 +4881,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Undefined, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"2:30:15a"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15AInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith2Colon30Colon15AInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "2:30:15a";
@@ -4902,16 +4900,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"2:30:15p"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15PInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Colon30Colon15PInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2:30:15p";
@@ -4921,16 +4919,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"2:30:15 a"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15SpaceAInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith2Colon30Colon15SpaceAInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "2:30:15 a";
@@ -4940,16 +4938,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"2:30:15 p"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15SpacePInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Colon30Colon15SpacePInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2:30:15 p";
@@ -4959,16 +4957,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"2:30:15am"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15AmInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith2Colon30Colon15AmInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "2:30:15am";
@@ -4978,16 +4976,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"2:30:15pm"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15PmInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Colon30Colon15PmInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2:30:15pm";
@@ -4997,16 +4995,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"2:30:15 am"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15SpaceAmInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith2Colon30Colon15SpaceAmInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "2:30:15 am";
@@ -5016,16 +5014,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"2:30:15 pm"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15SpacePmInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Colon30Colon15SpacePmInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2:30:15 pm";
@@ -5035,16 +5033,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"2:30:15a.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15ADotMDotInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith2Colon30Colon15ADotMDotInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "2:30:15a.m.";
@@ -5054,16 +5052,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"2:30:15p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15PDotMDotInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Colon30Colon15PDotMDotInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2:30:15p.m.";
@@ -5073,16 +5071,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 a.m. with
     /// <c>"2:30:15 a.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15SpaceADotMDotInputReturns2Colon30Colon15Am()
+    [Test]
+    public async Task ParseWith2Colon30Colon15SpaceADotMDotInputReturns2Colon30Colon15Am()
     {
         // Arrange
         string str = "2:30:15 a.m.";
@@ -5092,16 +5090,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Am, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns 2:30:15 p.m. with
     /// <c>"2:30:15 p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15SpacePDotMDotInputReturns2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Colon30Colon15SpacePDotMDotInputReturns2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2:30:15 p.m.";
@@ -5111,8 +5109,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertIsEmpty(GetDateToken(actual));
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertIsEmpty(await GetDateToken(actual));
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     #endregion
@@ -5123,8 +5121,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns day 1 with
     /// <c>"1st"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith1StInputReturnsDay1()
+    [Test]
+    public async Task ParseWith1StInputReturnsDay1()
     {
         // Arrange
         string str = "1st";
@@ -5134,16 +5132,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDay: 1);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedDay: 1);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns day 1 with
     /// <c>"the 1st"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThe1StInputReturnsDay1()
+    [Test]
+    public async Task ParseWithThe1StInputReturnsDay1()
     {
         // Arrange
         string str = "the 1st";
@@ -5153,16 +5151,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDay: 1);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedDay: 1);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns day 2 with
     /// <c>"2nd"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2NdInputReturnsDay2()
+    [Test]
+    public async Task ParseWith2NdInputReturnsDay2()
     {
         // Arrange
         string str = "2nd";
@@ -5172,16 +5170,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDay: 2);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedDay: 2);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns day 2 with
     /// <c>"the 2nd"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThe2NdInputReturnsDay2()
+    [Test]
+    public async Task ParseWithThe2NdInputReturnsDay2()
     {
         // Arrange
         string str = "the 2nd";
@@ -5191,16 +5189,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDay: 2);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedDay: 2);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns day 3 with
     /// <c>"3rd"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith3RdInputReturnsDay3()
+    [Test]
+    public async Task ParseWith3RdInputReturnsDay3()
     {
         // Arrange
         string str = "3rd";
@@ -5210,16 +5208,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDay: 3);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedDay: 3);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns day 3 with
     /// <c>"the 3rd"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThe3RdInputReturnsDay3()
+    [Test]
+    public async Task ParseWithThe3RdInputReturnsDay3()
     {
         // Arrange
         string str = "the 3rd";
@@ -5229,16 +5227,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDay: 3);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedDay: 3);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns day 14 with
     /// <c>"14th"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14ThInputReturnsDay14()
+    [Test]
+    public async Task ParseWith14ThInputReturnsDay14()
     {
         // Arrange
         string str = "14th";
@@ -5248,16 +5246,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns day 14 with
     /// <c>"the 14th"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithThe14ThInputReturnsDay14()
+    [Test]
+    public async Task ParseWithThe14ThInputReturnsDay14()
     {
         // Arrange
         string str = "the 14th";
@@ -5267,8 +5265,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     #endregion
@@ -5279,8 +5277,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns January with
     /// <c>"jan"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithJanInputReturnsJanuary()
+    [Test]
+    public async Task ParseWithJanInputReturnsJanuary()
     {
         // Arrange
         string str = "jan";
@@ -5290,16 +5288,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 1);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 1);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns January with
     /// <c>"January"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithJanuaryInputReturnsJanuary()
+    [Test]
+    public async Task ParseWithJanuaryInputReturnsJanuary()
     {
         // Arrange
         string str = "January";
@@ -5309,16 +5307,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 1);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 1);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February with
     /// <c>"feb"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebInputReturnsFebruary()
+    [Test]
+    public async Task ParseWithFebInputReturnsFebruary()
     {
         // Arrange
         string str = "feb";
@@ -5328,16 +5326,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February with
     /// <c>"February"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruaryInputReturnsFebruary()
+    [Test]
+    public async Task ParseWithFebruaryInputReturnsFebruary()
     {
         // Arrange
         string str = "February";
@@ -5347,16 +5345,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns March with
     /// <c>"mar"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithMarInputReturnsMarch()
+    [Test]
+    public async Task ParseWithMarInputReturnsMarch()
     {
         // Arrange
         string str = "mar";
@@ -5366,16 +5364,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 3);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 3);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns March with
     /// <c>"March"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithMarchInputReturnsMarch()
+    [Test]
+    public async Task ParseWithMarchInputReturnsMarch()
     {
         // Arrange
         string str = "March";
@@ -5385,16 +5383,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 3);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 3);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns April with
     /// <c>"apr"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithAprInputReturnsApril()
+    [Test]
+    public async Task ParseWithAprInputReturnsApril()
     {
         // Arrange
         string str = "apr";
@@ -5404,16 +5402,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 4);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 4);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns April with
     /// <c>"April"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithAprilInputReturnsApril()
+    [Test]
+    public async Task ParseWithAprilInputReturnsApril()
     {
         // Arrange
         string str = "April";
@@ -5423,16 +5421,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 4);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 4);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns May with
     /// <c>"may"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithMayInputReturnsMay()
+    [Test]
+    public async Task ParseWithMayInputReturnsMay()
     {
         // Arrange
         string str = "may";
@@ -5442,16 +5440,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 5);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 5);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns May with
     /// <c>"May"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithProperMayInputReturnsMay()
+    [Test]
+    public async Task ParseWithProperMayInputReturnsMay()
     {
         // Arrange
         string str = "May";
@@ -5461,16 +5459,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 5);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 5);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns June with
     /// <c>"jun"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithJunInputReturnsJune()
+    [Test]
+    public async Task ParseWithJunInputReturnsJune()
     {
         // Arrange
         string str = "jun";
@@ -5480,16 +5478,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 6);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 6);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns June with
     /// <c>"June"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithJuneInputReturnsJune()
+    [Test]
+    public async Task ParseWithJuneInputReturnsJune()
     {
         // Arrange
         string str = "June";
@@ -5499,16 +5497,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 6);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 6);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns July with
     /// <c>"jul"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithJulInputReturnsJuly()
+    [Test]
+    public async Task ParseWithJulInputReturnsJuly()
     {
         // Arrange
         string str = "jul";
@@ -5518,16 +5516,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 7);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 7);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns July with
     /// <c>"July"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithJulyInputReturnsJuly()
+    [Test]
+    public async Task ParseWithJulyInputReturnsJuly()
     {
         // Arrange
         string str = "July";
@@ -5537,16 +5535,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 7);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 7);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns August with
     /// <c>"aug"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithAugInputReturnsAugust()
+    [Test]
+    public async Task ParseWithAugInputReturnsAugust()
     {
         // Arrange
         string str = "aug";
@@ -5556,16 +5554,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 8);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 8);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns August with
     /// <c>"August"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithAugustInputReturnsAugust()
+    [Test]
+    public async Task ParseWithAugustInputReturnsAugust()
     {
         // Arrange
         string str = "August";
@@ -5575,16 +5573,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 8);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 8);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns September with
     /// <c>"sep"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSepInputReturnsSeptember()
+    [Test]
+    public async Task ParseWithSepInputReturnsSeptember()
     {
         // Arrange
         string str = "sep";
@@ -5594,16 +5592,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 9);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 9);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns September with
     /// <c>"September"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithSeptemberInputReturnsSeptember()
+    [Test]
+    public async Task ParseWithSeptemberInputReturnsSeptember()
     {
         // Arrange
         string str = "September";
@@ -5613,16 +5611,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 9);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 9);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns October with
     /// <c>"oct"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithOctInputReturnsOctober()
+    [Test]
+    public async Task ParseWithOctInputReturnsOctober()
     {
         // Arrange
         string str = "oct";
@@ -5632,16 +5630,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns October with
     /// <c>"October"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithOctoberInputReturnsOctober()
+    [Test]
+    public async Task ParseWithOctoberInputReturnsOctober()
     {
         // Arrange
         string str = "October";
@@ -5651,16 +5649,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November with
     /// <c>"nov"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNovInputReturnsNovember()
+    [Test]
+    public async Task ParseWithNovInputReturnsNovember()
     {
         // Arrange
         string str = "nov";
@@ -5670,16 +5668,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November with
     /// <c>"November"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNovemberInputReturnsNovember()
+    [Test]
+    public async Task ParseWithNovemberInputReturnsNovember()
     {
         // Arrange
         string str = "November";
@@ -5689,16 +5687,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns December with
     /// <c>"dec"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithDecInputReturnsDecember()
+    [Test]
+    public async Task ParseWithDecInputReturnsDecember()
     {
         // Arrange
         string str = "dec";
@@ -5708,16 +5706,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 12);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 12);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns December with
     /// <c>"December"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithDecemberInputReturnsDecember()
+    [Test]
+    public async Task ParseWithDecemberInputReturnsDecember()
     {
         // Arrange
         string str = "December";
@@ -5727,8 +5725,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 12);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 12);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     #endregion
@@ -5739,8 +5737,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"feb14"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFeb14InputReturnsFebruary14()
+    [Test]
+    public async Task ParseWithFeb14InputReturnsFebruary14()
     {
         // Arrange
         string str = "feb14";
@@ -5750,16 +5748,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"feb14th"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFeb14ThInputReturnsFebruary14()
+    [Test]
+    public async Task ParseWithFeb14ThInputReturnsFebruary14()
     {
         // Arrange
         string str = "feb14th";
@@ -5769,16 +5767,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"feb 14"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebSpace14InputReturnsFebruary14()
+    [Test]
+    public async Task ParseWithFebSpace14InputReturnsFebruary14()
     {
         // Arrange
         string str = "feb 14";
@@ -5788,16 +5786,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"feb 14th"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebSpace14ThInputReturnsFebruary14()
+    [Test]
+    public async Task ParseWithFebSpace14ThInputReturnsFebruary14()
     {
         // Arrange
         string str = "feb 14th";
@@ -5807,16 +5805,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"February14"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruary14InputReturnsFebruary14()
+    [Test]
+    public async Task ParseWithFebruary14InputReturnsFebruary14()
     {
         // Arrange
         string str = "February14";
@@ -5826,16 +5824,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"February14th"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruary14ThInputReturnsFebruary14()
+    [Test]
+    public async Task ParseWithFebruary14ThInputReturnsFebruary14()
     {
         // Arrange
         string str = "February14th";
@@ -5845,16 +5843,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"February 14"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruarySpace14InputReturnsFebruary14()
+    [Test]
+    public async Task ParseWithFebruarySpace14InputReturnsFebruary14()
     {
         // Arrange
         string str = "February 14";
@@ -5864,16 +5862,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"February 14th"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruarySpace14ThInputReturnsFebruary14()
+    [Test]
+    public async Task ParseWithFebruarySpace14ThInputReturnsFebruary14()
     {
         // Arrange
         string str = "February 14th";
@@ -5883,16 +5881,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"14feb"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14FebInputReturnsFebruary14()
+    [Test]
+    public async Task ParseWith14FebInputReturnsFebruary14()
     {
         // Arrange
         string str = "14feb";
@@ -5902,16 +5900,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"14thfeb"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14ThFebInputReturnsFebruary14()
+    [Test]
+    public async Task ParseWith14ThFebInputReturnsFebruary14()
     {
         // Arrange
         string str = "14thfeb";
@@ -5921,16 +5919,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"14 feb"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14SpaceFebInputReturnsFebruary14()
+    [Test]
+    public async Task ParseWith14SpaceFebInputReturnsFebruary14()
     {
         // Arrange
         string str = "14 feb";
@@ -5940,16 +5938,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"14th feb"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14ThSpaceFebInputReturnsFebruary14()
+    [Test]
+    public async Task ParseWith14ThSpaceFebInputReturnsFebruary14()
     {
         // Arrange
         string str = "14th feb";
@@ -5959,16 +5957,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"14February"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14FebruaryInputReturnsFebruary14()
+    [Test]
+    public async Task ParseWith14FebruaryInputReturnsFebruary14()
     {
         // Arrange
         string str = "14February";
@@ -5978,16 +5976,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"14thFebruary"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14ThFebruaryInputReturnsFebruary14()
+    [Test]
+    public async Task ParseWith14ThFebruaryInputReturnsFebruary14()
     {
         // Arrange
         string str = "14thFebruary";
@@ -5997,16 +5995,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"14thofFebruary"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14ThOfFebruaryInputReturnsFebruary14()
+    [Test]
+    public async Task ParseWith14ThOfFebruaryInputReturnsFebruary14()
     {
         // Arrange
         string str = "14thofFebruary";
@@ -6016,16 +6014,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"14 February"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14SpaceFebruaryInputReturnsFebruary14()
+    [Test]
+    public async Task ParseWith14SpaceFebruaryInputReturnsFebruary14()
     {
         // Arrange
         string str = "14 February";
@@ -6035,16 +6033,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"14th February"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14ThSpaceFebruaryInputReturnsFebruary14()
+    [Test]
+    public async Task ParseWith14ThSpaceFebruaryInputReturnsFebruary14()
     {
         // Arrange
         string str = "14th February";
@@ -6054,16 +6052,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14 with
     /// <c>"14th of February"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14ThSpaceOfSpaceFebruaryInputReturnsFebruary14()
+    [Test]
+    public async Task ParseWith14ThSpaceOfSpaceFebruaryInputReturnsFebruary14()
     {
         // Arrange
         string str = "14th of February";
@@ -6073,8 +6071,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     #endregion
@@ -6085,8 +6083,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 2015 with
     /// <c>"feb2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFeb2015InputReturnsFebruary2015()
+    [Test]
+    public async Task ParseWithFeb2015InputReturnsFebruary2015()
     {
         // Arrange
         string str = "feb2015";
@@ -6096,16 +6094,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 2015 with
     /// <c>"feb 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebSpace2015InputReturnsFebruary2015()
+    [Test]
+    public async Task ParseWithFebSpace2015InputReturnsFebruary2015()
     {
         // Arrange
         string str = "feb 2015";
@@ -6115,16 +6113,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 2015 with
     /// <c>"February2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruary2015InputReturnsFebruary2015()
+    [Test]
+    public async Task ParseWithFebruary2015InputReturnsFebruary2015()
     {
         // Arrange
         string str = "February2015";
@@ -6134,16 +6132,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 2015 with
     /// <c>"February 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruarySpace2015InputReturnsFebruary2015()
+    [Test]
+    public async Task ParseWithFebruarySpace2015InputReturnsFebruary2015()
     {
         // Arrange
         string str = "February 2015";
@@ -6153,8 +6151,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     #endregion
@@ -6165,8 +6163,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"feb14 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFeb14Space2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFeb14Space2015InputReturns14February2015()
     {
         // Arrange
         string str = "feb14 2015";
@@ -6176,16 +6174,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"feb14th 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFeb14ThSpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFeb14ThSpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "feb14th 2015";
@@ -6195,16 +6193,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"feb 14 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebSpace14Space2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFebSpace14Space2015InputReturns14February2015()
     {
         // Arrange
         string str = "feb 14 2015";
@@ -6214,16 +6212,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"feb 14th 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebSpace14ThSpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFebSpace14ThSpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "feb 14th 2015";
@@ -6233,16 +6231,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"feb14, 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFeb14CommaSpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFeb14CommaSpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "feb14, 2015";
@@ -6252,16 +6250,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"feb14th, 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFeb14ThCommaSpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFeb14ThCommaSpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "feb14th, 2015";
@@ -6271,16 +6269,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"feb 14, 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebSpace14CommaSpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFebSpace14CommaSpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "feb 14, 2015";
@@ -6290,16 +6288,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"feb 14th, 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebSpace14ThCommaSpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFebSpace14ThCommaSpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "feb 14th, 2015";
@@ -6309,16 +6307,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"February14 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruary14Space2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFebruary14Space2015InputReturns14February2015()
     {
         // Arrange
         string str = "February14 2015";
@@ -6328,16 +6326,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"February14th 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruary14ThSpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFebruary14ThSpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "February14th 2015";
@@ -6347,16 +6345,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"February 14 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruarySpace14Space2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFebruarySpace14Space2015InputReturns14February2015()
     {
         // Arrange
         string str = "February 14 2015";
@@ -6366,16 +6364,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"February 14th 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruarySpace14ThSpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFebruarySpace14ThSpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "February 14th 2015";
@@ -6385,16 +6383,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"February14, 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruary14CommaSpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFebruary14CommaSpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "February14, 2015";
@@ -6404,16 +6402,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"February14th, 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruary14ThCommaSpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFebruary14ThCommaSpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "February14th, 2015";
@@ -6423,16 +6421,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"February 14, 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruarySpace14CommaSpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFebruarySpace14CommaSpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "February 14, 2015";
@@ -6442,16 +6440,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"February 14th, 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruarySpace14ThCommaSpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWithFebruarySpace14ThCommaSpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "February 14th, 2015";
@@ -6461,16 +6459,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"14feb2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14Feb2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWith14Feb2015InputReturns14February2015()
     {
         // Arrange
         string str = "14feb2015";
@@ -6480,16 +6478,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"14thfeb2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14ThFeb2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWith14ThFeb2015InputReturns14February2015()
     {
         // Arrange
         string str = "14thfeb2015";
@@ -6499,16 +6497,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"14thoffeb2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14ThOfFeb2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWith14ThOfFeb2015InputReturns14February2015()
     {
         // Arrange
         string str = "14thoffeb2015";
@@ -6518,16 +6516,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"14 feb 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14SpaceFebSpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWith14SpaceFebSpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "14 feb 2015";
@@ -6537,16 +6535,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"14th feb 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14ThSpaceFebSpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWith14ThSpaceFebSpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "14th feb 2015";
@@ -6556,16 +6554,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"14th of feb 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14ThSpaceOfSpaceFebSpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWith14ThSpaceOfSpaceFebSpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "14th of feb 2015";
@@ -6575,16 +6573,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"14February2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14February2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWith14February2015InputReturns14February2015()
     {
         // Arrange
         string str = "14February2015";
@@ -6594,16 +6592,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"14thFebruary2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14ThFebruary2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWith14ThFebruary2015InputReturns14February2015()
     {
         // Arrange
         string str = "14thFebruary2015";
@@ -6613,16 +6611,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"14thofFebruary2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14ThOfFebruary2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWith14ThOfFebruary2015InputReturns14February2015()
     {
         // Arrange
         string str = "14thofFebruary2015";
@@ -6632,16 +6630,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"14 February 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14SpaceFebruarySpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWith14SpaceFebruarySpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "14 February 2015";
@@ -6651,16 +6649,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"14th February 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14ThSpaceFebruarySpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWith14ThSpaceFebruarySpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "14th February 2015";
@@ -6670,16 +6668,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 with
     /// <c>"14th of February 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith14ThSpaceOfSpaceFebruarySpace2015InputReturns14February2015()
+    [Test]
+    public async Task ParseWith14ThSpaceOfSpaceFebruarySpace2015InputReturns14February2015()
     {
         // Arrange
         string str = "14th of February 2015";
@@ -6689,8 +6687,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     #endregion
@@ -6701,8 +6699,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10 with
     /// <c>"11/10"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11Slash10InputAndEnUsCultureReturnsNovember10()
+    [Test]
+    public async Task ParseWith11Slash10InputAndEnUsCultureReturnsNovember10()
     {
         // Arrange
         string str = "11/10";
@@ -6712,16 +6710,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10 with
     /// <c>"11-10"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11Dash10InputAndEnUsCultureReturnsNovember10()
+    [Test]
+    public async Task ParseWith11Dash10InputAndEnUsCultureReturnsNovember10()
     {
         // Arrange
         string str = "11-10";
@@ -6731,16 +6729,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns October 11 with
     /// <c>"11/10"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11Slash10InputAndEnAuCultureReturnsOctober11()
+    [Test]
+    public async Task ParseWith11Slash10InputAndEnAuCultureReturnsOctober11()
     {
         // Arrange
         string str = "11/10";
@@ -6750,16 +6748,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 10, expectedDay: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 10, expectedDay: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns October 11 with
     /// <c>"11-10"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11Dash10InputAndEnAuCultureReturnsOctober11()
+    [Test]
+    public async Task ParseWith11Dash10InputAndEnAuCultureReturnsOctober11()
     {
         // Arrange
         string str = "11-10";
@@ -6769,16 +6767,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 10, expectedDay: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 10, expectedDay: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10 with
     /// <c>"11/10"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11Slash10InputAndJaJpCultureReturnsNovember10()
+    [Test]
+    public async Task ParseWith11Slash10InputAndJaJpCultureReturnsNovember10()
     {
         // Arrange
         string str = "11/10";
@@ -6788,16 +6786,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10 with
     /// <c>"11-10"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11Dash10InputAndJaJpCultureReturnsNovember10()
+    [Test]
+    public async Task ParseWith11Dash10InputAndJaJpCultureReturnsNovember10()
     {
         // Arrange
         string str = "11-10";
@@ -6807,8 +6805,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     #endregion
@@ -6819,8 +6817,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"11/2012"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11Slash2012InputAndEnUsCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith11Slash2012InputAndEnUsCultureReturnsNovember2012()
     {
         // Arrange
         string str = "11/2012";
@@ -6830,16 +6828,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"11-2012"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11Dash2012InputAndEnUsCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith11Dash2012InputAndEnUsCultureReturnsNovember2012()
     {
         // Arrange
         string str = "11-2012";
@@ -6849,16 +6847,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"11.2012"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11Dot2012InputAndEnUsCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith11Dot2012InputAndEnUsCultureReturnsNovember2012()
     {
         // Arrange
         string str = "11.2012";
@@ -6868,16 +6866,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"11/2012"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11Slash2012InputAndEnAuCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith11Slash2012InputAndEnAuCultureReturnsNovember2012()
     {
         // Arrange
         string str = "11/2012";
@@ -6887,16 +6885,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"11-2012"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11Dash2012InputAndEnAuCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith11Dash2012InputAndEnAuCultureReturnsNovember2012()
     {
         // Arrange
         string str = "11-2012";
@@ -6906,16 +6904,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"11.2012"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11Dot2012InputAndEnAuCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith11Dot2012InputAndEnAuCultureReturnsNovember2012()
     {
         // Arrange
         string str = "11.2012";
@@ -6925,16 +6923,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"11/2012"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11Slash2012InputAndJaJpCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith11Slash2012InputAndJaJpCultureReturnsNovember2012()
     {
         // Arrange
         string str = "11/2012";
@@ -6944,16 +6942,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"11-2012"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11Dash2012InputAndJaJpCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith11Dash2012InputAndJaJpCultureReturnsNovember2012()
     {
         // Arrange
         string str = "11-2012";
@@ -6963,16 +6961,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"11.2012"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith11Dot2012InputAndJaJpCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith11Dot2012InputAndJaJpCultureReturnsNovember2012()
     {
         // Arrange
         string str = "11.2012";
@@ -6982,16 +6980,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"2012/11"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Slash11InputAndEnUsCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith2012Slash11InputAndEnUsCultureReturnsNovember2012()
     {
         // Arrange
         string str = "2012/11";
@@ -7001,16 +6999,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"2012-11"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Dash11InputAndEnUsCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith2012Dash11InputAndEnUsCultureReturnsNovember2012()
     {
         // Arrange
         string str = "2012-11";
@@ -7020,16 +7018,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"2012.11"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Dot11InputAndEnUsCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith2012Dot11InputAndEnUsCultureReturnsNovember2012()
     {
         // Arrange
         string str = "2012.11";
@@ -7039,16 +7037,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"2012/11"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Slash11InputAndEnAuCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith2012Slash11InputAndEnAuCultureReturnsNovember2012()
     {
         // Arrange
         string str = "2012/11";
@@ -7058,16 +7056,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"2012-11"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Dash11InputAndEnAuCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith2012Dash11InputAndEnAuCultureReturnsNovember2012()
     {
         // Arrange
         string str = "2012-11";
@@ -7077,16 +7075,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"2012.11"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Dot11InputAndEnAuCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith2012Dot11InputAndEnAuCultureReturnsNovember2012()
     {
         // Arrange
         string str = "2012.11";
@@ -7096,16 +7094,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"2012/11"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Slash11InputAndJaJpCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith2012Slash11InputAndJaJpCultureReturnsNovember2012()
     {
         // Arrange
         string str = "2012/11";
@@ -7115,16 +7113,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"2012-11"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Dash11InputAndJaJpCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith2012Dash11InputAndJaJpCultureReturnsNovember2012()
     {
         // Arrange
         string str = "2012-11";
@@ -7134,16 +7132,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 2012 with
     /// <c>"2012.11"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Dot11InputAndJaJpCultureReturnsNovember2012()
+    [Test]
+    public async Task ParseWith2012Dot11InputAndJaJpCultureReturnsNovember2012()
     {
         // Arrange
         string str = "2012.11";
@@ -7153,8 +7151,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     #endregion
@@ -7165,8 +7163,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns October 11, 2012 with
     /// <c>"10/11/12"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Slash11Slash12InputAndEnUsCultureReturns11October2012()
+    [Test]
+    public async Task ParseWith10Slash11Slash12InputAndEnUsCultureReturns11October2012()
     {
         // Arrange
         string str = "10/11/12";
@@ -7176,16 +7174,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 10, expectedDay: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 10, expectedDay: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns October 11, 2012 with
     /// <c>"10-11-12"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Dash11Dash12InputAndEnUsCultureReturns11October2012()
+    [Test]
+    public async Task ParseWith10Dash11Dash12InputAndEnUsCultureReturns11October2012()
     {
         // Arrange
         string str = "10-11-12";
@@ -7195,16 +7193,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 10, expectedDay: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 10, expectedDay: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns October 11, 2012 with
     /// <c>"10.11.12"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Dot11Dot12InputAndEnUsCultureReturns11October2012()
+    [Test]
+    public async Task ParseWith10Dot11Dot12InputAndEnUsCultureReturns11October2012()
     {
         // Arrange
         string str = "10.11.12";
@@ -7214,16 +7212,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 10, expectedDay: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 10, expectedDay: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"10/11/12"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Slash11Slash12InputAndEnAuCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith10Slash11Slash12InputAndEnAuCultureReturns10November2012()
     {
         // Arrange
         string str = "10/11/12";
@@ -7233,16 +7231,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"10-11-12"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Dash11Dash12InputAndEnAuCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith10Dash11Dash12InputAndEnAuCultureReturns10November2012()
     {
         // Arrange
         string str = "10-11-12";
@@ -7252,16 +7250,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"10.11.12"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Dot11Dot12InputAndEnAuCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith10Dot11Dot12InputAndEnAuCultureReturns10November2012()
     {
         // Arrange
         string str = "10.11.12";
@@ -7271,16 +7269,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 12, 2010 with
     /// <c>"10/11/12"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Slash11Slash12InputAndJaJpCultureReturns12November2010()
+    [Test]
+    public async Task ParseWith10Slash11Slash12InputAndJaJpCultureReturns12November2010()
     {
         // Arrange
         string str = "10/11/12";
@@ -7290,16 +7288,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2010, expectedMonth: 11, expectedDay: 12);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2010, expectedMonth: 11, expectedDay: 12);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 12, 2010 with
     /// <c>"10-11-12"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Dash11Dash12InputAndJaJpCultureReturns12November2010()
+    [Test]
+    public async Task ParseWith10Dash11Dash12InputAndJaJpCultureReturns12November2010()
     {
         // Arrange
         string str = "10-11-12";
@@ -7309,16 +7307,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2010, expectedMonth: 11, expectedDay: 12);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2010, expectedMonth: 11, expectedDay: 12);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 12, 2010 with
     /// <c>"10.11.12"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Dot11Dot12InputAndJaJpCultureReturns12November2010()
+    [Test]
+    public async Task ParseWith10Dot11Dot12InputAndJaJpCultureReturns12November2010()
     {
         // Arrange
         string str = "10.11.12";
@@ -7328,16 +7326,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2010, expectedMonth: 11, expectedDay: 12);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2010, expectedMonth: 11, expectedDay: 12);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns October 11, 2012 with
     /// <c>"10/11/2012"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Slash11Slash2012InputAndEnUsCultureReturns11October2012()
+    [Test]
+    public async Task ParseWith10Slash11Slash2012InputAndEnUsCultureReturns11October2012()
     {
         // Arrange
         string str = "10/11/2012";
@@ -7347,16 +7345,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 10, expectedDay: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 10, expectedDay: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns October 11, 2012 with
     /// <c>"10-11-2012"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Dash11Dash2012InputAndEnUsCultureReturns11October2012()
+    [Test]
+    public async Task ParseWith10Dash11Dash2012InputAndEnUsCultureReturns11October2012()
     {
         // Arrange
         string str = "10-11-2012";
@@ -7366,16 +7364,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 10, expectedDay: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 10, expectedDay: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns October 11, 2012 with
     /// <c>"10.11.2012"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Dot11Dot2012InputAndEnUsCultureReturns11October2012()
+    [Test]
+    public async Task ParseWith10Dot11Dot2012InputAndEnUsCultureReturns11October2012()
     {
         // Arrange
         string str = "10.11.2012";
@@ -7385,16 +7383,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 10, expectedDay: 11);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 10, expectedDay: 11);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"10/11/2012"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Slash11Slash2012InputAndEnAuCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith10Slash11Slash2012InputAndEnAuCultureReturns10November2012()
     {
         // Arrange
         string str = "10/11/2012";
@@ -7404,16 +7402,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"10-11-2012"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Dash11Dash2012InputAndEnAuCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith10Dash11Dash2012InputAndEnAuCultureReturns10November2012()
     {
         // Arrange
         string str = "10-11-2012";
@@ -7423,16 +7421,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"10.11.2012"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Dot11Dot2012InputAndEnAuCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith10Dot11Dot2012InputAndEnAuCultureReturns10November2012()
     {
         // Arrange
         string str = "10.11.2012";
@@ -7442,16 +7440,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"10/11/2012"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Slash11Slash2012InputAndJaJpCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith10Slash11Slash2012InputAndJaJpCultureReturns10November2012()
     {
         // Arrange
         string str = "10/11/2012";
@@ -7461,16 +7459,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"10-11-2012"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Dash11Dash2012InputAndJaJpCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith10Dash11Dash2012InputAndJaJpCultureReturns10November2012()
     {
         // Arrange
         string str = "10-11-2012";
@@ -7480,16 +7478,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"10.11.2012"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith10Dot11Dot2012InputAndJaJpCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith10Dot11Dot2012InputAndJaJpCultureReturns10November2012()
     {
         // Arrange
         string str = "10.11.2012";
@@ -7499,16 +7497,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"2012/11/10"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Slash11Slash10InputAndEnUsCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith2012Slash11Slash10InputAndEnUsCultureReturns10November2012()
     {
         // Arrange
         string str = "2012/11/10";
@@ -7518,16 +7516,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"2012-11-10"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Dash11Dash10InputAndEnUsCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith2012Dash11Dash10InputAndEnUsCultureReturns10November2012()
     {
         // Arrange
         string str = "2012-11-10";
@@ -7537,16 +7535,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"2012.11.10"</c> input and <c>"en-US"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Dot11Dot10InputAndEnUsCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith2012Dot11Dot10InputAndEnUsCultureReturns10November2012()
     {
         // Arrange
         string str = "2012.11.10";
@@ -7556,16 +7554,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"2012/11/10"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Slash11Slash10InputAndEnAuCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith2012Slash11Slash10InputAndEnAuCultureReturns10November2012()
     {
         // Arrange
         string str = "2012/11/10";
@@ -7575,16 +7573,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"2012-11-10"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Dash11Dash10InputAndEnAuCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith2012Dash11Dash10InputAndEnAuCultureReturns10November2012()
     {
         // Arrange
         string str = "2012-11-10";
@@ -7594,16 +7592,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"2012.11.10"</c> input and <c>"en-AU"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Dot11Dot10InputAndEnAuCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith2012Dot11Dot10InputAndEnAuCultureReturns10November2012()
     {
         // Arrange
         string str = "2012.11.10";
@@ -7613,16 +7611,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"2012/11/10"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Slash11Slash10InputAndJaJpCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith2012Slash11Slash10InputAndJaJpCultureReturns10November2012()
     {
         // Arrange
         string str = "2012/11/10";
@@ -7632,16 +7630,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"2012-11-10"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Dash11Dash10InputAndJaJpCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith2012Dash11Dash10InputAndJaJpCultureReturns10November2012()
     {
         // Arrange
         string str = "2012-11-10";
@@ -7651,16 +7649,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns November 10, 2012 with
     /// <c>"2012.11.10"</c> input and <c>"ja-JP"</c> culture.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2012Dot11Dot10InputAndJaJpCultureReturns10November2012()
+    [Test]
+    public async Task ParseWith2012Dot11Dot10InputAndJaJpCultureReturns10November2012()
     {
         // Arrange
         string str = "2012.11.10";
@@ -7670,8 +7668,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2012, expectedMonth: 11, expectedDay: 10);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     #endregion
@@ -7682,8 +7680,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns today with
     /// <c>"today"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithTodayInputReturnsToday()
+    [Test]
+    public async Task ParseWithTodayInputReturnsToday()
     {
         // Arrange
         string str = "today";
@@ -7693,16 +7691,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns tomorrow with
     /// <c>"tomorrow"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithTomorrowInputReturnsTomorrow()
+    [Test]
+    public async Task ParseWithTomorrowInputReturnsTomorrow()
     {
         // Arrange
         string str = "tomorrow";
@@ -7712,8 +7710,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedRelativeDate: RelativeDate.Tomorrow);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedRelativeDate: RelativeDate.Tomorrow);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     #endregion
@@ -7724,8 +7722,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns New Year with
     /// <c>"ny"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNyInputReturnsNewYear()
+    [Test]
+    public async Task ParseWithNyInputReturnsNewYear()
     {
         // Arrange
         string str = "ny";
@@ -7735,16 +7733,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.NewYear);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.NewYear);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns New Year with
     /// <c>"New Year"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNewYearInputReturnsNewYear()
+    [Test]
+    public async Task ParseWithNewYearInputReturnsNewYear()
     {
         // Arrange
         string str = "New Year";
@@ -7754,8 +7752,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.NewYear);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.NewYear);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     #endregion
@@ -7766,8 +7764,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Christmas Day with
     /// <c>"xmas"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithXmasInputReturnsChristmasDay()
+    [Test]
+    public async Task ParseWithXmasInputReturnsChristmasDay()
     {
         // Arrange
         string str = "xmas";
@@ -7777,16 +7775,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Christmas Day with
     /// <c>"x-mas"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithXDashMasInputReturnsChristmasDay()
+    [Test]
+    public async Task ParseWithXDashMasInputReturnsChristmasDay()
     {
         // Arrange
         string str = "x-mas";
@@ -7796,16 +7794,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Christmas Day with
     /// <c>"xmas day"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithXmasDayInputReturnsChristmasDay()
+    [Test]
+    public async Task ParseWithXmasDayInputReturnsChristmasDay()
     {
         // Arrange
         string str = "xmas day";
@@ -7815,16 +7813,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Christmas Day with
     /// <c>"x-mas day"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithXDashMasDayInputReturnsChristmasDay()
+    [Test]
+    public async Task ParseWithXDashMasDayInputReturnsChristmasDay()
     {
         // Arrange
         string str = "x-mas day";
@@ -7834,16 +7832,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Christmas Day with
     /// <c>"Christmas"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithChristmasInputReturnsChristmasDay()
+    [Test]
+    public async Task ParseWithChristmasInputReturnsChristmasDay()
     {
         // Arrange
         string str = "Christmas";
@@ -7853,16 +7851,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Christmas Day with
     /// <c>"Christmas Day"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithChristmasDayInputReturnsChristmasDay()
+    [Test]
+    public async Task ParseWithChristmasDayInputReturnsChristmasDay()
     {
         // Arrange
         string str = "Christmas Day";
@@ -7872,8 +7870,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     #endregion
@@ -7884,8 +7882,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns New Year's Eve with
     /// <c>"nye"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNyeInputReturnsNewYearsEve()
+    [Test]
+    public async Task ParseWithNyeInputReturnsNewYearsEve()
     {
         // Arrange
         string str = "nye";
@@ -7895,16 +7893,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.NewYearsEve);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.NewYearsEve);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns New Year's Eve with
     /// <c>"New Years Eve"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNewYearsEveInputReturnsNewYearsEve()
+    [Test]
+    public async Task ParseWithNewYearsEveInputReturnsNewYearsEve()
     {
         // Arrange
         string str = "New Years Eve";
@@ -7914,16 +7912,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.NewYearsEve);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.NewYearsEve);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns New Year's Eve with
     /// <c>"New Year's Eve"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNewYearApostropheSEveInputReturnsNewYearsEve()
+    [Test]
+    public async Task ParseWithNewYearApostropheSEveInputReturnsNewYearsEve()
     {
         // Arrange
         string str = "New Year's Eve";
@@ -7933,8 +7931,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.NewYearsEve);
-        AssertIsEmpty(GetTimeToken(actual));
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.NewYearsEve);
+        await AssertIsEmpty(await GetTimeToken(actual));
     }
 
     #endregion
@@ -7945,8 +7943,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Friday at
     /// 2:30:15 p.m. with <c>"Friday 2:30:15 p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFriday2Colon30Colon15PmInputReturnsNextFridayAt2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWithFriday2Colon30Colon15PmInputReturnsNextFridayAt2Colon30Colon15Pm()
     {
         // Arrange
         string str = "Friday 2:30:15 p.m.";
@@ -7956,16 +7954,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Friday at
     /// 2:30:15 p.m. with <c>"Friday at 2:30:15 p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFridayAt2Colon30Colon15PmInputReturnsNextFridayAt2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWithFridayAt2Colon30Colon15PmInputReturnsNextFridayAt2Colon30Colon15Pm()
     {
         // Arrange
         string str = "Friday at 2:30:15 p.m.";
@@ -7975,16 +7973,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Friday at
     /// 2:30:15 p.m. with <c>"2:30:15 p.m. Friday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15PmFridayInputReturnsNextFridayAt2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Colon30Colon15PmFridayInputReturnsNextFridayAt2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2:30:15 p.m. Friday";
@@ -7994,16 +7992,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Friday at
     /// 2:30:15 p.m. with <c>"2:30:15 p.m. on Friday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15PmOnFridayInputReturnsNextFridayAt2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Colon30Colon15PmOnFridayInputReturnsNextFridayAt2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2:30:15 p.m. on Friday";
@@ -8013,16 +8011,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Friday at
     /// noon with <c>"Friday noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFridaySpaceNoonInputReturnsNextFridayAtNoon()
+    [Test]
+    public async Task ParseWithFridaySpaceNoonInputReturnsNextFridayAtNoon()
     {
         // Arrange
         string str = "Friday noon";
@@ -8032,16 +8030,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Friday at
     /// noon with <c>"Friday at noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFridayAtNoonInputReturnsNextFridayAtNoon()
+    [Test]
+    public async Task ParseWithFridayAtNoonInputReturnsNextFridayAtNoon()
     {
         // Arrange
         string str = "Friday at noon";
@@ -8051,16 +8049,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Friday at
     /// noon with <c>"noon Friday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNoonFridayInputReturnsNextFridayAtNoon()
+    [Test]
+    public async Task ParseWithNoonFridayInputReturnsNextFridayAtNoon()
     {
         // Arrange
         string str = "noon Friday";
@@ -8070,16 +8068,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns next Friday at
     /// noon with <c>"noon on Friday"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNoonOnFridayInputReturnsNextFridayAtNoon()
+    [Test]
+    public async Task ParseWithNoonOnFridayInputReturnsNextFridayAtNoon()
     {
         // Arrange
         string str = "noon on Friday";
@@ -8089,16 +8087,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedDayOfWeek: DayOfWeek.Friday, expectedDayOfWeekRelation: DayOfWeekRelation.Next);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 at
     /// 2:30:15 p.m. with <c>"February 14, 2015 2:30:15 p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruary14Comma2015Space2Colon30Colon15PmInputReturns14February2015At2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWithFebruary14Comma2015Space2Colon30Colon15PmInputReturns14February2015At2Colon30Colon15Pm()
     {
         // Arrange
         string str = "February 14, 2015 2:30:15 p.m.";
@@ -8108,16 +8106,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 at
     /// 2:30:15 p.m. with <c>"February 14, 2015 at 2:30:15 p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruary14Comma2015At2Colon30Colon15PmInputReturns14February2015At2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWithFebruary14Comma2015At2Colon30Colon15PmInputReturns14February2015At2Colon30Colon15Pm()
     {
         // Arrange
         string str = "February 14, 2015 at 2:30:15 p.m.";
@@ -8127,16 +8125,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 at
     /// 2:30:15 p.m. with <c>"2:30:15 p.m. February 14, 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15PmFebruary14Comma2015InputReturns14February2015At2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Colon30Colon15PmFebruary14Comma2015InputReturns14February2015At2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2:30:15 p.m. February 14, 2015";
@@ -8146,16 +8144,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 at
     /// 2:30:15 p.m. with <c>"2:30:15 p.m. on February 14, 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15PmOnFebruary14Comma2015InputReturns14February2015At2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Colon30Colon15PmOnFebruary14Comma2015InputReturns14February2015At2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2:30:15 p.m. on February 14, 2015";
@@ -8165,16 +8163,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 at
     /// noon with <c>"February 14, 2015 noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruary14Comma2015SpaceNoonInputReturns14February2015AtNoon()
+    [Test]
+    public async Task ParseWithFebruary14Comma2015SpaceNoonInputReturns14February2015AtNoon()
     {
         // Arrange
         string str = "February 14, 2015 noon";
@@ -8184,16 +8182,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 at
     /// noon with <c>"February 14, 2015 at noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithFebruary14Comma2015AtNoonInputReturns14February2015AtNoon()
+    [Test]
+    public async Task ParseWithFebruary14Comma2015AtNoonInputReturns14February2015AtNoon()
     {
         // Arrange
         string str = "February 14, 2015 at noon";
@@ -8203,16 +8201,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 at
     /// noon with <c>"noon February 14, 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNoonFebruary14Comma2015InputReturns14February2015AtNoon()
+    [Test]
+    public async Task ParseWithNoonFebruary14Comma2015InputReturns14February2015AtNoon()
     {
         // Arrange
         string str = "noon February 14, 2015";
@@ -8222,16 +8220,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns February 14, 2015 at
     /// noon with <c>"noon on February 14, 2015"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNoonOnFebruary14Comma2015InputReturns14February2015AtNoon()
+    [Test]
+    public async Task ParseWithNoonOnFebruary14Comma2015InputReturns14February2015AtNoon()
     {
         // Arrange
         string str = "noon on February 14, 2015";
@@ -8241,16 +8239,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedYear: 2015, expectedMonth: 2, expectedDay: 14);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns today at
     /// 2:30:15 p.m. with <c>"today 2:30:15 p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithToday2Colon30Colon15PmInputReturnsTodayAt2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWithToday2Colon30Colon15PmInputReturnsTodayAt2Colon30Colon15Pm()
     {
         // Arrange
         string str = "today 2:30:15 p.m.";
@@ -8260,16 +8258,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns today at
     /// 2:30:15 p.m. with <c>"today at 2:30:15 p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithTodayAt2Colon30Colon15PmInputReturnsTodayAt2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWithTodayAt2Colon30Colon15PmInputReturnsTodayAt2Colon30Colon15Pm()
     {
         // Arrange
         string str = "today at 2:30:15 p.m.";
@@ -8279,16 +8277,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns today at
     /// 2:30:15 p.m. with <c>"2:30:15 p.m. today"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15PmTodayInputReturnsTodayAt2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Colon30Colon15PmTodayInputReturnsTodayAt2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2:30:15 p.m. today";
@@ -8298,16 +8296,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns today at
     /// 2:30:15 p.m. with <c>"2:30:15 p.m. on today"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15PmOnTodayInputReturnsTodayAt2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Colon30Colon15PmOnTodayInputReturnsTodayAt2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2:30:15 p.m. on today";
@@ -8317,16 +8315,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns today at
     /// noon with <c>"today noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithTodaySpaceNoonInputReturnsTodayAtNoon()
+    [Test]
+    public async Task ParseWithTodaySpaceNoonInputReturnsTodayAtNoon()
     {
         // Arrange
         string str = "today noon";
@@ -8336,16 +8334,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns today at
     /// noon with <c>"today at noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithTodayAtNoonInputReturnsTodayAtNoon()
+    [Test]
+    public async Task ParseWithTodayAtNoonInputReturnsTodayAtNoon()
     {
         // Arrange
         string str = "today at noon";
@@ -8355,16 +8353,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns today at
     /// noon with <c>"noon today"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNoonTodayInputReturnsTodayAtNoon()
+    [Test]
+    public async Task ParseWithNoonTodayInputReturnsTodayAtNoon()
     {
         // Arrange
         string str = "noon today";
@@ -8374,16 +8372,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns today at
     /// noon with <c>"noon on today"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNoonOnTodayInputReturnsTodayAtNoon()
+    [Test]
+    public async Task ParseWithNoonOnTodayInputReturnsTodayAtNoon()
     {
         // Arrange
         string str = "noon on today";
@@ -8393,16 +8391,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedRelativeDate: RelativeDate.Today);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Christmas Day at
     /// 2:30:15 p.m. with <c>"Christmas Day 2:30:15 p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithChristmasDay2Colon30Colon15PmInputReturnsChristmasDayAt2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWithChristmasDay2Colon30Colon15PmInputReturnsChristmasDayAt2Colon30Colon15Pm()
     {
         // Arrange
         string str = "Christmas Day 2:30:15 p.m.";
@@ -8412,16 +8410,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Christmas Day at
     /// 2:30:15 p.m. with <c>"Christmas Day at 2:30:15 p.m."</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithChristmasDayAt2Colon30Colon15PmInputReturnsChristmasDayAt2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWithChristmasDayAt2Colon30Colon15PmInputReturnsChristmasDayAt2Colon30Colon15Pm()
     {
         // Arrange
         string str = "Christmas Day at 2:30:15 p.m.";
@@ -8431,16 +8429,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Christmas Day at
     /// 2:30:15 p.m. with <c>"2:30:15 p.m. Christmas Day"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15PmChristmasDayInputReturnsChristmasDayAt2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Colon30Colon15PmChristmasDayInputReturnsChristmasDayAt2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2:30:15 p.m. Christmas Day";
@@ -8450,16 +8448,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Christmas Day at
     /// 2:30:15 p.m. with <c>"2:30:15 p.m. on Christmas Day"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWith2Colon30Colon15PmOnChristmasDayInputReturnsChristmasDayAt2Colon30Colon15Pm()
+    [Test]
+    public async Task ParseWith2Colon30Colon15PmOnChristmasDayInputReturnsChristmasDayAt2Colon30Colon15Pm()
     {
         // Arrange
         string str = "2:30:15 p.m. on Christmas Day";
@@ -8469,16 +8467,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
-        AssertAreEqual(GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
+        await AssertAreEqual(await GetTimeToken(actual), expectedHourPeriod: HourPeriod.Pm, expectedHour: 2, expectedMinute: 30, expectedSecond: 15);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Christmas Day at
     /// noon with <c>"Christmas Day noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithChristmasDaySpaceNoonInputReturnsChristmasDayAtNoon()
+    [Test]
+    public async Task ParseWithChristmasDaySpaceNoonInputReturnsChristmasDayAtNoon()
     {
         // Arrange
         string str = "Christmas Day noon";
@@ -8488,16 +8486,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Christmas Day at
     /// noon with <c>"Christmas Day at noon"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithChristmasDayAtNoonInputReturnsChristmasDayAtNoon()
+    [Test]
+    public async Task ParseWithChristmasDayAtNoonInputReturnsChristmasDayAtNoon()
     {
         // Arrange
         string str = "Christmas Day at noon";
@@ -8507,16 +8505,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Christmas Day at
     /// noon with <c>"noon Christmas Day"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNoonChristmasDayInputReturnsChristmasDayAtNoon()
+    [Test]
+    public async Task ParseWithNoonChristmasDayInputReturnsChristmasDayAtNoon()
     {
         // Arrange
         string str = "noon Christmas Day";
@@ -8526,16 +8524,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> returns Christmas Day at
     /// noon with <c>"noon on Christmas Day"</c> input.
     /// </summary>
-    [TestMethod]
-    public void ParseWithNoonOnChristmasDayInputReturnsChristmasDayAtNoon()
+    [Test]
+    public async Task ParseWithNoonOnChristmasDayInputReturnsChristmasDayAtNoon()
     {
         // Arrange
         string str = "noon on Christmas Day";
@@ -8545,8 +8543,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
-        AssertAreEqual(GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
+        await AssertAreEqual(await GetDateToken(actual), expectedSpecialDate: SpecialDate.ChristmasDay);
+        await AssertAreEqual(await GetTimeToken(actual), expectedSpecialTime: SpecialTime.Midday);
     }
 
     #endregion
@@ -8558,12 +8556,12 @@ public sealed class DateTimeTokenTest
     /// input without a time zone as local time, ignoring fractional seconds.
     /// </summary>
     /// <param name="str">The input.</param>
-    [TestMethod]
-    [DataRow("2026-12-02T14:39:47")]
-    [DataRow("2026-12-02t14:39:47")]
-    [DataRow("2026-12-02T14:39:47.123")]
-    [DataRow("2026-12-02T14:39:47,1234567")]
-    public void ParseWithIso8601InputReturnsLocalDateTime(string str)
+    [Test]
+    [Arguments("2026-12-02T14:39:47")]
+    [Arguments("2026-12-02t14:39:47")]
+    [Arguments("2026-12-02T14:39:47.123")]
+    [Arguments("2026-12-02T14:39:47,1234567")]
+    public async Task ParseWithIso8601InputReturnsLocalDateTime(string str)
     {
         // Arrange
         IFormatProvider provider = CultureInfo.GetCultureInfo("en-US");
@@ -8572,16 +8570,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), 2026, 12, 2);
-        AssertAreEqual(GetTimeToken(actual), HourPeriod.Pm, 2, 39, 47);
+        await AssertAreEqual(await GetDateToken(actual), 2026, 12, 2);
+        await AssertAreEqual(await GetTimeToken(actual), HourPeriod.Pm, 2, 39, 47);
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser.Parse(string,IFormatProvider)"/> parses ISO 8601 date and time
     /// input without seconds.
     /// </summary>
-    [TestMethod]
-    public void ParseWithIso8601WithoutSecondsInputReturnsLocalDateTime()
+    [Test]
+    public async Task ParseWithIso8601WithoutSecondsInputReturnsLocalDateTime()
     {
         // Arrange
         string str = "2026-12-02T00:39";
@@ -8591,8 +8589,8 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        AssertAreEqual(GetDateToken(actual), 2026, 12, 2);
-        AssertAreEqual(GetTimeToken(actual), HourPeriod.Am, 12, 39);
+        await AssertAreEqual(await GetDateToken(actual), 2026, 12, 2);
+        await AssertAreEqual(await GetTimeToken(actual), HourPeriod.Am, 12, 39);
     }
 
     /// <summary>
@@ -8602,16 +8600,16 @@ public sealed class DateTimeTokenTest
     /// <param name="str">The input.</param>
     /// <param name="utcHour">The expected UTC hour.</param>
     /// <param name="utcMinute">The expected UTC minute.</param>
-    [TestMethod]
-    [DataRow("2026-12-02T14:39:47Z", 14, 39)]
-    [DataRow("2026-12-02T14:39:47z", 14, 39)]
-    [DataRow("2026-12-02T14:39:47.123Z", 14, 39)]
-    [DataRow("2026-12-02T14:39:47+00:00", 14, 39)]
-    [DataRow("2026-12-02T14:39:47+02:00", 12, 39)]
-    [DataRow("2026-12-02T14:39:47.123-05:30", 20, 9)]
-    [DataRow("2026-12-02T14:39:47+0200", 12, 39)]
-    [DataRow("2026-12-02T14:39:47-02", 16, 39)]
-    public void ParseWithIso8601WithTimeZoneInputReturnsLocalDateTime(string str, int utcHour, int utcMinute)
+    [Test]
+    [Arguments("2026-12-02T14:39:47Z", 14, 39)]
+    [Arguments("2026-12-02T14:39:47z", 14, 39)]
+    [Arguments("2026-12-02T14:39:47.123Z", 14, 39)]
+    [Arguments("2026-12-02T14:39:47+00:00", 14, 39)]
+    [Arguments("2026-12-02T14:39:47+02:00", 12, 39)]
+    [Arguments("2026-12-02T14:39:47.123-05:30", 20, 9)]
+    [Arguments("2026-12-02T14:39:47+0200", 12, 39)]
+    [Arguments("2026-12-02T14:39:47-02", 16, 39)]
+    public async Task ParseWithIso8601WithTimeZoneInputReturnsLocalDateTime(string str, int utcHour, int utcMinute)
     {
         // Arrange
         IFormatProvider provider = CultureInfo.GetCultureInfo("en-US");
@@ -8621,7 +8619,7 @@ public sealed class DateTimeTokenTest
         TimerStartToken actual = DateTimeToken.Parser.Instance.Parse(str, provider);
 
         // Assert
-        Assert.AreEqual(expected, actual.GetEndTime(new(2026, 1, 1)));
+        await Assert.That(actual.GetEndTime(new(2026, 1, 1))).IsEqualTo(expected);
     }
 
     /// <summary>
@@ -8629,30 +8627,30 @@ public sealed class DateTimeTokenTest
     /// cref="FormatException"/> for invalid ISO 8601 date and time input.
     /// </summary>
     /// <param name="str">The input.</param>
-    [TestMethod]
-    [DataRow("2026-02-30T14:39:47")]
-    [DataRow("2026-12-02T24:39:47")]
-    [DataRow("2026-12-02T14:60:47")]
-    [DataRow("2026-12-02T14:39:47ZZ")]
-    [DataRow("2026-12-02T14:39.5")]
-    [DataRow("2026-12-02T14:39:47+25:00")]
-    [DataRow("2026-12-02T14:39:47+02:60")]
-    [DataRow("2026-12-02T14:39:47+14:01")]
-    public void ParseWithInvalidIso8601InputThrowsFormatException(string str)
+    [Test]
+    [Arguments("2026-02-30T14:39:47")]
+    [Arguments("2026-12-02T24:39:47")]
+    [Arguments("2026-12-02T14:60:47")]
+    [Arguments("2026-12-02T14:39:47ZZ")]
+    [Arguments("2026-12-02T14:39.5")]
+    [Arguments("2026-12-02T14:39:47+25:00")]
+    [Arguments("2026-12-02T14:39:47+02:60")]
+    [Arguments("2026-12-02T14:39:47+14:01")]
+    public async Task ParseWithInvalidIso8601InputThrowsFormatException(string str)
     {
         // Arrange
         IFormatProvider provider = CultureInfo.GetCultureInfo("en-US");
 
         // Act & Assert
-        Assert.ThrowsExactly<FormatException>(() => DateTimeToken.Parser.Instance.Parse(str, provider));
+        await Assert.That(() => DateTimeToken.Parser.Instance.Parse(str, provider)).ThrowsExactly<FormatException>();
     }
 
     /// <summary>
     /// Tests that <see cref="TimerStartToken.FromString(string)"/> treats an ISO 8601 time zone offset as part of
     /// the date and time rather than as a timer offset.
     /// </summary>
-    [TestMethod]
-    public void FromStringWithIso8601WithTimeZoneInputReturnsDateTimeToken()
+    [Test]
+    public async Task FromStringWithIso8601WithTimeZoneInputReturnsDateTimeToken()
     {
         // Arrange
         DateTime expected = new DateTime(2026, 12, 2, 12, 39, 47, DateTimeKind.Utc).ToLocalTime();
@@ -8661,16 +8659,16 @@ public sealed class DateTimeTokenTest
         TimerStartToken? actual = TimerStartToken.FromString("2026-12-02T14:39:47.123+02:00");
 
         // Assert
-        Assert.IsInstanceOfType<DateTimeToken>(actual);
-        Assert.AreEqual(expected, actual.GetEndTime(new(2026, 1, 1)));
+        await Assert.That(actual).IsTypeOf<DateTimeToken>();
+        await Assert.That(actual!.GetEndTime(new(2026, 1, 1))).IsEqualTo(expected);
     }
 
     /// <summary>
     /// Tests that <see cref="TimerStartToken.FromString(string)"/> supports a timer offset after an ISO 8601 date
     /// and time.
     /// </summary>
-    [TestMethod]
-    public void FromStringWithIso8601AndOffsetInputReturnsOffsetTimerStartToken()
+    [Test]
+    public async Task FromStringWithIso8601AndOffsetInputReturnsOffsetTimerStartToken()
     {
         // Arrange
         DateTime expected = new DateTime(2026, 12, 2, 14, 39, 47, DateTimeKind.Utc).ToLocalTime().AddMinutes(-5);
@@ -8679,45 +8677,45 @@ public sealed class DateTimeTokenTest
         TimerStartToken? actual = TimerStartToken.FromString("2026-12-02T14:39:47Z-5m");
 
         // Assert
-        Assert.IsInstanceOfType<OffsetTimerStartToken>(actual);
-        Assert.AreEqual(expected, actual.GetEndTime(new(2026, 1, 1)));
+        await Assert.That(actual).IsTypeOf<OffsetTimerStartToken>();
+        await Assert.That(actual!.GetEndTime(new(2026, 1, 1))).IsEqualTo(expected);
     }
 
     /// <summary>
     /// Tests that <see cref="TimerStartToken.FromString(string)"/> treats a suffix that is not a valid time zone
     /// offset as a timer offset.
     /// </summary>
-    [TestMethod]
-    public void FromStringWithIso8601AndInvalidTimeZoneInputReturnsOffsetTimerStartToken()
+    [Test]
+    public async Task FromStringWithIso8601AndInvalidTimeZoneInputReturnsOffsetTimerStartToken()
     {
         // Act
         TimerStartToken? actual = TimerStartToken.FromString("2026-12-02T14:39:47+25:00");
 
         // Assert
-        Assert.IsInstanceOfType<OffsetTimerStartToken>(actual);
-        Assert.AreEqual(new(2026, 12, 2, 15, 4, 47), actual.GetEndTime(new(2026, 1, 1)));
+        await Assert.That(actual).IsTypeOf<OffsetTimerStartToken>();
+        await Assert.That(actual!.GetEndTime(new(2026, 1, 1))).IsEqualTo(new DateTime(2026, 12, 2, 15, 4, 47));
     }
 
     /// <summary>
     /// Tests that <see cref="TimerStartToken.FromString(string)"/> does not treat a valid ISO 8601 time zone offset
     /// as a timer offset when the date and time is out of range.
     /// </summary>
-    [TestMethod]
-    public void FromStringWithOutOfRangeIso8601WithTimeZoneInputReturnsNull()
+    [Test]
+    public async Task FromStringWithOutOfRangeIso8601WithTimeZoneInputReturnsNull()
     {
         // Act
         TimerStartToken? actual = TimerStartToken.FromString("9999-12-31T23:59:59-01:00");
 
         // Assert
-        Assert.IsNull(actual);
+        await Assert.That(actual).IsNull();
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.Parser"/> rejects an ISO 8601 date and time with a time zone whose local
     /// date and time is out of range.
     /// </summary>
-    [TestMethod]
-    public void ParseWithIso8601WithTimeZoneOutOfLocalRangeInputThrowsFormatException()
+    [Test]
+    public async Task ParseWithIso8601WithTimeZoneOutOfLocalRangeInputThrowsFormatException()
     {
         // Arrange
         string str;
@@ -8731,12 +8729,12 @@ public sealed class DateTimeTokenTest
         }
         else
         {
-            Assert.Inconclusive("The local time zone has no offset at the DateTime range boundaries.");
+            Skip.Test("The local time zone has no offset at the DateTime range boundaries.");
             return;
         }
 
         // Act & Assert
-        Assert.ThrowsExactly<FormatException>(() => DateTimeToken.Parser.Instance.Parse(str, CultureInfo.GetCultureInfo("en-US")));
+        await Assert.That(() => DateTimeToken.Parser.Instance.Parse(str, CultureInfo.GetCultureInfo("en-US"))).ThrowsExactly<FormatException>();
     }
 
     /// <summary>
@@ -8744,8 +8742,8 @@ public sealed class DateTimeTokenTest
     /// the <see cref="DateTimeToken.UtcDateTime"/> is out of range, e.g., after restoring the token in another time
     /// zone.
     /// </summary>
-    [TestMethod]
-    public void TryGetEndTimeWithUtcDateTimeOutOfLocalRangeReturnsFalse()
+    [Test]
+    public async Task TryGetEndTimeWithUtcDateTimeOutOfLocalRangeReturnsFalse()
     {
         // Arrange
         DateTime utcDateTime;
@@ -8759,7 +8757,7 @@ public sealed class DateTimeTokenTest
         }
         else
         {
-            Assert.Inconclusive("The local time zone has no offset at the DateTime range boundaries.");
+            Skip.Test("The local time zone has no offset at the DateTime range boundaries.");
             return;
         }
 
@@ -8774,29 +8772,29 @@ public sealed class DateTimeTokenTest
         bool actual = token.TryGetEndTime(new(2026, 1, 1), out _);
 
         // Assert
-        Assert.IsFalse(actual);
+        await Assert.That(actual).IsFalse();
     }
 
     /// <summary>
     /// Tests that <see cref="TimerStartToken.FromString(string)"/> does not throw for an ISO 8601 date and time with
     /// non-ASCII digits in the time zone.
     /// </summary>
-    [TestMethod]
-    public void FromStringWithIso8601WithNonAsciiTimeZoneDigitsInputDoesNotThrow()
+    [Test]
+    public async Task FromStringWithIso8601WithNonAsciiTimeZoneDigitsInputDoesNotThrow()
     {
         // Act
         TimerStartToken? actual = TimerStartToken.FromString("2026-12-02T14:39:47+\u0660\u0662:00");
 
         // Assert
-        Assert.IsNotInstanceOfType<DateTimeToken>(actual);
+        await Assert.That(actual is DateTimeToken).IsFalse();
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> uses the <see cref="DateTimeToken.UtcDateTime"/> rather than
     /// the local date and time from when the token was parsed, so that it follows the system time zone changes.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithUtcDateTimeIgnoresStaleLocalDateTime()
+    [Test]
+    public async Task GetEndTimeWithUtcDateTimeIgnoresStaleLocalDateTime()
     {
         // Arrange
         DateTime utcDateTime = new(2026, 12, 2, 14, 39, 47, DateTimeKind.Utc);
@@ -8811,14 +8809,14 @@ public sealed class DateTimeTokenTest
         DateTime actual = token.GetEndTime(new(2026, 1, 1));
 
         // Assert
-        Assert.AreEqual(utcDateTime.ToLocalTime(), actual);
+        await Assert.That(actual).IsEqualTo(utcDateTime.ToLocalTime());
     }
 
     /// <summary>
     /// Tests that an ISO 8601 date and time with a time zone survives XML serialization.
     /// </summary>
-    [TestMethod]
-    public void XmlSerializationWithIso8601WithTimeZoneInputRoundTrips()
+    [Test]
+    public async Task XmlSerializationWithIso8601WithTimeZoneInputRoundTrips()
     {
         // Arrange
         DateTime expected = new DateTime(2026, 12, 2, 12, 39, 47, DateTimeKind.Utc).ToLocalTime();
@@ -8831,9 +8829,9 @@ public sealed class DateTimeTokenTest
         TimerStartToken? actual = (TimerStartToken?)serializer.Deserialize(new StringReader(writer.ToString()));
 
         // Assert
-        Assert.IsInstanceOfType<DateTimeToken>(actual);
-        Assert.IsNotNull(((DateTimeToken)actual).UtcDateTime);
-        Assert.AreEqual(expected, actual.GetEndTime(new(2026, 1, 1)));
+        await Assert.That(actual).IsTypeOf<DateTimeToken>();
+        await Assert.That(((DateTimeToken)actual!).UtcDateTime).IsNotNull();
+        await Assert.That(actual.GetEndTime(new(2026, 1, 1))).IsEqualTo(expected);
     }
 
     #endregion
@@ -8844,8 +8842,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns January 5, 2015 at 12:00:00 a.m. for a <see
     /// cref="DateTimeToken"/> for next Monday and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithNextMondayAnd20150101At000000Returns20150105At000000()
+    [Test]
+    public async Task GetEndTimeWithNextMondayAnd20150101At000000Returns20150105At000000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -8859,15 +8857,15 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 1, 5, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 1, 5, 0, 0, 0));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns January 2, 2015 at 12:00:00 a.m. for a <see
     /// cref="DateTimeToken"/> for next Friday and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithNextFridayAnd20150101At000000Returns20150102At000000()
+    [Test]
+    public async Task GetEndTimeWithNextFridayAnd20150101At000000Returns20150102At000000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -8881,15 +8879,15 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 1, 2, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 1, 2, 0, 0, 0));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns January 12, 2015 at 12:00:00 a.m. for a <see
     /// cref="DateTimeToken"/> for Monday after next and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithMondayAfterNextAnd20150101At000000Returns20150112At000000()
+    [Test]
+    public async Task GetEndTimeWithMondayAfterNextAnd20150101At000000Returns20150112At000000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -8903,15 +8901,15 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 1, 12, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 1, 12, 0, 0, 0));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns January 9, 2015 at 12:00:00 a.m. for a <see
     /// cref="DateTimeToken"/> for Friday after next and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithFridayAfterNextAnd20150101At000000Returns20150109At000000()
+    [Test]
+    public async Task GetEndTimeWithFridayAfterNextAnd20150101At000000Returns20150109At000000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -8925,15 +8923,15 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 1, 9, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 1, 9, 0, 0, 0));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns January 5, 2015 at 12:00:00 a.m. for a <see
     /// cref="DateTimeToken"/> for Monday next week and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithMondayNextWeekAnd20150101At000000Returns20150105At000000()
+    [Test]
+    public async Task GetEndTimeWithMondayNextWeekAnd20150101At000000Returns20150105At000000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -8947,15 +8945,15 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 1, 5, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 1, 5, 0, 0, 0));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns January 9, 2015 at 12:00:00 a.m. for a <see
     /// cref="DateTimeToken"/> for Friday next week and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithFridayNextWeekAnd20150101At000000Returns20150109At000000()
+    [Test]
+    public async Task GetEndTimeWithFridayNextWeekAnd20150101At000000Returns20150109At000000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -8969,7 +8967,7 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 1, 9, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 1, 9, 0, 0, 0));
     }
 
     #endregion
@@ -8980,8 +8978,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns January 14, 2015 at 12:00:00 p.m. for a <see
     /// cref="DateTimeToken"/> for 14 and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWith14And20150101At000000Returns20150114At120000()
+    [Test]
+    public async Task GetEndTimeWith14And20150101At000000Returns20150114At120000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -8995,15 +8993,15 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 1, 14, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 1, 14, 0, 0, 0));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns February 1, 2015 at 12:00:00 p.m. for a <see
     /// cref="DateTimeToken"/> for February and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithFebruaryAnd20150101At000000Returns20150201At120000()
+    [Test]
+    public async Task GetEndTimeWithFebruaryAnd20150101At000000Returns20150201At120000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -9017,15 +9015,15 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 2, 1, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 2, 1, 0, 0, 0));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns February 14, 2015 at 12:00:00 p.m. for a <see
     /// cref="DateTimeToken"/> for February 14 and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithFebruary14And20150101At000000Returns20150214At120000()
+    [Test]
+    public async Task GetEndTimeWithFebruary14And20150101At000000Returns20150214At120000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -9039,15 +9037,15 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 2, 14, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 2, 14, 0, 0, 0));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns January 1, 2016 at 12:00:00 p.m. for a <see
     /// cref="DateTimeToken"/> for 2016 and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWith2016And20150101At000000Returns20160101At120000()
+    [Test]
+    public async Task GetEndTimeWith2016And20150101At000000Returns20160101At120000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -9061,15 +9059,15 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2016, 1, 1, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2016, 1, 1, 0, 0, 0));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns February 1, 2016 at 12:00:00 p.m. for a <see
     /// cref="DateTimeToken"/> for February, 2016 and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithFebruary2016And20150101At000000Returns20160201At120000()
+    [Test]
+    public async Task GetEndTimeWithFebruary2016And20150101At000000Returns20160201At120000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -9083,15 +9081,15 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2016, 2, 1, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2016, 2, 1, 0, 0, 0));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns February 14, 2016 at 12:00:00 p.m. for a <see
     /// cref="DateTimeToken"/> for February 14, 2016 and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithFebruary142016And20150101At000000Returns20160214At120000()
+    [Test]
+    public async Task GetEndTimeWithFebruary142016And20150101At000000Returns20160214At120000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -9105,7 +9103,7 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2016, 2, 14, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2016, 2, 14, 0, 0, 0));
     }
 
     #endregion
@@ -9116,8 +9114,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns January 1, 2015 at 12:00:00 p.m. for a <see
     /// cref="DateTimeToken"/> for today at 12 p.m. and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithTodayAnd20150101At000000Returns20150101At120000()
+    [Test]
+    public async Task GetEndTimeWithTodayAnd20150101At000000Returns20150101At120000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -9131,15 +9129,15 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 1, 1, 12, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 1, 1, 12, 0, 0));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns January 2, 2015 at 12:00:00 p.m. for a <see
     /// cref="DateTimeToken"/> for tomorrow at 12 p.m. and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithTomorrowAnd20150101At000000Returns20150102At120000()
+    [Test]
+    public async Task GetEndTimeWithTomorrowAnd20150101At000000Returns20150102At120000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -9153,7 +9151,7 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 1, 2, 12, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 1, 2, 12, 0, 0));
     }
 
     #endregion
@@ -9164,8 +9162,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns January 1, 2016 at 12:00:00 a.m. for a <see
     /// cref="DateTimeToken"/> for the New Year and start time of December 31, 2015 at 10:00:00 p.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithNewYearAnd20151231At220000Returns20160101At000000()
+    [Test]
+    public async Task GetEndTimeWithNewYearAnd20151231At220000Returns20160101At000000()
     {
         // Arrange
         DateTime startTime = new(2015, 12, 31, 22, 0, 0);
@@ -9179,15 +9177,15 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2016, 1, 1, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2016, 1, 1, 0, 0, 0));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns December 25, 2015 at 12:00:00 a.m. for a <see
     /// cref="DateTimeToken"/> for Christmas Day and start time of December 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithChristmasDayAnd20151201At000000Returns20151225At000000()
+    [Test]
+    public async Task GetEndTimeWithChristmasDayAnd20151201At000000Returns20151225At000000()
     {
         // Arrange
         DateTime startTime = new(2015, 12, 1, 0, 0, 0);
@@ -9201,15 +9199,15 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 12, 25, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 12, 25, 0, 0, 0));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns December 31, 2015 at 12:00:00 a.m. for a <see
     /// cref="DateTimeToken"/> for New Year's Eve and start time of December 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithNewYearsEveAnd20151201At000000Returns20151231At000000()
+    [Test]
+    public async Task GetEndTimeWithNewYearsEveAnd20151201At000000Returns20151231At000000()
     {
         // Arrange
         DateTime startTime = new(2015, 12, 1, 0, 0, 0);
@@ -9223,7 +9221,7 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 12, 31, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 12, 31, 0, 0, 0));
     }
 
     #endregion
@@ -9234,8 +9232,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns January 1, 2015 at 3:45:15 p.m. for a <see
     /// cref="DateTimeToken"/> for 3:45:15 p.m. and start time of January 1, 2015 at 12:00:00 p.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWith154515And20150101At120000Returns20150101At154515()
+    [Test]
+    public async Task GetEndTimeWith154515And20150101At120000Returns20150101At154515()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 12, 0, 0);
@@ -9249,15 +9247,15 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 1, 1, 15, 45, 15), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 1, 1, 15, 45, 15));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns January 2, 2015 at 3:45:15 a.m. for a <see
     /// cref="DateTimeToken"/> for 3:45:15 a.m. and start time of January 1, 2015 at 12:00:00 p.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWith034515And20150101At120000Returns20150102At034515()
+    [Test]
+    public async Task GetEndTimeWith034515And20150101At120000Returns20150102At034515()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 12, 0, 0);
@@ -9271,7 +9269,7 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 1, 2, 3, 45, 15), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 1, 2, 3, 45, 15));
     }
 
     #endregion
@@ -9282,8 +9280,8 @@ public sealed class DateTimeTokenTest
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns January 1, 2015 at 12:00:00 p.m. for a <see
     /// cref="DateTimeToken"/> for midday and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithMiddayAnd20150101At000000Returns20150101At120000()
+    [Test]
+    public async Task GetEndTimeWithMiddayAnd20150101At000000Returns20150101At120000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -9297,15 +9295,15 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 1, 1, 12, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 1, 1, 12, 0, 0));
     }
 
     /// <summary>
     /// Tests that <see cref="DateTimeToken.GetEndTime"/> returns January 2, 2015 at 12:00:00 a.m. for a <see
     /// cref="DateTimeToken"/> for midnight and start time of January 1, 2015 at 12:00:00 a.m.
     /// </summary>
-    [TestMethod]
-    public void GetEndTimeWithMidnightAnd20150101At000000Returns20150102At000000()
+    [Test]
+    public async Task GetEndTimeWithMidnightAnd20150101At000000Returns20150102At000000()
     {
         // Arrange
         DateTime startTime = new(2015, 1, 1, 0, 0, 0);
@@ -9319,7 +9317,7 @@ public sealed class DateTimeTokenTest
         DateTime endTime = dateTimeToken.GetEndTime(startTime);
 
         // Assert
-        Assert.AreEqual(new(2015, 1, 2, 0, 0, 0), endTime);
+        await Assert.That(endTime).IsEqualTo(new DateTime(2015, 1, 2, 0, 0, 0));
     }
 
     #endregion
@@ -9333,11 +9331,11 @@ public sealed class DateTimeTokenTest
     /// <param name="actual">The actual <see cref="DateToken"/>.</param>
     /// <param name="expectedDayOfWeek">The expected day of week.</param>
     /// <param name="expectedDayOfWeekRelation">The expected relation between the day of week and date.</param>
-    private static void AssertAreEqual(DateToken actual, DayOfWeek? expectedDayOfWeek, DayOfWeekRelation? expectedDayOfWeekRelation)
+    private static async Task AssertAreEqual(DateToken actual, DayOfWeek? expectedDayOfWeek, DayOfWeekRelation? expectedDayOfWeekRelation)
     {
-        Assert.AreEqual(typeof(DayOfWeekDateToken), actual.GetType());
-        Assert.AreEqual(expectedDayOfWeek, ((DayOfWeekDateToken)actual).DayOfWeek);
-        Assert.AreEqual(expectedDayOfWeekRelation, ((DayOfWeekDateToken)actual).DayOfWeekRelation);
+        await Assert.That(actual.GetType()).IsEqualTo(typeof(DayOfWeekDateToken));
+        await Assert.That(((DayOfWeekDateToken)actual).DayOfWeek).IsEqualTo(expectedDayOfWeek);
+        await Assert.That(((DayOfWeekDateToken)actual).DayOfWeekRelation).IsEqualTo(expectedDayOfWeekRelation);
     }
 
     /// <summary>
@@ -9348,12 +9346,12 @@ public sealed class DateTimeTokenTest
     /// <param name="expectedYear">The expected year.</param>
     /// <param name="expectedMonth">The expected month.</param>
     /// <param name="expectedDay">The expected day.</param>
-    private static void AssertAreEqual(DateToken actual, int? expectedYear = null, int? expectedMonth = null, int? expectedDay = null)
+    private static async Task AssertAreEqual(DateToken actual, int? expectedYear = null, int? expectedMonth = null, int? expectedDay = null)
     {
-        Assert.AreEqual(typeof(NormalDateToken), actual.GetType());
-        Assert.AreEqual(expectedYear, ((NormalDateToken)actual).Year);
-        Assert.AreEqual(expectedMonth, ((NormalDateToken)actual).Month);
-        Assert.AreEqual(expectedDay, ((NormalDateToken)actual).Day);
+        await Assert.That(actual.GetType()).IsEqualTo(typeof(NormalDateToken));
+        await Assert.That(((NormalDateToken)actual).Year).IsEqualTo(expectedYear);
+        await Assert.That(((NormalDateToken)actual).Month).IsEqualTo(expectedMonth);
+        await Assert.That(((NormalDateToken)actual).Day).IsEqualTo(expectedDay);
     }
 
     /// <summary>
@@ -9362,10 +9360,10 @@ public sealed class DateTimeTokenTest
     /// </summary>
     /// <param name="actual">The actual <see cref="DateToken"/>.</param>
     /// <param name="expectedRelativeDate">The expected <see cref="RelativeDate"/>.</param>
-    private static void AssertAreEqual(DateToken actual, RelativeDate expectedRelativeDate)
+    private static async Task AssertAreEqual(DateToken actual, RelativeDate expectedRelativeDate)
     {
-        Assert.AreEqual(typeof(RelativeDateToken), actual.GetType());
-        Assert.AreEqual(expectedRelativeDate, ((RelativeDateToken)actual).RelativeDate);
+        await Assert.That(actual.GetType()).IsEqualTo(typeof(RelativeDateToken));
+        await Assert.That(((RelativeDateToken)actual).RelativeDate).IsEqualTo(expectedRelativeDate);
     }
 
     /// <summary>
@@ -9374,10 +9372,10 @@ public sealed class DateTimeTokenTest
     /// </summary>
     /// <param name="actual">The actual <see cref="DateToken"/>.</param>
     /// <param name="expectedSpecialDate">The expected <see cref="SpecialDate"/>.</param>
-    private static void AssertAreEqual(DateToken actual, SpecialDate expectedSpecialDate)
+    private static async Task AssertAreEqual(DateToken actual, SpecialDate expectedSpecialDate)
     {
-        Assert.AreEqual(typeof(SpecialDateToken), actual.GetType());
-        Assert.AreEqual(expectedSpecialDate, ((SpecialDateToken)actual).SpecialDate);
+        await Assert.That(actual.GetType()).IsEqualTo(typeof(SpecialDateToken));
+        await Assert.That(((SpecialDateToken)actual).SpecialDate).IsEqualTo(expectedSpecialDate);
     }
 
     /// <summary>
@@ -9389,13 +9387,13 @@ public sealed class DateTimeTokenTest
     /// <param name="expectedHour">The expected hour.</param>
     /// <param name="expectedMinute">The expected minute.</param>
     /// <param name="expectedSecond">The expected second.</param>
-    private static void AssertAreEqual(TimeToken actual, HourPeriod expectedHourPeriod, int expectedHour, int expectedMinute = 0, int expectedSecond = 0)
+    private static async Task AssertAreEqual(TimeToken actual, HourPeriod expectedHourPeriod, int expectedHour, int expectedMinute = 0, int expectedSecond = 0)
     {
-        Assert.AreEqual(typeof(NormalTimeToken), actual.GetType());
-        Assert.AreEqual(expectedHourPeriod, ((NormalTimeToken)actual).HourPeriod);
-        Assert.AreEqual(expectedHour, ((NormalTimeToken)actual).Hour);
-        Assert.AreEqual(expectedMinute, ((NormalTimeToken)actual).Minute);
-        Assert.AreEqual(expectedSecond, ((NormalTimeToken)actual).Second);
+        await Assert.That(actual.GetType()).IsEqualTo(typeof(NormalTimeToken));
+        await Assert.That(((NormalTimeToken)actual).HourPeriod).IsEqualTo(expectedHourPeriod);
+        await Assert.That(((NormalTimeToken)actual).Hour).IsEqualTo(expectedHour);
+        await Assert.That(((NormalTimeToken)actual).Minute).IsEqualTo(expectedMinute);
+        await Assert.That(((NormalTimeToken)actual).Second).IsEqualTo(expectedSecond);
     }
 
     /// <summary>
@@ -9404,28 +9402,28 @@ public sealed class DateTimeTokenTest
     /// </summary>
     /// <param name="actual">The actual <see cref="TimeToken"/>.</param>
     /// <param name="expectedSpecialTime">The expected <see cref="SpecialTime"/>.</param>
-    private static void AssertAreEqual(TimeToken actual, SpecialTime expectedSpecialTime)
+    private static async Task AssertAreEqual(TimeToken actual, SpecialTime expectedSpecialTime)
     {
-        Assert.AreEqual(typeof(SpecialTimeToken), actual.GetType());
-        Assert.AreEqual(expectedSpecialTime, ((SpecialTimeToken)actual).SpecialTime);
+        await Assert.That(actual.GetType()).IsEqualTo(typeof(SpecialTimeToken));
+        await Assert.That(((SpecialTimeToken)actual).SpecialTime).IsEqualTo(expectedSpecialTime);
     }
 
     /// <summary>
     /// Asserts that a <see cref="DateToken"/> is an instance of the <see cref="EmptyDateToken"/> class.
     /// </summary>
     /// <param name="actual">The actual <see cref="DateToken"/>.</param>
-    private static void AssertIsEmpty(DateToken actual)
+    private static async Task AssertIsEmpty(DateToken actual)
     {
-        Assert.AreEqual(typeof(EmptyDateToken), actual.GetType());
+        await Assert.That(actual.GetType()).IsEqualTo(typeof(EmptyDateToken));
     }
 
     /// <summary>
     /// Asserts that a <see cref="TimeToken"/> is an instance of the <see cref="EmptyTimeToken"/> class.
     /// </summary>
     /// <param name="actual">The actual <see cref="TimeToken"/>.</param>
-    private static void AssertIsEmpty(TimeToken actual)
+    private static async Task AssertIsEmpty(TimeToken actual)
     {
-        Assert.AreEqual(typeof(EmptyTimeToken), actual.GetType());
+        await Assert.That(actual.GetType()).IsEqualTo(typeof(EmptyTimeToken));
     }
 
     /// <summary>
@@ -9434,9 +9432,9 @@ public sealed class DateTimeTokenTest
     /// </summary>
     /// <param name="actual">The actual <see cref="TimerStartToken"/>.</param>
     /// <returns>The value of the <see cref="DateTimeToken.DateToken"/> property.</returns>
-    private static DateToken GetDateToken(TimerStartToken actual)
+    private static async Task<DateToken> GetDateToken(TimerStartToken actual)
     {
-        Assert.AreEqual(typeof(DateTimeToken), actual.GetType());
+        await Assert.That(actual.GetType()).IsEqualTo(typeof(DateTimeToken));
         return ((DateTimeToken)actual).DateToken!;
     }
 
@@ -9446,9 +9444,9 @@ public sealed class DateTimeTokenTest
     /// </summary>
     /// <param name="actual">The actual <see cref="TimerStartToken"/>.</param>
     /// <returns>The value of the <see cref="DateTimeToken.TimeToken"/> property.</returns>
-    private static TimeToken GetTimeToken(TimerStartToken actual)
+    private static async Task<TimeToken> GetTimeToken(TimerStartToken actual)
     {
-        Assert.AreEqual(typeof(DateTimeToken), actual.GetType());
+        await Assert.That(actual.GetType()).IsEqualTo(typeof(DateTimeToken));
         return ((DateTimeToken)actual).TimeToken!;
     }
 

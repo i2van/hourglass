@@ -114,9 +114,9 @@ public static class TimerWindowExtensions
                 }
             }
 
-            void DispatcherTimerTick(object sender, EventArgs e)
+            void DispatcherTimerTick(object? sender, EventArgs e)
             {
-                ((DispatcherTimer)sender).Stop();
+                ((DispatcherTimer)sender!).Stop();
 
                 TimerWindow? targetWindow = null;
 
@@ -257,7 +257,7 @@ public static class TimerWindowExtensions
 
         window.Closed += TimerWindowClosed;
 
-        void TimerWindowClosed(object sender, EventArgs e)
+        void TimerWindowClosed(object? sender, EventArgs e)
         {
             window.Closed -= TimerWindowClosed;
 

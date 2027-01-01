@@ -86,6 +86,9 @@
     <Setting Name="AllowOffScreen" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
+    <Setting Name="UseNAudio" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
     <Setting Name="TimerEventAppPath" Type="System.String" Scope="User">
       <Value Profile="(Default)" />
     </Setting>
