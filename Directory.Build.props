@@ -10,6 +10,8 @@
 
   <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
     <TargetFramework>net11.0-windows</TargetFramework>
+    <!-- Lets the GitHub automatic dependency submission restore the projects on Linux. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <LangVersion>preview</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
