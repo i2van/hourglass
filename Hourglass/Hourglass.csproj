@@ -6,9 +6,6 @@
     <Configurations>Debug;Release;Release Portable;Debug Portable</Configurations>
     <ApplicationIcon>Resources\AppIcon.ico</ApplicationIcon>
     <ApplicationManifest>Properties\App.manifest</ApplicationManifest>
-    <PublishSingleFile>true</PublishSingleFile>
-    <PublishSelfContained>true</PublishSelfContained>
-    <PublishRuntimeIdentifier>win-$(PublishArch)</PublishRuntimeIdentifier>
   </PropertyGroup>
 
   <PropertyGroup Condition="$(Configuration.EndsWith(' Portable'))">

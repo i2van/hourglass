@@ -3,11 +3,6 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>ShowCommandLine</RootNamespace>
     <ApplicationIcon>..\ShowCommandLine\AppIcon.ico</ApplicationIcon>
-    <Company>Ivan Ivon</Company>
-    <Copyright>Copyright © 2024-$(CurrentYear) Ivan Ivon</Copyright>
-    <PublishSingleFile>true</PublishSingleFile>
-    <PublishSelfContained>true</PublishSelfContained>
-    <PublishRuntimeIdentifier>win-$(PublishArch)</PublishRuntimeIdentifier>
     <!-- Shares the ShowCommandLine publish folder, so both apps are published together. -->
     <PublishDir>..\ShowCommandLine\$(PublishDir)</PublishDir>
   </PropertyGroup>

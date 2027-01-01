@@ -1,21 +1,8 @@
 ﻿<Project Sdk="WixToolset.Sdk">
   <PropertyGroup>
-    <AcceptEula>wix7</AcceptEula>
     <OutputName>HourglassInstaller-$(PublishArch)-$(DisplayVersion)</OutputName>
     <OutputType>Bundle</OutputType>
-    <InstallerPlatform>$(PublishArch)</InstallerPlatform>
-    <OutputPath>bin\$(PublishArch)\$(Configuration)\</OutputPath>
-    <IntermediateOutputPath>obj\$(PublishArch)\$(Configuration)\</IntermediateOutputPath>
     <DefineConstants>HourglassDir=$(MSBuildThisFileDirectory)..\Hourglass\;CurrentYear=$(CurrentYear);DisplayVersion=$(DisplayVersion);Version=$(Version)</DefineConstants>
-  </PropertyGroup>
-  <PropertyGroup>
-    <Win10SDKInstallationFolder>$(registry:HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Microsoft SDKs\Windows\v10.0@InstallationFolder)</Win10SDKInstallationFolder>
-    <Win10SDKProductVersion>$(registry:HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Microsoft SDKs\Windows\v10.0@ProductVersion)</Win10SDKProductVersion>
-    <SignToolPath Condition=" ('$(SignToolPath)'=='') and Exists('$(Win10SDKInstallationFolder)bin\$(Win10SDKProductVersion).0\x86\signtool.exe') ">$(Win10SDKInstallationFolder)bin\$(Win10SDKProductVersion).0\x86\signtool.exe</SignToolPath>
-    <Win81SDK>$(registry:HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SDKs\Windows\v8.1@InstallationFolder)</Win81SDK>
-    <SignToolPath Condition=" ('$(SignToolPath)'=='') and Exists('$(Win81SDK)\bin\x86\signtool.exe') ">$(Win81SDK)\bin\x86\signtool.exe</SignToolPath>
-    <Win8SDK>$(registry:HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SDKs\Windows\v8.0@InstallationFolder)</Win8SDK>
-    <SignToolPath Condition=" ('$(SignToolPath)'=='') and Exists('$(Win8SDK)\bin\x86\signtool.exe') ">$(Win8SDK)\bin\x86\signtool.exe</SignToolPath>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="WixToolset.Bal.wixext" />
@@ -30,16 +17,4 @@
     <Content Include="Theme.xml" />
     <Content Include="Theme.wxl" />
   </ItemGroup>
-  <Target Name="SignCabs">
-    <Exec Command="&quot;$(SignToolPath)&quot; sign /sha1 B77A97E1103C36360CDC8D49CF0D3D5BBBE6827E /t http://timestamp.digicert.com &quot;%(SignCabs.FullPath)&quot;" />
-  </Target>
-  <Target Name="SignMsi">
-    <Exec Command="&quot;$(SignToolPath)&quot; sign /sha1 B77A97E1103C36360CDC8D49CF0D3D5BBBE6827E /t http://timestamp.digicert.com &quot;%(SignMsi.FullPath)&quot;" />
-  </Target>
-  <Target Name="SignBundleEngine">
-    <Exec Command="&quot;$(SignToolPath)&quot; sign /sha1 B77A97E1103C36360CDC8D49CF0D3D5BBBE6827E /t http://timestamp.digicert.com &quot;@(SignBundleEngine)&quot;" />
-  </Target>
-  <Target Name="SignBundle">
-    <Exec Command="&quot;$(SignToolPath)&quot; sign /sha1 B77A97E1103C36360CDC8D49CF0D3D5BBBE6827E /t http://timestamp.digicert.com &quot;@(SignBundle)&quot;" />
-  </Target>
 </Project>

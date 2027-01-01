@@ -12,4 +12,25 @@
                              CopyToPublishDirectory="IfDifferent" />
     </ItemGroup>
   </Target>
+
+  <!-- Installer signing, used when SignOutput is true. -->
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.wixproj'">
+    <SignCommand>"$(SignToolPath)" sign /sha1 B77A97E1103C36360CDC8D49CF0D3D5BBBE6827E /t http://timestamp.digicert.com</SignCommand>
+  </PropertyGroup>
+
+  <Target Name="SignCabs" Condition="'$(MSBuildProjectExtension)' == '.wixproj'">
+    <Exec Command="$(SignCommand) &quot;%(SignCabs.FullPath)&quot;" />
+  </Target>
+
+  <Target Name="SignMsi" Condition="'$(MSBuildProjectExtension)' == '.wixproj'">
+    <Exec Command="$(SignCommand) &quot;%(SignMsi.FullPath)&quot;" />
+  </Target>
+
+  <Target Name="SignBundleEngine" Condition="'$(MSBuildProjectExtension)' == '.wixproj'">
+    <Exec Command="$(SignCommand) &quot;@(SignBundleEngine)&quot;" />
+  </Target>
+
+  <Target Name="SignBundle" Condition="'$(MSBuildProjectExtension)' == '.wixproj'">
+    <Exec Command="$(SignCommand) &quot;@(SignBundle)&quot;" />
+  </Target>
 </Project>
